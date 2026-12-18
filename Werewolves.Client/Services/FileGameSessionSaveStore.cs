@@ -25,9 +25,14 @@ public sealed class FileGameSessionSaveStore : IGameSessionSaveStore
 
 	public string? Load()
 	{
-		return File.Exists(_saveFilePath)
-			? File.ReadAllText(_saveFilePath)
-			: null;
+		try
+		{
+			return File.ReadAllText(_saveFilePath);
+		}
+		catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+		{
+			return null;
+		}
 	}
 
 	public void Save(string serializedSession)

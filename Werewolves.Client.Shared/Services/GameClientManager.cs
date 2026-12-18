@@ -51,6 +51,7 @@ public sealed class GameClientManager
 	public IGameSession? CurrentSession { get; private set; }
 	public ModeratorInstruction? CurrentInstruction { get; private set; }
 	public bool HasActiveSession => ActiveGameId.HasValue && CurrentSession is not null;
+	internal bool RecoveryReadFailed { get; private set; }
 	public GamePhase? CurrentPhase => CurrentSession?.GetCurrentPhase();
 	public int? TurnNumber => CurrentSession?.TurnNumber;
 	public IReadOnlyList<DashboardRosterEntry> CurrentRoster => DashboardRoster.FromSession(CurrentSession);
@@ -120,7 +121,7 @@ public sealed class GameClientManager
 		Action? afterPersistenceAccepted = null)
 	{
 		persistenceAttempted = false;
-		if (HasActiveSession && afterPersistenceAccepted is null)
+		if (RecoveryReadFailed || (HasActiveSession && afterPersistenceAccepted is null))
 		{
 			return false;
 		}
@@ -399,7 +400,7 @@ public sealed class GameClientManager
 	public bool TryEnsureStagedRoleLockIn(LobbySetupState lobby)
 	{
 		ArgumentNullException.ThrowIfNull(lobby);
-		if (HasActiveSession)
+		if (RecoveryReadFailed || HasActiveSession)
 		{
 			return false;
 		}
@@ -441,7 +442,14 @@ public sealed class GameClientManager
 	}
 
 	internal StartGameConfirmationInstruction StartFixtureGame(GameSessionConfig config)
-		=> StartGame(config, lobby: null)!;
+	{
+		if (RecoveryReadFailed)
+		{
+			throw new InvalidOperationException("Cannot start a fixture game while recovery data is unread.");
+		}
+
+		return StartGame(config, lobby: null)!;
+	}
 
 	private StartGameConfirmationInstruction? StartGame(
 		GameSessionConfig config,
@@ -516,6 +524,11 @@ public sealed class GameClientManager
 
 	public void ClearSession()
 	{
+		if (RecoveryReadFailed)
+		{
+			return;
+		}
+
 		DiscardCurrentSession();
 		if (!PrefillLobbyAfterSession(out var persistenceAttempted))
 		{
@@ -649,11 +662,33 @@ public sealed class GameClientManager
 		}
 	}
 
+	internal void RetryRecovery()
+	{
+		if (!RecoveryReadFailed)
+		{
+			return;
+		}
+
+		TryResumeSavedGame();
+		OnStateChanged();
+	}
+
 	private void TryResumeSavedGame()
 	{
+		string? serializedPayload;
 		try
 		{
-			var serializedPayload = _saveStore.Load();
+			serializedPayload = _saveStore.Load();
+			RecoveryReadFailed = false;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			RecoveryReadFailed = true;
+			return;
+		}
+
+		try
+		{
 			if (string.IsNullOrWhiteSpace(serializedPayload))
 			{
 				return;

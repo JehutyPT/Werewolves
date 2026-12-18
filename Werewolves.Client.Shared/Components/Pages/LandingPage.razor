@@ -6,11 +6,24 @@
 	<header class="ww-landing-header">
 		<p class="ww-step-label">@ClientStrings.Landing_StepLabel</p>
 		<h1 id="landing-title">@ClientStrings.Landing_Title</h1>
-		<p class="ww-page-copy">@ClientStrings.Landing_Description</p>
+		@if (RecoveryReadFailed)
+		{
+			<p class="ww-page-copy" role="alert">@ClientStrings.Landing_RecoveryReadFailed</p>
+		}
+		else
+		{
+			<p class="ww-page-copy">@ClientStrings.Landing_Description</p>
+		}
 	</header>
 
 	<section class="ww-landing-actions">
-		@if (CanContinue)
+		@if (RecoveryReadFailed)
+		{
+			<button type="button" class="ww-btn-primary" @onclick="OnRetryRecovery">
+				@ClientStrings.Landing_RetryRecoveryButton
+			</button>
+		}
+		else if (CanContinue)
 		{
 			<article class="ww-landing-card">
 				<div>
@@ -26,21 +39,24 @@
 			</article>
 		}
 
-		<article class="ww-landing-card">
-			<div>
-				<h2>@ClientStrings.Landing_NewGameButton</h2>
-				<p>@ClientStrings.Landing_NewGameDescription</p>
-			</div>
-			<button type="button"
-					class="ww-btn-primary"
-					data-testid="@ModeratorUiTestIds.LandingNewGameButton"
-					@onclick="BeginNewGame">
-				@ClientStrings.Landing_NewGameButton
-			</button>
-		</article>
+		@if (!RecoveryReadFailed)
+		{
+			<article class="ww-landing-card">
+				<div>
+					<h2>@ClientStrings.Landing_NewGameButton</h2>
+					<p>@ClientStrings.Landing_NewGameDescription</p>
+				</div>
+				<button type="button"
+						class="ww-btn-primary"
+						data-testid="@ModeratorUiTestIds.LandingNewGameButton"
+						@onclick="BeginNewGame">
+					@ClientStrings.Landing_NewGameButton
+				</button>
+			</article>
+		}
 	</section>
 
-	@if (RecentSetups.Count > 0)
+	@if (!RecoveryReadFailed && RecentSetups.Count > 0)
 	{
 		<section class="ww-recent-setups"
 				 aria-labelledby="landing-recent-setups-title"
@@ -140,6 +156,12 @@
 
 @code {
 	private bool _showNewGameConfirmation;
+
+	[Parameter]
+	public bool RecoveryReadFailed { get; set; }
+
+	[Parameter]
+	public EventCallback OnRetryRecovery { get; set; }
 
 	[Parameter]
 	public bool CanContinue { get; set; }

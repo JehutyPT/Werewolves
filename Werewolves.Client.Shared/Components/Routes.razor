@@ -14,6 +14,8 @@
 @if (_currentStep == LobbyStep.Landing)
 {
 	<LandingPage CanContinue="Game.HasActiveSession"
+				 RecoveryReadFailed="Game.RecoveryReadFailed"
+				 OnRetryRecovery="Game.RetryRecovery"
 				 RecentSetups="_recentSetups"
 				 OnContinue="MoveToInitialStep"
 				 OnNewGame="HandleNewGame"

@@ -2542,6 +2542,22 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
+	public void Load_DistinguishesMissingRecoveryFromAnUnreadablePath()
+	{
+		using var saveDirectory = TemporaryDirectory.Create();
+		var dataPath = Path.Combine(saveDirectory.Path, "data");
+		var store = new FileGameSessionSaveStore(dataPath);
+		store.Load().Should().BeNull();
+		Directory.CreateDirectory(dataPath);
+		store.Load().Should().BeNull();
+
+		Directory.CreateDirectory(Path.Combine(dataPath, FileGameSessionSaveStore.SaveFileName));
+		Action read = () => store.Load();
+		read.Should().Throw<Exception>().Where(error =>
+			error is IOException || error is UnauthorizedAccessException);
+	}
+
+	[Fact]
 	public void Save_OverwritesExistingSaveFileAndRemovesTemporaryWriteArtifacts()
 	{
 		using var saveDirectory = TemporaryDirectory.Create();
@@ -2770,6 +2786,62 @@ public class GameClientManagerTests
 		resumed.CurrentInstruction.Should().Be(result.ModeratorInstruction);
 		resumed.CurrentInstruction.Should().NotBe(restoredInstruction);
 		resumed.HasActiveSession.Should().BeTrue();
+	}
+
+	[Fact]
+	public void StartupReadFailure_PreservesActiveGameForRelaunch()
+	{
+		var store = new RecordingSaveStore();
+		var original = new GameClientManager(new GameService(), saveStore: store);
+		var start = StartSimpleGame(original);
+		original.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var pending = original.CurrentInstruction!;
+		var saved = store.Load();
+
+		store.ReadFailure = new IOException();
+		var blocked = new GameClientManager(new GameService(), saveStore: store);
+		blocked.HasActiveSession.Should().BeFalse();
+		store.ReadFailure = null;
+		store.Load().Should().Be(saved);
+
+		var relaunched = new GameClientManager(new GameService(), saveStore: store);
+		relaunched.ActiveGameId.Should().Be(start.GameGuid);
+		var restored = relaunched.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		restored.InstructionId.Should().Be(pending.InstructionId);
+		restored.Semantic.Should().Be(pending.Semantic);
+		relaunched.ProcessInput(restored.CreateResponse()).IsSuccess.Should().BeTrue();
+		relaunched.CurrentInstruction!.InstructionId.Should().NotBe(pending.InstructionId);
+	}
+
+	[Fact]
+	public void StartupReadFailure_BlocksStagedReplacementAndClearUntilReadSucceeds()
+	{
+		var store = new RecordingSaveStore();
+		var original = new GameClientManager(new GameService(), saveStore: store);
+		var staged = CreateSupportedLobby();
+		original.TryEnsureStagedRoleLockIn(staged).Should().BeTrue();
+		var saved = store.Load();
+
+		store.ReadFailure = new UnauthorizedAccessException();
+		var other = CreateSupportedLobby();
+		using var evaluation = CreatePersistenceEvaluation(other);
+		var blocked = new GameClientManager(
+			new GameService(), saveStore: store, lobbySetupState: other, lobbyEvaluation: evaluation);
+		blocked.TryEnsureStagedRoleLockIn(other).Should().BeFalse();
+		var replacement = RoleLockIn.CreateFromPrintedRoles(1, other.PlayerRoster.Count, other.GetSelectedRoles());
+		blocked.TryReplaceStagedRoleLockIn(other, expectedCurrentVersion: 0, replacement).Should().BeFalse();
+		blocked.AttemptLobbyExit().Should().BeOfType<LobbyExitOutcome.SetupAcceptanceFailed>();
+		Action startPreparedGame = () => StartSimpleGame(blocked);
+		startPreparedGame.Should().Throw<InvalidOperationException>();
+		blocked.ClearSession();
+		store.ReadFailure = null;
+		store.Load().Should().Be(saved);
+
+		var lobby = CreateSupportedLobby(withPlayers: false);
+		var relaunched = new GameClientManager(new GameService(), saveStore: store, lobbySetupState: lobby);
+		relaunched.HasActiveSession.Should().BeFalse();
+		lobby.PlayerRoster.Should().Equal(staged.PlayerRoster);
+		lobby.AcceptedRoleLockIn!.RoleComposition.Should().Equal(staged.AcceptedRoleLockIn!.RoleComposition);
 	}
 
 	[Fact]
@@ -4103,8 +4175,9 @@ public class GameClientManagerTests
 
 		public List<string> SavedPayloads { get; } = new();
 		public int ClearCount { get; private set; }
+		public Exception? ReadFailure { get; set; }
 
-		public string? Load() => _payload;
+		public string? Load() => ReadFailure is null ? _payload : throw ReadFailure;
 
 		public void Save(string serializedSession)
 		{

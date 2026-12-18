@@ -745,6 +745,12 @@
   <data name="Landing_Description" xml:space="preserve">
     <value>Continue uma sessão de jogo ou prepare uma nova para a mesa.</value>
   </data>
+  <data name="Landing_RecoveryReadFailed" xml:space="preserve">
+    <value>Não foi possível ler os dados guardados. Tente novamente antes de iniciar um novo jogo.</value>
+  </data>
+  <data name="Landing_RetryRecoveryButton" xml:space="preserve">
+    <value>Tentar novamente</value>
+  </data>
   <data name="Landing_ContinueDescription" xml:space="preserve">
     <value>Regresse à sessão de jogo recuperada e à instrução pendente do Moderador.</value>
   </data>
