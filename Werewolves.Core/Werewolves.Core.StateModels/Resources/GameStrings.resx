@@ -257,6 +257,10 @@
     <value>Vidente</value>
     <comment/>
   </data>
+  <data name="RoleIdentificationAndSleepPrompt" xml:space="preserve">
+    <value>Pede-lhe que volte a dormir. Confirma que fechou os olhos e seleciona quem acordou como {0}.</value>
+    <comment/>
+  </data>
   <data name="RoleSingleIdentificationPrompt" xml:space="preserve">
     <value>Identifica o jogador que é {0}.</value>
     <comment/>
@@ -439,6 +443,10 @@
   </data>
   <data name="StutteringJudgeRoleName" xml:space="preserve">
     <value>Juiz Gago</value>
+    <comment/>
+  </data>
+  <data name="StutteringJudgeSignalSetupAndSleepInstruction" xml:space="preserve">
+    <value>Combina em privado com o Juiz Gago um sinal físico para o Dia. Não o registes. Pede-lhe que volte a dormir e confirma que fechou os olhos.</value>
     <comment/>
   </data>
   <data name="StutteringJudgeSignalSetupInstruction" xml:space="preserve">

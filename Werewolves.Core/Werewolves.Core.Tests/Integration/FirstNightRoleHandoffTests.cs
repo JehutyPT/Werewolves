@@ -1,9 +1,11 @@
 using FluentAssertions;
 using Werewolves.Core.GameLogic.Services;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
+using Werewolves.Core.StateModels.Resources;
 using Werewolves.Core.Tests.Helpers;
 using Xunit;
 
@@ -11,6 +13,36 @@ namespace Werewolves.Core.Tests.Integration;
 
 public sealed class FirstNightRoleHandoffTests
 {
+	[Theory]
+	[InlineData(MainRoleType.PrejudicedManipulator)]
+	[InlineData(MainRoleType.LittleGirl)]
+	[InlineData(MainRoleType.BearTamer)]
+	public void IdentificationOnlyCall_PrivatelyReturnsThePlayerToSleepBeforeTheWolves(MainRoleType role)
+	{
+		var service = new GameService();
+		var start = service.StartNewGame(CreateFiveSeatGame(
+			role, MainRoleType.SimpleWerewolf, MainRoleType.SimpleVillager,
+			MainRoleType.SimpleVillager, MainRoleType.SimpleVillager));
+		var gameId = start.GameGuid;
+		var players = service.GetGameStateView(gameId)!.GetPlayers().ToArray();
+		var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			service.ProcessInstruction(gameId, start.CreateResponse()));
+		var identification = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			service.ProcessInstruction(gameId, night.CreateResponse()));
+
+		identification.RoleIdentification.Should().Be(role);
+		identification.PublicAnnouncement.Should().Be(GameStrings.RoleWakesUp.Format(role.GetPublicName()));
+		identification.PrivateInstruction.Should().Be(
+			GameStrings.RoleIdentificationAndSleepPrompt.Format(role.GetPublicName()));
+
+		var group = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			service.ProcessInstruction(gameId, identification.CreateResponse([players[0].Id])));
+		group.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+		var attack = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			service.ProcessInstruction(gameId, group.CreateResponse([players[1].Id])));
+		attack.Semantic.Should().Be(ModeratorInstructionSemantic.SelectWerewolfVictim);
+	}
+
 	[Theory]
 	[InlineData(MainRoleType.LittleGirl, false)]
 	[InlineData(MainRoleType.LittleGirl, true)]
@@ -355,6 +387,48 @@ public sealed class FirstNightRoleHandoffTests
 		result.ModeratorInstruction!.Semantic.Should().Be(nextRole == MainRoleType.WildChild
 			? ModeratorInstructionSemantic.SelectWildChildModel
 			: ModeratorInstructionSemantic.ChooseWolfHoundAlignment);
+	}
+
+	[Theory]
+	[InlineData(MainRoleType.PrejudicedManipulator)]
+	[InlineData(MainRoleType.LittleGirl)]
+	[InlineData(MainRoleType.BearTamer)]
+	public void ThiefAcquiringIdentificationOnlyRole_SkipsStraightToDefender(MainRoleType role)
+	{
+		var (service, gameId, defender) = StartAfterThiefExchange(
+			MainRoleType.Defender, role, MainRoleType.SimpleVillager);
+		var players = service.GetGameStateView(gameId)!.GetPlayers().ToArray();
+		players[1].State.ModeratorKnownRole.Should().Be(role);
+		defender.PrivateInstruction.Should().Be(
+			GameStrings.RoleSingleIdentificationPrompt.Format(MainRoleType.Defender.GetPublicName()));
+
+		var target = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			service.ProcessInstruction(gameId, defender.CreateResponse([players[0].Id])));
+		target.Semantic.Should().Be(ModeratorInstructionSemantic.SelectDefenderTarget);
+	}
+
+	[Fact]
+	public void ThiefAcquiringJudge_ReturnsToSleepAtPrivateSignalSetup()
+	{
+		var (service, gameId, wake) = StartAtKnownHolderWake(
+			MainRoleType.LittleGirl, MainRoleType.StutteringJudge);
+		var judge = service.GetGameStateView(gameId)!.GetPlayers().ElementAt(1);
+		wake.PublicAnnouncement.Should().Be(
+			GameStrings.RoleWakesUp.Format(GameStrings.StutteringJudgeRoleName));
+		var setup = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			service.ProcessInstruction(gameId, wake.CreateResponse()));
+
+		setup.Semantic.Should().Be(ModeratorInstructionSemantic.EstablishStutteringJudgeSignal);
+		setup.PublicAnnouncement.Should().BeNull();
+		setup.PrivateInstruction.Should().Be(GameStrings.StutteringJudgeSignalSetupAndSleepInstruction);
+		setup.AffectedPlayerIds.Should().Equal(judge.Id);
+
+		var group = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			service.ProcessInstruction(gameId, setup.CreateResponse()));
+		group.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+		service.GetGameStateView(gameId)!.GameHistoryLog
+			.OfType<StutteringJudgeSignalEstablishedLogEntry>()
+			.Should().ContainSingle().Which.JudgePlayerId.Should().Be(judge.Id);
 	}
 
 	[Theory]

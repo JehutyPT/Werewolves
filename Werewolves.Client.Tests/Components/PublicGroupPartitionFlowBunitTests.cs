@@ -111,7 +111,7 @@ public sealed class PublicGroupPartitionFlowBunitTests
 		var wakeAnnouncement = GameStrings.RoleWakesUp.Format(
 			GameStrings.PrejudicedManipulatorRoleName);
 		identification.PublicAnnouncement.Should().Be(wakeAnnouncement);
-		var identificationPrompt = GameStrings.RoleSingleIdentificationPrompt.Format(
+		var identificationPrompt = GameStrings.RoleIdentificationAndSleepPrompt.Format(
 			GameStrings.PrejudicedManipulatorRoleName);
 		identification.PrivateInstruction.Should().Be(identificationPrompt);
 		var renderedWakeAnnouncement = cut.Find(PublicInstructionSelector).TextContent;
@@ -120,6 +120,8 @@ public sealed class PublicGroupPartitionFlowBunitTests
 		{
 			renderedWakeAnnouncement.Should().NotContain(player.Name);
 		}
+		renderedWakeAnnouncement.Should().NotContain(identificationPrompt);
+		cut.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel).Click();
 		cut.Find(PrivateInstructionSelector).TextContent.Should().Contain(
 			identificationPrompt);
 		cut.FindAll(TestId(ModeratorUiTestIds.InstructionBlock))
