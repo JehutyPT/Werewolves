@@ -1022,6 +1022,9 @@ internal sealed class StutteringJudgeRole
 	{
 		execution = null!;
 		return session.Execution.CurrentPhase == GamePhase.Day &&
+			session.GetPlayers().Any(player =>
+				player.State.Health == PlayerHealth.Alive &&
+				player.State.CurrentRole == MainRoleType.Actor) &&
 			TryResolveBorrowedExecution(session, out execution) &&
 			GameSessionQueries.HasStutteringJudgeSignalBeenEstablished(
 				session,

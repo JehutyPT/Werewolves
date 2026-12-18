@@ -306,6 +306,15 @@ internal sealed class ScapegoatRole
 			return ExecuteCore(session, input);
 		}
 
+		if (!session.GetPlayers().Any(player =>
+			    player.State.Health == PlayerHealth.Alive &&
+			    player.State.CurrentRole == MainRoleType.Actor &&
+			    !GameSessionQueries.IsDevotedServantAcquiredRoleDormantForCurrentDay(
+				    session, player.Id, session.Execution.CurrentPhase)))
+		{
+			return base.Execute(session, input);
+		}
+
 		var borrowedUse = ActorBorrowedRolePowers.ResolveActive(
 			session,
 			BorrowedPowerSpec);
