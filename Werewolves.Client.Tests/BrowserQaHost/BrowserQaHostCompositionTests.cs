@@ -168,7 +168,9 @@ public class BrowserQaHostCompositionTests
 		var rendered = context.Render<BrowserQaRoot>();
 
 		rendered.Find($"[data-testid='{ModeratorUiTestIds.LandingNewGameButton}']").Click();
+		rendered.WaitForElement("#player-name");
 		FindButtonByText(rendered, ClientStrings.LobbyRoster_ContinueToRolesButton).Click();
+		rendered.WaitForElement($"[data-testid='{ModeratorUiTestIds.RoleSelectionStartGame}']");
 
 		rendered.WaitForAssertion(() =>
 		{
@@ -184,7 +186,9 @@ public class BrowserQaHostCompositionTests
 				.Should().BeEmpty();
 		});
 
-		rendered.Find($"[data-testid='{ModeratorUiTestIds.RoleSelectionStartGame}']").Click();
+		var start = rendered.Find($"[data-testid='{ModeratorUiTestIds.RoleSelectionStartGame}']");
+		start.HasAttribute(Html.Attributes.Disabled).Should().BeFalse();
+		start.Click();
 
 		rendered.WaitForAssertion(() =>
 		{
