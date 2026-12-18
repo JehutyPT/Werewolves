@@ -379,6 +379,10 @@ internal class WildChildRole :
             .WithRole(Id)
             .WithHealth(PlayerHealth.Alive)
             .Where(player => !player.State.HasStatusEffect(StatusEffectTypes.WildChildChanged))
+            // Only the Night 1 chooser has a model. A later card transfer starts fresh.
+            .Where(player => !GameSessionQueries.HasAcquiredWildChildAsDevotedServant(
+                session,
+                player.Id))
             .ToList();
         if (wildChildrenToTransform.Count == 0)
         {

@@ -302,6 +302,14 @@ internal static class GameSessionQueries
 		FindLogEntries<DevotedServantRoleTakenCommittedLogEntry>(session)
 			.Any(entry => entry.VoteTargetId == playerId);
 
+	internal static bool HasAcquiredWildChildAsDevotedServant(
+		IGameSession session,
+		Guid playerId) =>
+		FindLogEntries<DevotedServantRoleTakenCommittedLogEntry>(session)
+			.Any(entry =>
+				entry.ActingPlayerId == playerId &&
+				entry.NewCurrentRole == MainRoleType.WildChild);
+
 	internal static bool IsDevotedServantAcquiredRoleDormantForCurrentDay(
 		IGameSession session,
 		Guid playerId,
