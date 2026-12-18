@@ -998,14 +998,16 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 	}
 
 	[Theory]
-	[InlineData(null, false, "Diana", "Diana")]
-	[InlineData(null, true, "Diana", "Diana")]
-	[InlineData(MainRoleType.StutteringJudge, true, "Diana", "Diana")]
-	[InlineData(MainRoleType.Scapegoat, false, "Diana", "Diana")]
-	[InlineData(null, false, "Silva, Ana", "«Silva, Ana»")]
-	[InlineData(MainRoleType.StutteringJudge, true, "Silva, «Ana»", "«Silva, ««Ana»»»")]
+	[InlineData(null, false, "Diana", "Diana", 0)]
+	[InlineData(null, true, "Diana", "Diana", 0)]
+	[InlineData(MainRoleType.StutteringJudge, true, "Diana", "Diana", 0)]
+	[InlineData(MainRoleType.Scapegoat, false, "Diana", "Diana", 0)]
+	[InlineData(null, false, "Silva, Ana", "«Silva, Ana»", 1)]
+	[InlineData(MainRoleType.StutteringJudge, true, "Silva, «Ana»", "«Silva, ««Ana»»»", 2)]
+	[InlineData(MainRoleType.Scapegoat, false, "Maria da Luz", "Maria da Luz", 1)]
+	[InlineData(MainRoleType.Scapegoat, false, "Silva, «Ana»", "«Silva, ««Ana»»»", 2)]
 	public void FollowingDay_JudgeShowsOnlyEffectiveVotersBeforeThePhysicalVote(
-		MainRoleType? borrowed, bool signalOccurred, string voterName, string displayedName)
+		MainRoleType? borrowed, bool signalOccurred, string voterName, string displayedName, int announcementRestores)
 	{
 		var borrowedJudge = borrowed == MainRoleType.StutteringJudge;
 		var borrowedScapegoat = borrowed == MainRoleType.Scapegoat;
@@ -1044,7 +1046,8 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 		builder.CompleteWerewolfNightAction([werewolf.Id], firstVictim.Id);
 		Acknowledge(ModeratorInstructionSemantic.FinishNightActions);
 		builder.CompleteDawnPhase(new() { [firstVictim.Id] = MainRoleType.SimpleVillager });
-		Acknowledge(ModeratorInstructionSemantic.StartDayDebate);
+		var debate = Current<ConfirmationInstruction>(ModeratorInstructionSemantic.StartDayDebate);
+		builder.Process(debate.CreateResponse()).IsSuccess.Should().BeTrue();
 		if (!borrowedJudge)
 		{
 			Acknowledge(ModeratorInstructionSemantic.ConductDayVote);
@@ -1059,7 +1062,33 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 		else
 			Select(ModeratorInstructionSemantic.ObserveScapegoatHolderForTie, [scapegoat.Id]);
 		Select(ModeratorInstructionSemantic.SelectScapegoatPermittedVoters, [voter.Id, secondVictim.Id]);
+		for (var i = 0; i < announcementRestores; i++)
+			Restore();
+		var announcement = Current<ConfirmationInstruction>(
+			ModeratorInstructionSemantic.AnnounceScapegoatPermittedVoters);
+		var permitted = new[] { voter.Id, secondVictim.Id }.Order().ToArray();
+		var announcedNames = permitted.Select(id => id == voter.Id ? displayedName : secondVictim.Name);
+		announcement.PublicAnnouncement.Should().Be(
+			GameStrings.ScapegoatPermittedVotersAnnouncement.Format(string.Join(", ", announcedNames)));
+		announcement.PrivateInstruction.Should().BeNull();
+		announcement.AffectedPlayerIds.Should().Equal(permitted);
+
+		var pending = builder.SerializeSession();
+		var contradictory = RecoveryPayloadTestDriver.Parse(pending)
+			.RewritePendingConfirmationLocalizedText(
+				GameStrings.ScapegoatPermittedVotersAnnouncement.Format(judge.Name), null)
+			.Serialize();
+		var rejectedService = new GameService();
+		Action import = () => rejectedService.RehydrateSession(contradictory);
+		import.Should().Throw<InvalidOperationException>();
+		rejectedService.GetGameStateView(builder.GameId).Should().BeNull();
+		Action staleConfirmation = () => builder.Process(debate.CreateResponse());
+		staleConfirmation.Should().Throw<InvalidOperationException>();
+		builder.SerializeSession().Should().Be(pending);
 		Acknowledge(ModeratorInstructionSemantic.AnnounceScapegoatPermittedVoters);
+		builder.GetGameState()!.GameHistoryLog
+			.OfType<VoterEligibilityRestrictionAnnouncementAcknowledgedLogEntry>()
+			.Should().ContainSingle().Which.AnnouncementInstructionId.Should().Be(announcement.InstructionId);
 
 		builder.ConfirmNightStart();
 		if (borrowedJudge)
@@ -1245,7 +1274,7 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 	public void FollowingDay_WithNoEffectiveVoter_SkipsVoteAndExpiresRestriction()
 	{
 		var builder = CreateBuilder()
-			.WithPlayers(7)
+			.WithPlayers("Ana", "Bruno", "Costa, «Maria»", "Diana", "Eva", "Filipe", "Gabriel")
 			.WithRoles(
 				MainRoleType.SimpleWerewolf,
 				MainRoleType.Scapegoat,
@@ -1284,6 +1313,10 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 			InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
 				builder.Process(choice.CreateResponse(
 					[permittedWithoutVotingRight.Id])));
+		announcement.PublicAnnouncement.Should().Be(
+			GameStrings.ScapegoatPermittedVotersAnnouncement.Format("«Costa, ««Maria»»»"));
+		announcement.PrivateInstruction.Should().BeNull();
+		announcement.AffectedPlayerIds.Should().Equal(permittedWithoutVotingRight.Id);
 		builder.Process(announcement.CreateResponse());
 		CompleteSubsequentNight(builder, secondNightVictim.Id);
 		builder.CompleteDawnPhase(new Dictionary<Guid, MainRoleType>

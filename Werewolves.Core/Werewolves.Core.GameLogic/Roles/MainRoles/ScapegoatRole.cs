@@ -168,7 +168,7 @@ internal sealed class ScapegoatRole
 	RoleWorkflowRuntime IDeclaredRoleWorkflow.WorkflowRuntime =>
 		_voteWorkflowRuntime;
 
-	internal static void ValidateBorrowedPendingRecoveryInstruction(
+	internal static void ValidatePendingRecoveryInstruction(
 		GameSession session)
 	{
 		var pendingInstruction = session.Execution.PendingInstruction;
@@ -228,17 +228,32 @@ internal sealed class ScapegoatRole
 				break;
 			case ModeratorInstructionSemantic
 				.AnnounceScapegoatPermittedVoters:
-				var announcementReplacement =
-					GetCurrentTieReplacement(session);
-				if (announcementReplacement is not { IsBorrowed: true })
+				var announcementReplacement = GetCurrentTieReplacement(session)
+					?? throw new InvalidOperationException(
+						"The pending voter announcement requires a tie replacement.");
+				var restriction = DayVoteRules.GetVoterEligibilityRestriction(
+					session,
+					announcementReplacement.ScopeId);
+				if (restriction == null ||
+					DayVoteRules.IsVoterEligibilityRestrictionAnnouncementAcknowledged(
+						session,
+						restriction.ScopeId,
+						restriction.AnnouncementInstructionId) ||
+					!MatchesPermittedVoterAnnouncement(
+						session,
+						pendingInstruction,
+						restriction.PermittedVoterIds,
+						restriction.AnnouncementInstructionId))
+				{
+					throw new InvalidOperationException(
+						"The pending voter announcement does not match the committed restriction.");
+				}
+
+				if (!announcementReplacement.IsBorrowed)
 				{
 					return;
 				}
 
-				var restriction =
-					DayVoteRules.GetVoterEligibilityRestriction(
-						session,
-						announcementReplacement.ScopeId);
 				var borrowedRestrictions = session
 					.GetActorBorrowedScapegoatVoterRestrictionCommits()
 					.Where(commit =>
@@ -248,20 +263,9 @@ internal sealed class ScapegoatRole
 							commit.CascadeScopeId,
 							announcementReplacement.ScopeId))
 					.ToArray();
-				isValid = restriction != null &&
-					borrowedRestrictions is [var borrowedRestriction] &&
+				isValid = borrowedRestrictions is [var borrowedRestriction] &&
 					borrowedRestriction.AnnouncementInstructionId ==
-						restriction.AnnouncementInstructionId &&
-					!DayVoteRules
-						.IsVoterEligibilityRestrictionAnnouncementAcknowledged(
-							session,
-							restriction.ScopeId,
-							restriction.AnnouncementInstructionId) &&
-					MatchesPermittedVoterAnnouncement(
-						session,
-						pendingInstruction,
-						restriction.PermittedVoterIds,
-						restriction.AnnouncementInstructionId);
+						restriction.AnnouncementInstructionId;
 				break;
 			default:
 				return;
@@ -970,10 +974,8 @@ internal sealed class ScapegoatRole
 		var orderedPermittedVoterIds = permittedVoterIds
 			.OrderBy(playerId => playerId)
 			.ToArray();
-		var selectedNames = string.Join(
-			Environment.NewLine,
-			orderedPermittedVoterIds.Select(
-				playerId => session.GetPlayer(playerId).Name));
+		var selectedNames = DayPhaseHandlers.FormatVoterNames(
+			orderedPermittedVoterIds.Select(session.GetPlayer));
 		return new ConfirmationInstruction(
 			ModeratorInstructionSemantic.AnnounceScapegoatPermittedVoters,
 			publicAnnouncement:
