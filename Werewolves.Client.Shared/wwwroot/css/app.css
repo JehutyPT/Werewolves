@@ -31,6 +31,16 @@ button {
   background: var(--ww-bg);
 }
 
+/* Keep scroll on the departing screen so recovery opens at the first instruction or seat. */
+.ww-landing,
+.ww-dashboard-shell[data-production-dashboard] {
+  min-height: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .ww-landing {
   display: grid;
   align-content: start;

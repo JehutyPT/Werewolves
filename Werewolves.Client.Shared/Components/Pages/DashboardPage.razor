@@ -248,7 +248,8 @@ else if (_showAbandonConfirmation)
 
 	private async Task ProcessResponse(ModeratorResponse response)
 	{
-		if (Game.SavePaused || _submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
+		if (_activeTab != DashboardTab.Action || _showAbandonConfirmation || Game.SavePaused ||
+			_submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
 		{
 			return;
 		}

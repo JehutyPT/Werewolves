@@ -137,6 +137,52 @@ public sealed class DashboardHoldBunitTests
 		dashboard.FindAll(Html.Selectors.ElementWithRole(Html.Elements.ListItem, Html.Roles.Option))
 			.Single(option => option.TextContent.Contains(label, StringComparison.CurrentCulture)).Click();
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task WerewolfObservation_StatsBeforeThreshold_DoesNotSubmitBehindTheAbandonDialog(bool openDialog)
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		AdvanceToObservation(game);
+		var pending = game.CurrentInstruction!;
+		var store = context.Services.GetRequiredService<IGameSessionSaveStore>();
+		var recovery = store.Load();
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		SelectPlayerOption(dashboard, PlayerNames.Ana);
+
+		var hold = RenderedHoldButtonDriver.StartHoldAsync(dashboard.Find(HoldButtonSelector));
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		ShowStats(dashboard);
+		if (openDialog)
+		{
+			dashboard.Find($"[data-testid='{ModeratorUiTestIds.AbandonGameButton}']").Click();
+		}
+
+		// The browser never delivered pointerleave or pointercancel.
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration);
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		dashboard.FindAll(CompletedSelector).Should().BeEmpty();
+		timing.AdvanceBy(RenderedHoldButtonDriver.SuccessFlashDuration);
+		await hold;
+		if (openDialog)
+		{
+			dashboard.FindAll("[role='dialog'] button")
+				.Single(button => button.TextContent.Trim() == ClientStrings.Landing_NewGameCancelButton).Click();
+		}
+
+		game.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		game.CurrentSession!.GameHistoryLog.OfType<FactionFactsCommittedLogEntry>().Should().BeEmpty();
+		store.Load().Should().Be(recovery);
+
+		dashboard.FindAll(Html.Selectors.Button)
+			.Single(tab => tab.TextContent.Trim() == ClientStrings.Dashboard_TabAction).Click();
+		await RenderedHoldButtonDriver.CompleteHoldAsync(dashboard, dashboard.Find(HoldButtonSelector), timing);
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.SelectWerewolfVictim);
+	}
+
 	[Fact]
 	public async Task WerewolfObservation_StatsDuringFeedback_PreservesTheExactGroupAndNextInstruction()
 	{
