@@ -42,6 +42,7 @@
 
 @code {
 	private SelectPlayersInputState _state = null!;
+	private Guid? _instructionId;
 
 	[Parameter, EditorRequired]
 	public SelectPlayersInstruction Instruction { get; set; } = default!;
@@ -54,6 +55,12 @@
 
 	protected override void OnParametersSet()
 	{
+		if (_instructionId == Instruction.InstructionId)
+		{
+			return;
+		}
+
+		_instructionId = Instruction.InstructionId;
 		_state = new SelectPlayersInputState(
 			Roster,
 			Instruction.SelectablePlayerIds,

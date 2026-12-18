@@ -71,7 +71,15 @@ public sealed class LobbyScopedResetBunitTests
 
 		holdButton = cut.Find(
 			$"{TestId(ModeratorUiTestIds.LobbyRosterReset)} {TestId(ModeratorUiTestIds.HoldButton)}");
-		await RenderedHoldButtonDriver.CompleteHoldAsync(cut, holdButton, timing);
+		var completedHold = RenderedHoldButtonDriver.StartHoldAsync(holdButton);
+		await RenderedHoldButtonDriver.FlushAsync(cut);
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration);
+		await RenderedHoldButtonDriver.FlushAsync(cut);
+		lobby.PlayerRoster.Select(player => (player.Id, player.Name))
+			.Should().Equal(rosterBeforeReset);
+		cut.FindAll($".{ClientTestReferences.Css.Classes.HoldComplete}").Should().ContainSingle();
+		timing.AdvanceBy(RenderedHoldButtonDriver.SuccessFlashDuration);
+		await completedHold;
 
 		lobby.PlayerRoster.Should().BeEmpty();
 		lobby.GetRoleCount(MainRoleType.SimpleWerewolf).Should().Be(1);

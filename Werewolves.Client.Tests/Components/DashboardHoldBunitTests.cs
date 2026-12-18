@@ -1,0 +1,257 @@
+using Bunit;
+using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Werewolves.Client.Components.Game.Views;
+using Werewolves.Client.Components.Pages;
+using Werewolves.Client.Fixtures;
+using Werewolves.Client.Resources;
+using Werewolves.Client.Services;
+using Werewolves.Client.Testing;
+using Werewolves.Client.Tests.Helpers;
+using Werewolves.Core.GameLogic.Services;
+using Werewolves.Core.StateModels.Core;
+using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Log;
+using Werewolves.Core.StateModels.Models;
+using Werewolves.Core.StateModels.Models.Instructions;
+using Werewolves.Core.StateModels.Resources;
+using Xunit;
+using Html = Werewolves.Client.Tests.Helpers.ClientTestReferences.Html;
+using PlayerNames = Werewolves.Client.Tests.Helpers.ClientTestReferences.PlayerNames;
+
+namespace Werewolves.Client.Tests.Components;
+
+public sealed class DashboardHoldBunitTests
+{
+	[Fact]
+	public async Task VoteTarget_ReleaseAndStatsDuringFeedback_RecordTheSelectedPlayerOnce()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		AdvanceToVote(game);
+		var target = game.CurrentSession!.GetPlayers().Single(player => player.Name == PlayerNames.Bruno);
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		SelectPlayerOption(dashboard, target.Name);
+
+		await CompleteHoldDuringFeedback(dashboard, timing, () =>
+		{
+			game.CurrentSession.GameHistoryLog.OfType<VoteOutcomeReportedLogEntry>()
+				.Should().ContainSingle().Which.ReportedOutcomePlayerId.Should().Be(target.Id);
+			ShowStats(dashboard);
+		});
+
+		game.CurrentSession.GameHistoryLog.OfType<VoteOutcomeReportedLogEntry>()
+			.Should().ContainSingle().Which.ReportedOutcomePlayerId.Should().Be(target.Id);
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.AssignDayVoteTargetRole);
+	}
+
+	[Fact]
+	public async Task Thief_SecondOfferDuringFeedback_CannotChangeTheAcceptedExchange()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		var lockIn = RoleLockIn.CreateFromPrintedRoles(1, PlayerNames.DefaultFive.Length,
+			[
+				MainRoleType.Thief,
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.Seer,
+				MainRoleType.Cupid
+			], MainRoleType.Seer, MainRoleType.Cupid);
+		var start = game.StartPreparedGame(new GameSessionConfig(PlayerNames.DefaultFive.ToList(), lockIn));
+		var night = game.ProcessInput(start.CreateResponse()).ModeratorInstruction
+			.Should().BeOfType<ConfirmationInstruction>().Subject;
+		var identification = game.ProcessInput(night.CreateResponse()).ModeratorInstruction
+			.Should().BeOfType<SelectPlayersInstruction>().Subject;
+		var holder = game.CurrentSession!.GetPlayers().First();
+		var choice = game.ProcessInput(identification.CreateResponse([holder.Id])).ModeratorInstruction
+			.Should().BeOfType<SelectOptionsInstruction>().Subject;
+		choice.Semantic.Should().Be(ModeratorInstructionSemantic.ChooseThiefOffer);
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		var optionSelector = $"[data-testid='{ModeratorUiTestIds.SelectOptionsOption}']";
+		dashboard.FindAll(optionSelector)[0].Click();
+
+		await CompleteHoldDuringFeedback(dashboard, timing, () =>
+		{
+			holder.State.CurrentRole.Should().Be(MainRoleType.Seer);
+			dashboard.FindAll(optionSelector)[1].Click();
+		});
+
+		holder.State.CurrentRole.Should().Be(MainRoleType.Seer);
+		var recovered = new GameClientManager(new GameService(),
+			saveStore: context.Services.GetRequiredService<IGameSessionSaveStore>());
+		var recoveredHolder = recovered.CurrentSession!.GetPlayers().Single(player => player.Id == holder.Id);
+		recoveredHolder.State.CurrentRole.Should().Be(MainRoleType.Seer);
+		recoveredHolder.State.PhysicalCharacterCardId.Should().Be(lockIn.Offer1!.Id);
+		recovered.CurrentSession.GameHistoryLog.OfType<PermanentRoleSwapCommittedLogEntry>()
+			.Should().ContainSingle();
+		var sleep = recovered.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		sleep.InstructionId.Should().Be(game.CurrentInstruction!.InstructionId);
+		sleep.Semantic.Should().Be(ModeratorInstructionSemantic.PutRoleToSleep);
+		recovered.ProcessInput(sleep.CreateResponse()).IsSuccess.Should().BeTrue();
+		recovered.CurrentInstruction!.Semantic.Should().NotBe(ModeratorInstructionSemantic.ChooseThiefOffer);
+	}
+
+	[Fact]
+	public async Task VoteTarget_RemovedDuringHold_DoesNotSubmitAnImplicitTie()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		AdvanceToVote(game);
+		var voteId = game.CurrentInstruction!.InstructionId;
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		var button = dashboard.Find(HoldButtonSelector);
+		button.HasAttribute(Html.Attributes.Disabled).Should().BeTrue();
+		SelectPlayerOption(dashboard, PlayerNames.Bruno);
+
+		var hold = RenderedHoldButtonDriver.StartHoldAsync(button);
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		SelectPlayerOption(dashboard, PlayerNames.Bruno);
+		button.HasAttribute(Html.Attributes.Disabled).Should().BeTrue();
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration);
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+
+		dashboard.FindAll(CompletedSelector).Should().BeEmpty();
+		game.CurrentInstruction!.InstructionId.Should().Be(voteId);
+		game.CurrentSession!.GameHistoryLog.OfType<VoteOutcomeReportedLogEntry>().Should().BeEmpty();
+		timing.AdvanceBy(RenderedHoldButtonDriver.SuccessFlashDuration);
+		await hold;
+
+		SelectPlayerOption(dashboard, GameStrings.DayVoteNoEliminationOption);
+		await RenderedHoldButtonDriver.CompleteHoldAsync(dashboard, button, timing);
+		game.CurrentSession.GameHistoryLog.OfType<VoteOutcomeReportedLogEntry>()
+			.Should().ContainSingle().Which.ReportedOutcomePlayerId.Should().BeEmpty();
+		game.CurrentPhase.Should().Be(GamePhase.Night);
+		game.TurnNumber.Should().Be(2);
+	}
+
+	private static void SelectPlayerOption(IRenderedComponent<DashboardPage> dashboard, string label) =>
+		dashboard.FindAll(Html.Selectors.ElementWithRole(Html.Elements.ListItem, Html.Roles.Option))
+			.Single(option => option.TextContent.Contains(label, StringComparison.CurrentCulture)).Click();
+
+	[Fact]
+	public async Task WerewolfObservation_StatsDuringFeedback_PreservesTheExactGroupAndNextInstruction()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		AdvanceToObservation(game);
+		var werewolf = game.CurrentSession!.GetPlayers().First();
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		SelectPlayerOption(dashboard, werewolf.Name);
+
+		await CompleteHoldDuringFeedback(dashboard, timing, () =>
+		{
+			game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.SelectWerewolfVictim);
+			ShowStats(dashboard);
+		});
+
+		var recovered = new GameClientManager(new GameService(),
+			saveStore: context.Services.GetRequiredService<IGameSessionSaveStore>());
+		recovered.CurrentSession!.GameHistoryLog.OfType<FactionFactsCommittedLogEntry>()
+			.Should().ContainSingle(entry => entry.Source.Kind == FactionFactSourceKind.ScheduledObservation);
+		recovered.CurrentSession.GetFactionAgentKnowledge(werewolf.Id, Faction.Werewolf)
+			.Should().Be(FactionAgentKnowledge.KnownAgent);
+		recovered.CurrentInstruction!.InstructionId.Should().Be(game.CurrentInstruction!.InstructionId);
+		recovered.CurrentInstruction.Semantic.Should().Be(ModeratorInstructionSemantic.SelectWerewolfVictim);
+	}
+
+	[Fact]
+	public async Task WerewolfObservation_WhenCoreRejectsTheResponse_DoesNotShowSuccessOrAdvance()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		AdvanceToObservation(game);
+		var pending = game.CurrentInstruction!;
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		SelectPlayerOption(dashboard, PlayerNames.Ana);
+		var hold = RenderedHoldButtonDriver.StartHoldAsync(dashboard.Find(HoldButtonSelector));
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		context.Services.GetRequiredService<GameService>().DiscardSession(game.ActiveGameId!.Value)
+			.Should().BeTrue();
+
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration);
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		dashboard.FindAll(CompletedSelector).Should().BeEmpty();
+		timing.AdvanceBy(RenderedHoldButtonDriver.SuccessFlashDuration);
+		await hold;
+
+		game.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		game.CurrentSession!.GameHistoryLog.OfType<FactionFactsCommittedLogEntry>().Should().BeEmpty();
+	}
+
+	private static string HoldButtonSelector => $"[data-testid='{ModeratorUiTestIds.HoldButton}']";
+	private static string CompletedSelector => $".{ClientTestReferences.Css.Classes.HoldComplete}";
+
+	private static async Task CompleteHoldDuringFeedback(
+		IRenderedComponent<DashboardPage> rendered,
+		ControlledHoldButtonTiming timing,
+		Action duringFeedback)
+	{
+		var button = rendered.Find(HoldButtonSelector);
+		var hold = RenderedHoldButtonDriver.StartHoldAsync(button);
+		await RenderedHoldButtonDriver.FlushAsync(rendered);
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration);
+		await RenderedHoldButtonDriver.FlushAsync(rendered);
+		rendered.FindAll(CompletedSelector).Should().ContainSingle();
+		var release = RenderedHoldButtonDriver.ReleaseHoldAsync(button);
+		await RenderedHoldButtonDriver.FlushAsync(rendered);
+		duringFeedback();
+		await RenderedHoldButtonDriver.ReleaseHoldAsync(button);
+		timing.AdvanceBy(RenderedHoldButtonDriver.SuccessFlashDuration);
+		await Task.WhenAll(hold, release);
+	}
+
+	private static void ShowStats(IRenderedComponent<DashboardPage> dashboard) =>
+		dashboard.FindAll(Html.Selectors.Button)
+			.Single(tab => tab.TextContent.Trim() == ClientStrings.Dashboard_TabStats).Click();
+
+	private static void AdvanceToObservation(GameClientManager game)
+	{
+		var start = game.StartPreparedGame(PlayerNames.DefaultFive,
+			[
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager
+			]);
+		game.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var night = game.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		game.ProcessInput(night.CreateResponse()).IsSuccess.Should().BeTrue();
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+	}
+
+	private static void AdvanceToVote(GameClientManager game)
+	{
+		AdvanceToObservation(game);
+		var players = game.CurrentSession!.GetPlayers().ToArray();
+		for (var step = 0; step < 20 && game.CurrentInstruction!.Semantic != ModeratorInstructionSemantic.RecordDayVote; step++)
+		{
+			var response = game.CurrentInstruction switch
+			{
+				ConfirmationInstruction confirmation => confirmation.CreateResponse(),
+				SelectPlayersInstruction { Semantic: ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup } observation =>
+					observation.CreateResponse([players[0].Id]),
+				SelectPlayersInstruction { Semantic: ModeratorInstructionSemantic.SelectWerewolfVictim } attack =>
+					attack.CreateResponse([players[4].Id]),
+				AssignRolesInstruction reveal => reveal.CreateResponse(reveal.PlayersForAssignment.ToDictionary(
+					playerId => playerId, _ => MainRoleType.SimpleVillager)),
+				_ => throw new InvalidOperationException($"Unexpected instruction {game.CurrentInstruction.Semantic}.")
+			};
+			game.ProcessInput(response).IsSuccess.Should().BeTrue();
+		}
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.RecordDayVote);
+	}
+}

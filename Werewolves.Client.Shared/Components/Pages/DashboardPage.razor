@@ -1,5 +1,8 @@
 @implements IDisposable
+@using Microsoft.Extensions.DependencyInjection
 @inject GameClientManager Game
+@inject IServiceProvider Services
+@inject IHapticFeedbackService Haptic
 
 <main class="ww-dashboard-shell" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
@@ -55,7 +58,7 @@
 		<DashboardRosterView Roster="RosterEntries" />
 	</section>
 
-	<section class="ww-dashboard-panel ww-action-panel" style="@PanelStyle(DashboardTab.Action)" aria-hidden="@(_activeTab != DashboardTab.Action)">
+	<section class="ww-dashboard-panel ww-action-panel" inert="@_responseAccepted" style="@PanelStyle(DashboardTab.Action)" aria-hidden="@(_activeTab != DashboardTab.Action)">
 		@if (Game.DebateElapsed is { } debateElapsed)
 		{
 			<div class="ww-debate-timer" aria-label="@ClientStrings.Dashboard_DebateTimerLabel">
@@ -63,7 +66,9 @@
 				<span class="ww-debate-timer__clock">@FormatElapsed(debateElapsed)</span>
 			</div>
 		}
-		<InstructionRenderer Instruction="Game.CurrentInstruction" Roster="RosterEntries" OnResponse="ProcessResponse" />
+		<CascadingValue Name="@nameof(HoldButton.ResponseAccepted)" Value="@((bool?)_responseAccepted)">
+			<InstructionRenderer Instruction="_submittedInstruction ?? Game.CurrentInstruction" Roster="RosterEntries" OnResponse="ProcessResponse" />
+		</CascadingValue>
 	</section>
 
 	<section class="ww-dashboard-panel" style="@PanelStyle(DashboardTab.Stats)" aria-hidden="@(_activeTab != DashboardTab.Stats)">
@@ -177,6 +182,8 @@
 
 	private DashboardTab _activeTab = DashboardTab.Action;
 	private Timer? _debateTickTimer;
+	private ModeratorInstruction? _submittedInstruction;
+	private bool _responseAccepted;
 
 	protected override void OnInitialized()
 	{
@@ -219,9 +226,32 @@
 		_activeTab = tab;
 	}
 
-	private void ProcessResponse(ModeratorResponse response)
+	private async Task ProcessResponse(ModeratorResponse response)
 	{
-		Game.ProcessInput(response);
+		if (_submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
+		{
+			return;
+		}
+
+		// Commit now. Only the transition to the next instruction waits for feedback.
+		_submittedInstruction = Game.CurrentInstruction;
+		try
+		{
+			if (!Game.ProcessInput(response).IsSuccess)
+			{
+				return;
+			}
+
+			_responseAccepted = true;
+			Haptic.TryLongPress();
+			var timing = Services.GetService<IHoldButtonTiming>() ?? SystemHoldButtonTiming.Instance;
+			await timing.DelayAsync(TimeSpan.FromMilliseconds(HoldButtonTimingContract.SuccessFlashMs));
+		}
+		finally
+		{
+			_responseAccepted = false;
+			_submittedInstruction = null;
+		}
 	}
 
 	private Task ToggleAudioMute() => Game.ToggleAudioMuteAsync();

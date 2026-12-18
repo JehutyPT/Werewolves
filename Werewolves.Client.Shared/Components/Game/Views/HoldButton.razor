@@ -44,17 +44,31 @@
 	[Parameter]
 	public EventCallback OnHoldComplete { get; set; }
 
+	// Dashboard owns acceptance and the flash. Standalone holds finish their flash before invoking the callback.
+	[CascadingParameter(Name = nameof(ResponseAccepted))]
+	public bool? ResponseAccepted { get; set; }
+
+	private bool IsComplete => ResponseAccepted ?? _isComplete;
+
+	protected override void OnParametersSet()
+	{
+		if (Disabled && _isHolding)
+		{
+			HandlePointerCancel();
+		}
+	}
+
 	private string HoldClass =>
+		IsComplete ? "is-complete" :
 		Disabled ? "" :
-		_isComplete ? "is-complete" :
 		_isHolding ? "is-holding" : "";
 
 	private string DisplayLabel =>
-		_isComplete ? "✓" : Label;
+		IsComplete ? "✓" : Label;
 
 	private async Task HandlePointerDown()
 	{
-		if (Disabled) return;
+		if (Disabled || ResponseAccepted == true) return;
 
 		CancelPendingHold();
 		var holdSequence = ++_holdSequence;
@@ -86,6 +100,8 @@
 
 	private async Task HandlePointerUp()
 	{
+		if (_isDisposed || Disabled) return;
+
 		var elapsed = Timing.GetElapsedTime(_holdStartedAtTimestamp);
 		await ApplyHoldResultAsync(_holdGate.ReleaseAfter(elapsed));
 	}
@@ -102,8 +118,13 @@
 			PlayRemainingPendingLongPressHaptics();
 			CancelPendingHold();
 			_isHolding = false;
-			_isComplete = true;
+			if (ResponseAccepted.HasValue)
+			{
+				await OnHoldComplete.InvokeAsync();
+				return;
+			}
 
+			_isComplete = true;
 			Haptic.TryLongPress();
 			StateHasChanged();
 
