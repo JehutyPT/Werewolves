@@ -302,6 +302,14 @@ internal static class GameSessionQueries
 		FindLogEntries<DevotedServantRoleTakenCommittedLogEntry>(session)
 			.Any(entry => entry.VoteTargetId == playerId);
 
+	internal static bool HasAcquiredWildChildAsDevotedServant(
+		IGameSession session,
+		Guid playerId) =>
+		FindLogEntries<DevotedServantRoleTakenCommittedLogEntry>(session)
+			.Any(entry =>
+				entry.ActingPlayerId == playerId &&
+				entry.NewCurrentRole == MainRoleType.WildChild);
+
 	internal static bool IsDevotedServantAcquiredRoleDormantForCurrentDay(
 		IGameSession session,
 		Guid playerId,
@@ -843,6 +851,28 @@ internal static class GameSessionQueries
                 NumberRangeConstraint.Range(1, session.TurnNumber - 1),
                 filter: log => log.ReportedOutcomePlayerId == playerId)
             .Any();
+
+    internal static bool MatchesLatestFirstNightCallObservation(
+        IGameSession session,
+        MainRoleType observedRole,
+        ModeratorInstructionSemantic semantic)
+    {
+        // Earlier identifications remain in history even after a later call has completed.
+        var latest = session.GameHistoryLog.LastOrDefault(entry =>
+            entry is RoleIdentificationLogEntry or StutteringJudgeSignalEstablishedLogEntry);
+        return latest switch
+        {
+            RoleIdentificationLogEntry identification =>
+                observedRole is MainRoleType.LittleGirl or MainRoleType.PrejudicedManipulator &&
+                semantic == ModeratorInstructionSemantic.IdentifyRoleHolders &&
+                RoleFactionKnowledge.HasAcceptedRoleIdentification(
+                    session, observedRole, identification),
+            StutteringJudgeSignalEstablishedLogEntry =>
+                observedRole == MainRoleType.StutteringJudge &&
+                semantic == ModeratorInstructionSemantic.EstablishStutteringJudgeSignal,
+            _ => false
+        };
+    }
 
     internal static bool HasStutteringJudgeSignalBeenEstablished(
         IGameSession session,

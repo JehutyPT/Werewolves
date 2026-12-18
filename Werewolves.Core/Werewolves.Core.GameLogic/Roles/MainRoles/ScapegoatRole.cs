@@ -807,7 +807,7 @@ internal sealed class ScapegoatRole
 		return new ConfirmationInstruction(
 			ModeratorInstructionSemantic.AnnounceEliminationCascadeVictims,
 			publicAnnouncement:
-				GameStrings.MultipleVictimEliminatedAnnounce.Format(
+				GameStrings.ScapegoatCascadeVictimsAnnouncement.Format(
 					victimNames),
 			affectedPlayerIds: eliminations
 				.Select(elimination => elimination.PlayerId)

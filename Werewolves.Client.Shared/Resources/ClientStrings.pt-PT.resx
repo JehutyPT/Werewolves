@@ -619,6 +619,12 @@
   <data name="Session_AbandonFailed" xml:space="preserve">
     <value>Não foi possível encerrar a sessão de jogo guardada. Tente novamente.</value>
   </data>
+  <data name="RoleSelection_ThiefDescriptionFormat" xml:space="preserve">
+    <value>Prepara {0} cartas para distribuir, incluindo o Ladrão. Reserva mais 2 cartas para as ofertas.</value>
+  </data>
+  <data name="LobbyEvaluation_ThiefDegenerate" xml:space="preserve">
+    <value>Início bloqueado. Para pelo menos uma das escolhas possíveis do Ladrão, todas as simulações terminaram no Turno 1. Revê as ofertas.</value>
+  </data>
   <data name="RoleSelection_ConfigureRoleLockInButton" xml:space="preserve">
     <value>Continuar para as ofertas do Ladrão</value>
   </data>

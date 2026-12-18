@@ -462,7 +462,7 @@ internal static class GameFlowManager
         return new ConfirmationInstruction(
             ModeratorInstructionSemantic.AnnounceDayElimination,
             publicAnnouncement:
-                GameStrings.SingleVictimEliminatedAnnounce.Format(
+                GameStrings.DayVoteEliminationAnnouncement.Format(
                     session.GetPlayer(voteElimination.PlayerId).Name));
     }
 
@@ -2597,7 +2597,47 @@ internal static class GameFlowManager
 			session,
 			pendingInstruction,
 			cursor);
-	}
+
+        if (continuationRole is WildChild or WolfHound &&
+            pendingInstruction.Semantic is ModeratorInstructionSemantic.IdentifyRoleHolders or
+                ModeratorInstructionSemantic.WakeRole)
+        {
+            // Different calls can have identical selection constraints. Start after
+            // the authenticated observation and use the same order as live dispatch.
+            var source = Listener(cursor.ObservedRole);
+            var expected = HookListeners[NightMainActionLoop]
+                .SkipWhile(listener => listener != source)
+                .Skip(1)
+                .FirstOrDefault(listener => RequiresFirstNightCall(session, listener, admissions));
+            if (expected != Listener(continuationRole))
+            {
+                throw new InvalidOperationException(
+                    "The accepted observation continuation does not match the next first-night Role call.");
+            }
+        }
+    }
+
+    private static bool RequiresFirstNightCall(
+        GameSession session, ListenerIdentifier listener, IRoleAdmissionSource admissions)
+    {
+        if (listener.ListenerType != GameHookListenerType.MainRole ||
+            admissions.GetAdmission(listener) != RoleAdmissionKind.Active)
+        {
+            return false;
+        }
+
+        // In this part of Night 1 the Elder has no Night workflow. Little Girl
+        // has only an identification slot, which a known holder does not need.
+        var role = (MainRoleType)listener;
+        if (role == Elder ||
+            role == LittleGirl && GameSessionQueries.IsCompleteLivingRoleHolderSetKnown(session, role))
+        {
+            return false;
+        }
+
+        return GameSessionQueries.GetExpectedLivingRoleHolderCount(session, role) > 0 ||
+               session.GetModeratorActiveActorBorrowedRolePowerActivation()?.SourceRole == role;
+    }
 
     private static bool RetainsLittleGirlGuidanceDecision(
         AcceptedObservationRecoveryCursor cursor)

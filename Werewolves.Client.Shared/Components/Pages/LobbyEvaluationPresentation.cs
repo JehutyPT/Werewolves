@@ -79,6 +79,11 @@ public static class LobbyEvaluationPresentation
 			_ => throw new ArgumentOutOfRangeException(nameof(frequency))
 		};
 
+	internal static string DegenerateText(LobbyEvaluationState state, string standardText) =>
+		state.Identity?.Scenario.ThiefOfferBranchPolicy is not null
+			? ClientStrings.LobbyEvaluation_ThiefDegenerate
+			: standardText;
+
 	public static string AlreadyDecidedReasonText(AlreadyDecidedReason reason) => reason switch
 	{
 		AlreadyDecidedReason.NoWerewolfFactionBeneficiariesAtLobbyExit =>

@@ -149,6 +149,10 @@
     <value>Lobisomens, acordem e escolham um jogador para eliminar.</value>
     <comment/>
   </data>
+  <data name="DayVoteEliminationAnnouncement" xml:space="preserve">
+    <value>Na votação de hoje, a aldeia eliminou {0}.</value>
+    <comment/>
+  </data>
   <data name="SingleVictimEliminatedAnnounce" xml:space="preserve">
     <value>O jogador {0} foi eliminado durante a noite.</value>
     <comment/>
@@ -375,6 +379,10 @@
   </data>
   <data name="ScapegoatPermittedVotersSelectionInstruction" xml:space="preserve">
     <value>Seleciona pelo menos outro jogador vivo que poderá votar durante o próximo dia.</value>
+    <comment/>
+  </data>
+  <data name="ScapegoatCascadeVictimsAnnouncement" xml:space="preserve">
+    <value>Perdemos também {0}.</value>
     <comment/>
   </data>
   <data name="ScapegoatPermittedVotersAnnouncement" xml:space="preserve">

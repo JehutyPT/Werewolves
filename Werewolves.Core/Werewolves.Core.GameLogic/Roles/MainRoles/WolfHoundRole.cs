@@ -34,7 +34,7 @@ internal sealed class WolfHoundRole : RoleHookListener, IDeclaredRoleWorkflow
 			GameHook.NightMainActionLoop,
 			[
 				RecoverableWait<WolfHoundRoleState, SelectPlayersInstruction>
-					.Replayable(
+					.ReplayableWithAcceptedObservationHandoff(
 						Id,
 						GameHook.NightMainActionLoop,
 						startState: null,
@@ -52,9 +52,11 @@ internal sealed class WolfHoundRole : RoleHookListener, IDeclaredRoleWorkflow
 										.IdentifyRoleHolders,
 								RoleIdentification: MainRoleType.WolfHound
 							},
-						ValidateIdentificationInstruction),
+						ValidateIdentificationInstruction,
+						ValidateCallHandoff,
+						static _ => WolfHoundRoleState.Awake),
 				RecoverableWait<WolfHoundRoleState, ConfirmationInstruction>
-					.Replayable(
+					.ReplayableWithAcceptedObservationHandoff(
 						Id,
 						GameHook.NightMainActionLoop,
 						startState: null,
@@ -65,7 +67,9 @@ internal sealed class WolfHoundRole : RoleHookListener, IDeclaredRoleWorkflow
 						static (_, _) => { },
 						CreateWakeInstruction,
 						ClaimsHolderScopedCandidate,
-						ValidateWakeInstruction),
+						ValidateWakeInstruction,
+						ValidateCallHandoff,
+						static _ => WolfHoundRoleState.Awake),
 				RecoverableWait<WolfHoundRoleState, SelectOptionsInstruction>
 					.ReplayableWithAcceptedObservationHandoff(
 						Id,
@@ -210,6 +214,25 @@ internal sealed class WolfHoundRole : RoleHookListener, IDeclaredRoleWorkflow
 			input.SelectedPlayerIds?.ToHashSet()
 			?? throw new InvalidOperationException(
 				"Wolf Hound identification requires a Player selection."));
+	}
+
+	private static void ValidateCallHandoff(
+		GameSession session,
+		ModeratorInstruction instruction,
+		AcceptedObservationRecoveryCursor cursor)
+	{
+		if (cursor.Version != AcceptedObservationRecoveryCursor.CurrentVersion ||
+		    cursor.ContinuationRole != MainRoleType.WolfHound ||
+		    cursor.RetainedLittleGirlGuidanceDecision != null ||
+		    !GameSessionQueries.MatchesLatestFirstNightCallObservation(
+		        session, cursor.ObservedRole, cursor.AcceptedObservationSemantic) ||
+		    session.TurnNumber != 1 ||
+		    IsCompleteHolderSetKnown(session) !=
+		        (instruction.Semantic == ModeratorInstructionSemantic.WakeRole))
+		{
+			throw new InvalidOperationException(
+				"The Wolf Hound call has invalid accepted-observation handoff context.");
+		}
 	}
 
 	private void ValidateIdentificationInstruction(

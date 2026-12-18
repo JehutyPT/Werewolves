@@ -237,6 +237,36 @@ public class RoleSelectionEvaluationTests
 	}
 
 	[Fact]
+	public async Task OneDegenerateThiefChoice_ExplainsAndBlocksStartAfterFallbackAndFromCache()
+	{
+		var cache = new InMemoryTerminalLobbyCacheStore();
+		var evaluator = new CompletingEvaluator();
+		using var context = CreateContext(
+			cache, evaluator,
+			depth: LobbyEvaluationDepth.DegenerateScreeningOnly,
+			capability: SimulatorCapability.SafetyScreening);
+		var cut = OpenThiefRoleSelection(context);
+		var scenario = context.Services.GetRequiredService<LobbySetupState>().CreateSimulationScenario();
+		ScreenThiefChoices(scenario, wolfOfferEndingTurn: 2).Should().BeOfType<ScreeningPassedLobbyEvaluation>();
+
+		await cut.Find(TestId(ModeratorUiTestIds.RoleSelectionStartGame)).ClickAsync();
+		await evaluator.Started.WaitAsync(TimeSpan.FromSeconds(5));
+		cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationStatus))
+			.TextContent.Should().Be(ClientStrings.LobbyEvaluation_PendingBlock);
+		evaluator.Complete(ScreenThiefChoices(scenario, wolfOfferEndingTurn: 1));
+
+		cut.WaitForAssertion(() => cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationStatus))
+			.TextContent.Should().Be(ClientStrings.LobbyEvaluation_ThiefDegenerate));
+		await AssertThiefStartBlockedAsync(cut);
+
+		using var cachedContext = CreateContext(
+			cache,
+			depth: LobbyEvaluationDepth.DegenerateScreeningOnly,
+			capability: SimulatorCapability.SafetyScreening);
+		await AssertThiefStartBlockedAsync(OpenThiefRoleSelection(cachedContext));
+	}
+
+	[Fact]
 	public void ProbabilityStartAttempt_AtomicallyPermitsExactlyOneRealGameStartAndRouteTransition()
 	{
 		var villager = new SingleFactionGameResult(Faction.Villager);
@@ -495,6 +525,59 @@ public class RoleSelectionEvaluationTests
 		coordinator.State.Kind.Should().Be(LobbyEvaluationStateKind.Pending);
 		coordinator.TryRequestLobbyExit().Should().BeFalse();
 		cut.RenderCount.Should().Be(renderCountAfterDisposal);
+	}
+
+	private static IRenderedComponent<Routes> OpenThiefRoleSelection(ModeratorComponentTestContext context)
+	{
+		var lobby = context.Services.GetRequiredService<LobbySetupState>();
+		SeedValidLobby(lobby, villagers: 5, werewolves: 3);
+		foreach (var name in new[] { "Filipe", "Gui", "Helena", "Inês" })
+		{
+			lobby.AddPlayer(name);
+		}
+		lobby.IncrementRole(MainRoleType.Thief);
+		lobby.IncrementRole(MainRoleType.SimpleWerewolf);
+		lobby.IncrementRole(MainRoleType.SimpleVillager);
+		context.Services.GetRequiredService<GameClientManager>().TryReplaceStagedRoleLockIn(
+			lobby,
+			expectedCurrentVersion: 0,
+			offer1: MainRoleType.SimpleWerewolf,
+			offer2: MainRoleType.SimpleVillager).Should().BeTrue();
+		return OpenRoleSelection(context);
+	}
+
+	private static LobbyEvaluationResult ScreenThiefChoices(SimulationScenario scenario, int wolfOfferEndingTurn)
+	{
+		var evaluator = new TerminalLobbyEvaluator((_, identity, count, _) =>
+		{
+			var strategy = BaselineRandomDecisionStrategy.SafetyScreeningIdentity;
+			var policy = identity.Scenario.ThiefOfferBranchPolicy!;
+			var runs = Enumerable.Range(0, count).Select(run => new CompletedSimulationRun(
+				new RunSeedMaterial(identity, strategy, run),
+				new SingleFactionGameResult(Faction.Werewolf),
+				policy.GetBranch(run) == ThiefOfferBranch.Offer1 ? wolfOfferEndingTurn : 2,
+				VictoryCheckWindow.Dawn));
+			return new SimulationBatchSourceEvidence(identity.Scenario, identity.Profile, strategy, runs);
+		});
+		return evaluator.Evaluate(
+			scenario,
+			SimulatorCapability.SafetyScreening,
+			LobbyEvaluationDepth.DegenerateScreeningOnly);
+	}
+
+	private static async Task AssertThiefStartBlockedAsync(IRenderedComponent<Routes> cut)
+	{
+		cut.WaitForAssertion(() => cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationSummary))
+			.TextContent.Trim().Should().Be(ClientStrings.LobbyEvaluation_ThiefDegenerate));
+		cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationAsyncStatus))
+			.TextContent.Should().Be(ClientStrings.LobbyEvaluation_ThiefDegenerate);
+
+		await cut.Find(TestId(ModeratorUiTestIds.RoleSelectionStartGame)).ClickAsync();
+
+		cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationStatus))
+			.TextContent.Should().Be(ClientStrings.LobbyEvaluation_ThiefDegenerate);
+		cut.FindAll(TestId(ModeratorUiTestIds.DashboardShell)).Should().BeEmpty();
+		cut.FindAll(TestId(ModeratorUiTestIds.ThiefRoleLockInReview)).Should().ContainSingle();
 	}
 
 	private static IRenderedComponent<Routes> OpenRoleSelection(ModeratorComponentTestContext context)

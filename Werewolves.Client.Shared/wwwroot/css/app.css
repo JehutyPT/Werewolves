@@ -519,6 +519,17 @@ button {
 
 /* ── Role selection ─────────────────────────────────────────── */
 
+.ww-role-selection {
+  padding-bottom: 0;
+}
+
+.ww-role-selection .ww-action-bar {
+  position: sticky;
+  z-index: 20;
+  margin-inline: calc(-1 * var(--ww-page-px));
+  background: var(--ww-bg);
+}
+
 .ww-role-group {
   margin-bottom: 20px;
 }

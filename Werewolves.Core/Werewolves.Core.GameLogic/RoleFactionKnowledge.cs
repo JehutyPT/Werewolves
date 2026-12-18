@@ -27,7 +27,8 @@ internal static class RoleFactionKnowledge
 
 	internal static bool HasAcceptedRoleIdentification(
 		IGameSession session,
-		MainRoleType role)
+		MainRoleType role,
+		RoleIdentificationLogEntry? expectedEntry = null)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 		if (session.GetCurrentPhase() != GamePhase.Night)
@@ -46,6 +47,7 @@ internal static class RoleFactionKnowledge
 		       session.GameHistoryLog
 			       .OfType<RoleIdentificationLogEntry>()
 			       .Any(entry =>
+				       (expectedEntry == null || entry == expectedEntry) &&
 				       entry.TurnNumber == session.TurnNumber &&
 				       entry.CurrentPhase == GamePhase.Night &&
 				       entry.Role == role &&

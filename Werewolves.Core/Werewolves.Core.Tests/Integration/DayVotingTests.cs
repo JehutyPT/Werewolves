@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
@@ -146,7 +147,9 @@ public class DayVotingTests : DiagnosticTestBase
             afterReveal,
             CoreTestReferences.InstructionContexts.DeathAnnouncementConfirmation);
 
-        deathAnnouncement.PublicAnnouncement.Should().Contain(villager2.Name);
+        deathAnnouncement.Semantic.Should().Be(ModeratorInstructionSemantic.AnnounceDayElimination);
+        deathAnnouncement.PublicAnnouncement.Should().Be(
+            GameStrings.DayVoteEliminationAnnouncement.Format(villager2.Name));
         builder.GetGameState()!.GetPlayer(villager2.Id).State.MainRole
             .Should().Be(MainRoleType.SimpleVillager);
         builder.GetGameState()!.GetPlayer(villager2.Id).State.PubliclyRevealedRole
@@ -575,10 +578,10 @@ public class DayVotingTests : DiagnosticTestBase
 
         // Act: Vote with no player selected (tie)
         var tieResponse = votingInstruction.CreateResponse([]);
-        builder.Process(tieResponse);
-
-        // Complete remaining day phase
-        builder.CompleteDayPhaseWithTie();
+        var nextNight = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.Process(tieResponse));
+        nextNight.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+        nextNight.PublicAnnouncement.Should().Be(GameStrings.NightStartsPrompt);
 
         // Assert: No player eliminated during day voting (villager1 was killed at dawn)
         var gameState = builder.GetGameState()!;

@@ -320,19 +320,12 @@ public class GameService
 	{
 		var roleReactions = GameFlowManager
 			.EliminationCascadeReactionRegistrations
-				.Where(registration =>
-					session.RoleLockIn.RoleComposition.Any(card =>
-						card.PrintedRole ==
-						(MainRoleType)registration.Listener) ||
-					((MainRoleType)registration.Listener ==
-						 MainRoleType.Hunter &&
-					 session.GetModeratorActorSetupCards().Cards.Any(card =>
-						 card.PrintedRole == MainRoleType.Hunter)) ||
-					((MainRoleType)registration.Listener ==
-						 MainRoleType.KnightWithRustySword &&
-					 session.GetModeratorActorSetupCards().Cards.Any(card =>
-						 card.PrintedRole ==
-							 MainRoleType.KnightWithRustySword)))
+			.Where(registration =>
+			{
+				var role = (MainRoleType)registration.Listener;
+				return session.RoleLockIn.RoleComposition.Any(card => card.PrintedRole == role) ||
+					session.GetModeratorActorSetupCards().PrintedRoles.Contains(role);
+			})
 			.Select(registration =>
 				CreateEliminationCascadeReactionBinding(
 					session,

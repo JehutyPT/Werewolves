@@ -33,7 +33,7 @@ public sealed class DevotedServantRoleTests
 		builder.ConfirmGameStart();
 		var players = builder.GetGameState()!.GetPlayers().ToArray();
 		var werewolf = players[0];
-		var dawnVictim = players[1];
+		var dawnVictim = players[5];
 		var voteTarget = players[2];
 
 		builder.CompleteNightPhase([werewolf.Id], dawnVictim.Id);
@@ -51,16 +51,17 @@ public sealed class DevotedServantRoleTests
 		var window = builder.Process(staleVoteResponse)
 			.ModeratorInstruction.Should()
 			.BeOfType<DevotedServantVoteWindowInstruction>().Subject;
-		var expectedSelectablePlayerIds = players
-			.Where(player =>
-				player.State.Health == PlayerHealth.Alive &&
-				player.Id != voteTarget.Id)
-			.Select(player => player.Id)
-			.ToArray();
+		var expectedSelectablePlayerIds = new[]
+		{
+			players[1].Id, players[3].Id, players[4].Id
+		};
 
 		window.Semantic.Should().Be(
 			ModeratorInstructionSemantic.ResolveDevotedServantVoteWindow);
 		window.VoteTargetId.Should().Be(voteTarget.Id);
+		werewolf.State.ModeratorKnownRole.Should().BeNull();
+		builder.GameService.GetPossibleRoles(builder.GameId, werewolf.Id)
+			.Should().Equal(MainRoleType.SimpleWerewolf);
 		window.SelectablePlayerIds.Should().BeEquivalentTo(
 			expectedSelectablePlayerIds);
 		builder.GetGameState()!.GameHistoryLog
@@ -98,8 +99,11 @@ public sealed class DevotedServantRoleTests
 			.Should().Be(window.InstructionId);
 	}
 
-	[Fact]
-	public void PublicSelfReveal_CommitsAtomicIdentityAndSpend_ThenRecoversPrivateCardRecord()
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void PublicSelfReveal_CommitsAtomicIdentityAndSpend_ThenRecoversPrivateCardRecord(
+		bool submitContradictions)
 	{
 		var builder = GameTestBuilder.Create()
 			.WithPlayers(6)
@@ -114,9 +118,9 @@ public sealed class DevotedServantRoleTests
 		builder.ConfirmGameStart();
 		var players = builder.GetGameState()!.GetPlayers().ToArray();
 		var werewolf = players[0];
-		var dawnVictim = players[1];
+		var dawnVictim = players[5];
 		var voteTarget = players[2];
-		var servant = players[3];
+		var servant = players[1];
 		builder.CompleteNightPhase([werewolf.Id], dawnVictim.Id);
 		builder.CompleteDawnPhase(new()
 		{
@@ -130,6 +134,15 @@ public sealed class DevotedServantRoleTests
 		var window = builder.Process(vote.CreateResponse([voteTarget.Id]))
 			.ModeratorInstruction.Should()
 			.BeOfType<DevotedServantVoteWindowInstruction>().Subject;
+		if (submitContradictions)
+		{
+			AssertRejectedWithoutMutation(builder, new ModeratorResponse
+			{
+				InstructionId = window.InstructionId,
+				Type = ExpectedInputType.PlayerSelection,
+				SelectedPlayerIds = ImmutableHashSet.Create(werewolf.Id)
+			});
+		}
 
 		var acquiredCard = builder.Process(
 				window.CreatePublicSelfRevealResponse(servant.Id))
@@ -161,6 +174,25 @@ public sealed class DevotedServantRoleTests
 				entry.ActingPlayerId == servant.Id &&
 				entry.VoteTargetId == voteTarget.Id);
 
+		var possible = builder.GameService.GetPossibleRoles(builder.GameId, voteTarget.Id);
+		possible.Should().Equal(Enumerable.Repeat(MainRoleType.SimpleVillager, 3));
+		acquiredCard.SelectableRolesForPlayers[voteTarget.Id].Should().Equal(possible);
+		acquiredCard.PublicAnnouncement.Should().BeNull();
+		var beforeCards = builder.GetGameState()!.GetModeratorPhysicalCharacterCards()
+			.Select(state => state.Card).ToArray();
+		if (submitContradictions)
+		{
+			AssertRejectedWithoutMutation(builder, new ModeratorResponse
+			{
+				InstructionId = acquiredCard.InstructionId,
+				Type = ExpectedInputType.AssignPlayerRoles,
+				AssignedPlayerRoles = new Dictionary<Guid, MainRoleType>
+				{
+					[voteTarget.Id] = MainRoleType.SimpleWerewolf
+				}
+			});
+		}
+
 		var recoveredService = new GameService();
 		var recoveredId = recoveredService.RehydrateSession(
 			builder.SerializeSession());
@@ -171,9 +203,92 @@ public sealed class DevotedServantRoleTests
 			acquiredCard.InstructionId);
 		recoveredInstruction.Semantic.Should().Be(
 			ModeratorInstructionSemantic.RecordDevotedServantAcquiredCard);
-		recoveredService.GetGameStateView(recoveredId)!.GameHistoryLog
+		recoveredInstruction.SelectableRolesForPlayers[voteTarget.Id].Should().Equal(possible);
+		var legal = recoveredInstruction.CreateResponse(new()
+		{
+			[voteTarget.Id] = MainRoleType.SimpleVillager
+		});
+		var announcement = recoveredService.ProcessInstruction(recoveredId, legal)
+			.ModeratorInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		announcement.Semantic.Should().Be(
+			ModeratorInstructionSemantic.AnnounceDayElimination);
+		var recovered = recoveredService.GetGameStateView(recoveredId)!;
+		recovered.GameHistoryLog
 			.OfType<DevotedServantPublicSelfRevealCommittedLogEntry>()
 			.Should().ContainSingle();
+		recovered.GameHistoryLog.OfType<DevotedServantRoleTakenCommittedLogEntry>()
+			.Should().ContainSingle(entry =>
+				entry.ActingPlayerId == servant.Id && entry.VoteTargetId == voteTarget.Id);
+		recovered.GameHistoryLog.OfType<EliminationCascadeBatchResolvedLogEntry>()
+			.SelectMany(entry => entry.CommittedEliminations)
+			.Should().ContainSingle(entry => entry.PlayerId == voteTarget.Id);
+		recovered.GetPlayer(voteTarget.Id).State.Health.Should().Be(PlayerHealth.Dead);
+		recovered.GetPlayer(voteTarget.Id).State.PubliclyRevealedRole.Should().BeNull();
+		var holder = recovered.GetPlayer(servant.Id);
+		holder.State.CurrentRole.Should().Be(MainRoleType.SimpleVillager);
+		holder.State.PubliclyRevealedRole.Should().Be(MainRoleType.DevotedServant);
+		var cards = recovered.GetModeratorPhysicalCharacterCards();
+		cards.Select(state => state.Card).Should().BeEquivalentTo(beforeCards);
+		cards.Should().ContainSingle(state =>
+			state.Zone == PhysicalCharacterCardZone.Discarded &&
+			state.Card.PrintedRole == MainRoleType.DevotedServant);
+		cards.Should().ContainSingle(state =>
+			state.OwnerPlayerId == servant.Id &&
+			state.Card.PrintedRole == MainRoleType.SimpleVillager);
+		recoveredService.ProcessInstruction(recoveredId, announcement.CreateResponse())
+			.ModeratorInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+	}
+
+	[Fact]
+	public void AcquiredCard_RejectsStaleClaimOnLastCopyAndAcceptsRemainingRole()
+	{
+		var (builder, players) = CreateDayOneScenario(
+			MainRoleType.SimpleWerewolf,
+			MainRoleType.DevotedServant,
+			MainRoleType.VillageIdiot,
+			MainRoleType.SimpleVillager,
+			MainRoleType.SimpleVillager,
+			MainRoleType.SimpleVillager);
+		var target = players[2];
+		var servant = players[3];
+		var window = OpenWindow(builder, target.Id);
+		var acquired = builder.Process(window.CreatePublicSelfRevealResponse(servant.Id))
+			.ModeratorInstruction.Should().BeOfType<AssignRolesInstruction>().Subject;
+		acquired.SelectableRolesForPlayers[target.Id].Should().BeEquivalentTo(new[]
+		{
+			MainRoleType.VillageIdiot, MainRoleType.SimpleVillager, MainRoleType.SimpleVillager
+		});
+		var stale = acquired.CreateResponse(new() { [target.Id] = MainRoleType.VillageIdiot });
+		builder.ArrangeKnownRole(players[4].Id, MainRoleType.VillageIdiot);
+		builder.GameService.GetPossibleRoles(builder.GameId, target.Id)
+			.Should().Equal(MainRoleType.SimpleVillager, MainRoleType.SimpleVillager);
+
+		AssertRejectedWithoutMutation(builder, stale);
+
+		builder.Process(acquired.CreateResponse(new() { [target.Id] = MainRoleType.SimpleVillager }))
+			.IsSuccess.Should().BeTrue();
+		servant.State.CurrentRole.Should().Be(MainRoleType.SimpleVillager);
+		target.State.Health.Should().Be(PlayerHealth.Dead);
+	}
+
+	[Fact]
+	public void SelfReveal_WithNoPossibleTargetCard_DoesNotSpendOrRevealTheServant()
+	{
+		var (builder, players) = CreateDayOneScenario(
+			MainRoleType.SimpleWerewolf,
+			MainRoleType.DevotedServant,
+			MainRoleType.SimpleVillager,
+			MainRoleType.SimpleVillager,
+			MainRoleType.SimpleVillager,
+			MainRoleType.SimpleVillager);
+		var target = players[0];
+		var servant = players[3];
+		builder.ArrangeKnownRole(players[4].Id, MainRoleType.SimpleWerewolf);
+		var window = OpenWindow(builder, target.Id);
+		builder.GameService.GetPossibleRoles(builder.GameId, target.Id).Should().BeEmpty();
+
+		AssertRejectedWithoutMutation(builder, window.CreatePublicSelfRevealResponse(servant.Id));
+		servant.State.PubliclyRevealedRole.Should().BeNull();
 	}
 
 	[Fact]
@@ -757,6 +872,140 @@ public sealed class DevotedServantRoleTests
 			.Should().HaveCount(2);
 	}
 
+	[Theory]
+	[InlineData(true, false)]
+	[InlineData(false, false)]
+	[InlineData(true, true)]
+	[InlineData(false, true)]
+	public void AcquiredWildChild_DoesNotInheritModelEliminatedByConsecutiveVoteOrNextNight(
+		bool sisterAIsModel,
+		bool recoverAfterTransfer)
+	{
+		var builder = GameTestBuilder.Create()
+			.WithPlayers(7)
+			.WithRoles(
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.DevotedServant,
+				MainRoleType.WildChild,
+				MainRoleType.StutteringJudge,
+				MainRoleType.TwoSisters,
+				MainRoleType.SimpleVillager,
+				MainRoleType.TwoSisters);
+		builder.StartGame();
+		builder.ConfirmGameStart();
+		var players = builder.GetGameState()!.GetPlayers().ToArray();
+		var wolf = players[0].Id;
+		var servant = players[1].Id;
+		var child = players[2].Id;
+		var judge = players[3].Id;
+		var sisterA = players[4].Id;
+		var victim = players[5].Id;
+		var sisterB = players[6].Id;
+
+		var identifyJudge = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			builder.ConfirmNightStart());
+		var setup = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(identifyJudge.CreateResponse([judge])));
+		var identifySisters = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			builder.Process(setup.CreateResponse()));
+		var recognition = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(identifySisters.CreateResponse([sisterA, sisterB])));
+		var sistersSleep = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(recognition.CreateResponse()));
+		var identifyChild = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			builder.Process(sistersSleep.CreateResponse()));
+		var selectModel = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			builder.Process(identifyChild.CreateResponse([child])));
+		selectModel.Semantic.Should().Be(ModeratorInstructionSemantic.SelectWildChildModel);
+		var childSleep = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(selectModel.CreateResponse([sisterAIsModel ? sisterA : sisterB])));
+		builder.Process(childSleep.CreateResponse()).IsSuccess.Should().BeTrue();
+		var finishNight = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.CompleteWerewolfNightAction([wolf], victim));
+		builder.Process(finishNight.CreateResponse()).IsSuccess.Should().BeTrue();
+		var debate = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.CompleteDawnPhase(new() { [victim] = MainRoleType.SimpleVillager }));
+
+		var conduct = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(debate.CreateResponse()));
+		var signal = InstructionAssert.ExpectSuccessWithType<SelectOptionsInstruction>(
+			builder.Process(conduct.CreateResponse()));
+		signal.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveStutteringJudgeSignal);
+		var vote = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			builder.Process(signal.CreateResponse(StutteringJudgeSignalOptionIds.Occurred)));
+		var window = InstructionAssert.ExpectSuccessWithType<DevotedServantVoteWindowInstruction>(
+			builder.Process(vote.CreateResponse([child])));
+		var take = InstructionAssert.ExpectSuccessWithType<AssignRolesInstruction>(
+			builder.Process(window.CreatePublicSelfRevealResponse(servant)));
+		var announcement = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(take.CreateResponse(new() { [child] = MainRoleType.WildChild })));
+		announcement.Semantic.Should().Be(ModeratorInstructionSemantic.AnnounceDayElimination);
+
+		if (recoverAfterTransfer)
+		{
+			var service = new GameService();
+			var id = service.RehydrateSession(builder.SerializeSession());
+			builder = GameTestBuilder.ForExistingGame(service, id);
+			var recovered = InstructionAssert.ExpectType<ConfirmationInstruction>(
+				builder.GetCurrentInstruction());
+			recovered.InstructionId.Should().Be(announcement.InstructionId);
+			recovered.Semantic.Should().Be(announcement.Semantic);
+			announcement = recovered;
+		}
+
+		var consecutive = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			builder.Process(announcement.CreateResponse()));
+		var sisterReveal = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(consecutive.CreateResponse([sisterA])));
+		sisterReveal.Semantic.Should().Be(ModeratorInstructionSemantic.AssignDayVoteTargetRole);
+		var elimination = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(sisterReveal.CreateResponse()));
+		elimination.Semantic.Should().Be(ModeratorInstructionSemantic.AnnounceDayElimination);
+		var session = builder.GetGameState()!;
+		AssertAcquiredWildChildHasNoModelEffect(session, servant);
+		var afterVote = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(elimination.CreateResponse()));
+
+		session.GameHistoryLog.OfType<DevotedServantPublicSelfRevealCommittedLogEntry>()
+			.Should().ContainSingle(entry =>
+				entry.ActingPlayerId == servant && entry.VoteTargetId == child);
+		session.GameHistoryLog.OfType<VoteOutcomeReportedLogEntry>()
+			.Select(entry => entry.ReportedOutcomePlayerId).Should().Equal(child, sisterA);
+		session.GameHistoryLog.OfType<PlayerEliminatedLogEntry>()
+			.Select(entry => entry.PlayerId).Should().Equal(victim, child, sisterA);
+		session.GetPlayers().Where(player => player.State.Health == PlayerHealth.Alive)
+			.Select(player => session.RequireKnownFactionBeneficiary(player.Id))
+			.Should().Equal(Faction.Werewolf, Faction.Villager, Faction.Villager, Faction.Villager);
+		afterVote.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+		session.TurnNumber.Should().Be(2);
+
+		builder.CompleteNightPhase([wolf], sisterB).IsSuccess.Should().BeTrue();
+		var nextDay = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.CompleteDawnPhase(new() { [sisterB] = MainRoleType.TwoSisters }));
+		nextDay.Semantic.Should().Be(ModeratorInstructionSemantic.StartDayDebate);
+		session.GetPlayerState(sisterB).Health.Should().Be(PlayerHealth.Dead);
+		AssertAcquiredWildChildHasNoModelEffect(session, servant);
+	}
+
+	private static void AssertAcquiredWildChildHasNoModelEffect(
+		IGameSession session,
+		Guid servant)
+	{
+		session.GetPlayerState(servant).CurrentRole.Should().Be(MainRoleType.WildChild);
+		session.GetFactionBeneficiaryKnowledge(servant).Should().Be(
+			FactionBeneficiaryKnowledge.Known(Faction.Villager));
+		session.GetFactionAgentKnowledge(servant, Faction.Werewolf).Should().Be(
+			FactionAgentKnowledge.KnownNonAgent);
+		session.GetPlayerState(servant).HasStatusEffect(StatusEffectTypes.WildChildChanged)
+			.Should().BeFalse();
+		session.GameHistoryLog.OfType<IFactionFactBatchLogEntry>()
+			.Where(entry => entry.Source.Kind == FactionFactSourceKind.ExplicitTransition)
+			.SelectMany(entry => entry.Facts)
+			.Should().ContainSingle(fact =>
+				fact.PlayerId == servant && fact.Type == FactionFactType.Beneficiary)
+			.Which.Faction.Should().Be(Faction.Villager);
+	}
+
 	[Fact]
 	public void AcquiredVillageIdiot_IsDormantDuringSameDayConsecutiveVote()
 	{
@@ -1115,6 +1364,28 @@ public sealed class DevotedServantRoleTests
 			.Should().NotContain(entry =>
 				entry.RevealedRoles.GetValueOrDefault(servant.Id) ==
 				MainRoleType.Angel);
+	}
+
+	private static void AssertRejectedWithoutMutation(
+		GameTestBuilder builder,
+		ModeratorResponse response)
+	{
+		var session = builder.GetGameState()!;
+		var before = session.GameHistoryLog.ToArray();
+		var cards = session.GetModeratorPhysicalCharacterCards().ToArray();
+		var players = session.GetPlayers().Select(CapturePlayerState).ToArray();
+		var checkpoint = builder.SerializeSession();
+		var pending = builder.GetCurrentInstruction()!;
+
+		var submit = () => builder.Process(response);
+		submit.Should().Throw<InvalidOperationException>();
+
+		builder.GetCurrentInstruction()!.InstructionId.Should().Be(pending.InstructionId);
+		session.GameHistoryLog.Should().Equal(before);
+		session.GetModeratorPhysicalCharacterCards().Should().Equal(cards);
+		session.GetPlayers().Select(CapturePlayerState).Should().BeEquivalentTo(players,
+			options => options.WithStrictOrdering());
+		builder.SerializeSession().Should().Be(checkpoint);
 	}
 
 	private static (GameTestBuilder Builder, IPlayer[] Players)

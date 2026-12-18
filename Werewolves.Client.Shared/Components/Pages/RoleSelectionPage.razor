@@ -3,12 +3,12 @@
 @inject LobbyEvaluationCoordinator Evaluation
 @inject GameClientManager Game
 
-<main class="ww-app-shell" aria-labelledby="role-selection-title">
+<main class="ww-app-shell ww-role-selection" aria-labelledby="role-selection-title">
 	<section class="ww-lobby-header">
 		<div>
 			<p class="ww-step-label">@ClientStrings.RoleSelection_StepLabel</p>
 			<h1 id="role-selection-title">@ClientStrings.RoleSelection_Title</h1>
-			<p class="ww-page-copy">@ClientStrings.RoleSelection_Description</p>
+			<p class="ww-page-copy">@RoleSelectionDescription</p>
 		</div>
 		<div class="ww-roster-count @(IsCountMatching ? "" : "ww-roster-count--under")" aria-label="@CountLabel">
 			@Lobby.TotalSelectedRoleCount<span class="ww-roster-count__min">&thinsp;/&thinsp;@Lobby.ExpectedRoleCount</span>
@@ -240,6 +240,10 @@
 				LobbyEvaluationStateKind.Probability or
 				LobbyEvaluationStateKind.CouldNotEvaluate);
 
+	private string RoleSelectionDescription => Lobby.GetRoleCount(MainRoleType.Thief) > 0
+		? Format(ClientStrings.RoleSelection_ThiefDescriptionFormat, Lobby.PlayerRoster.Count)
+		: ClientStrings.RoleSelection_Description;
+
 	private string CountLabel => Format(
 		ClientStrings.RoleSelection_SelectedCountFormat,
 		Lobby.TotalSelectedRoleCount,
@@ -327,7 +331,7 @@
 				break;
 			case LobbyExitOutcome.EvaluationBlocked blocked:
 				_evaluationState = blocked.Evaluation;
-				_blockAnnouncement = BlockAnnouncement(blocked.Evaluation.Kind);
+				_blockAnnouncement = BlockAnnouncement(blocked.Evaluation);
 				if (blocked.Evaluation.Kind == LobbyEvaluationStateKind.Pending)
 				{
 					_pendingBlockIdentity = blocked.Evaluation.Identity;
@@ -367,7 +371,7 @@
 			&& nextState.Identity is { } nextIdentity
 			&& pendingIdentity.Equals(nextIdentity))
 		{
-			_blockAnnouncement = AnnouncementAfterPendingAttempt(nextState.Kind);
+			_blockAnnouncement = AnnouncementAfterPendingAttempt(nextState);
 		}
 		else
 		{
@@ -377,22 +381,21 @@
 		_evaluationState = nextState;
 	}
 
-	private static string AnnouncementAfterPendingAttempt(LobbyEvaluationStateKind kind) => kind switch
+	private static string AnnouncementAfterPendingAttempt(LobbyEvaluationState state) => state.Kind switch
 	{
-		LobbyEvaluationStateKind.Pending => ClientStrings.LobbyEvaluation_PendingBlock,
-		LobbyEvaluationStateKind.AlreadyDecided => ClientStrings.LobbyEvaluation_AlreadyDecidedBlock,
-		LobbyEvaluationStateKind.Degenerate => ClientStrings.LobbyEvaluation_DegenerateBlock,
+		_ when state.BlocksLobbyExit => BlockAnnouncement(state),
 		LobbyEvaluationStateKind.ScreeningPassed or
 		LobbyEvaluationStateKind.Probability => ClientStrings.LobbyEvaluation_CheckComplete,
 		LobbyEvaluationStateKind.CouldNotEvaluate => ClientStrings.LobbyEvaluation_CouldNotVerifyStartAvailable,
 		_ => string.Empty
 	};
 
-	private static string BlockAnnouncement(LobbyEvaluationStateKind kind) => kind switch
+	private static string BlockAnnouncement(LobbyEvaluationState state) => state.Kind switch
 	{
 		LobbyEvaluationStateKind.Pending => ClientStrings.LobbyEvaluation_PendingBlock,
 		LobbyEvaluationStateKind.AlreadyDecided => ClientStrings.LobbyEvaluation_AlreadyDecidedBlock,
-		LobbyEvaluationStateKind.Degenerate => ClientStrings.LobbyEvaluation_DegenerateBlock,
+		LobbyEvaluationStateKind.Degenerate => LobbyEvaluationPresentation.DegenerateText(
+			state, ClientStrings.LobbyEvaluation_DegenerateBlock),
 		_ => ClientStrings.LobbyEvaluation_Blocked
 	};
 

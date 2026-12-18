@@ -87,29 +87,33 @@ public class SerializationTests : DiagnosticTestBase
     }
 
     /// <summary>
-    /// SZ-002: Deserialize valid JSON restores Session ID.
+    /// SZ-002: A saved game restores its identity and pending instruction even after live play advances.
     /// </summary>
     [Fact]
     public void Deserialize_ValidJson_RestoresSessionId()
     {
-        // Arrange
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
-        builder.StartGame();
-        builder.ConfirmGameStart();
-
-        var originalSession = builder.GetGameState()!;
-        var originalId = originalSession.Id;
+        var savedStart = builder.StartGame();
+        var originalId = builder.GameId;
         var json = builder.SerializeSession();
+        var liveNight = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.ConfirmGameStart());
+        liveNight.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
 
-        // Act - RehydrateSession returns the GUID of the rehydrated session
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId);
+        var (service, restored, start) = RestoreCheckpoint(json, savedStart);
+        restored.Id.Should().Be(originalId);
+        start.Semantic.Should().Be(ModeratorInstructionSemantic.StartGame);
 
-        // Assert
-        rehydratedId.Should().Be(originalId);
-        rehydratedSession.Should().NotBeNull();
-        rehydratedSession!.Id.Should().Be(originalId);
+        var response = start.CreateResponse();
+        var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            service.ProcessInstruction(restored.Id, response));
+        night.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+        restored.GetCurrentPhase().Should().Be(GamePhase.Night);
+        restored.TurnNumber.Should().Be(1);
+        var repeat = () => service.ProcessInstruction(restored.Id, response);
+        repeat.Should().Throw<InvalidOperationException>();
+        service.GetCurrentInstruction(restored.Id)!.InstructionId.Should().Be(night.InstructionId);
 
         MarkTestCompleted();
     }
@@ -126,15 +130,15 @@ public class SerializationTests : DiagnosticTestBase
             .WithRoles(MainRoleType.SimpleWerewolf, MainRoleType.Seer, 
                       MainRoleType.SimpleVillager, MainRoleType.SimpleVillager, MainRoleType.SimpleVillager);
         builder.StartGame();
-        builder.ConfirmGameStart();
+        var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.ConfirmGameStart());
 
         var originalSession = builder.GetGameState()!;
         var originalPlayers = originalSession.GetPlayers().ToList();
         var json = builder.SerializeSession();
 
         // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
+        var (_, rehydratedSession, _) = RestoreCheckpoint(json, night);
         var rehydratedPlayers = rehydratedSession.GetPlayers().ToList();
 
         // Assert
@@ -636,20 +640,16 @@ public class SerializationTests : DiagnosticTestBase
     [Fact]
     public void RoundTrip_PreservesStatusEffects()
     {
-        // Arrange - Use TestSessionMutator to verify effects roundtrip
-        // Since we can't directly apply status effects in production flow easily,
-        // we test this via the serialization DTOs
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
-        builder.ConfirmGameStart();
+        var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.ConfirmGameStart());
 
-        var session = builder.GetGameState()!;
         var json = builder.SerializeSession();
 
         // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
+        var (_, rehydratedSession, _) = RestoreCheckpoint(json, night);
 
         // Assert - Initial state should have no status effects
         var players = rehydratedSession.GetPlayers();
@@ -674,15 +674,15 @@ public class SerializationTests : DiagnosticTestBase
             .WithRoles(MainRoleType.SimpleWerewolf, MainRoleType.Seer,
                       MainRoleType.SimpleVillager, MainRoleType.SimpleVillager, MainRoleType.SimpleVillager);
         builder.StartGame();
-        builder.ConfirmGameStart();
+        var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.ConfirmGameStart());
 
         var originalSession = builder.GetGameState()!;
         var originalOrder = originalSession.GetPlayers().Select(p => p.Name).ToList();
         var json = builder.SerializeSession();
 
         // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
+        var (_, rehydratedSession, _) = RestoreCheckpoint(json, night);
         var rehydratedOrder = rehydratedSession.GetPlayers().Select(p => p.Name).ToList();
 
         // Assert
@@ -701,46 +701,17 @@ public class SerializationTests : DiagnosticTestBase
     [Fact]
     public void Serialize_GameHistoryLog_PreservesAllEntryTypes()
     {
-        // Arrange - Complete a night action to get faction observation and action events.
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
         builder.ConfirmGameStart();
+        var seerTarget = ReachSeerTargetSelection(builder);
+        var originalTypes = builder.GetGameState()!.GameHistoryLog
+            .Select(entry => entry.GetType()).ToList();
 
-        // Get player info and complete werewolf action to generate log entries
-        var session = builder.GetGameState()!;
-        var players = session.GetPlayers().ToList();
-        var werewolfPlayer = players[0]; // First player is werewolf
-
-        // Confirm night start
-        builder.ConfirmNightStart();
-
-        // Complete Werewolf Agent-group observation and victim selection
-        var inputs = new NightActionInputs
-        {
-            WerewolfIds = [werewolfPlayer.Id],
-            WerewolfVictimId = players[4].Id
-        };
-        builder.CompleteWerewolfNightAction(inputs.WerewolfIds, inputs.WerewolfVictimId.Value);
-
-        var originalSession = builder.GetGameState()!;
-        var originalEntryTypes = originalSession.GameHistoryLog
-            .Select(e => e.GetType().Name)
-            .Distinct()
-            .ToList();
-
-        var json = builder.SerializeSession();
-
-        // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
-        var rehydratedEntryTypes = rehydratedSession.GameHistoryLog
-            .Select(e => e.GetType().Name)
-            .Distinct()
-            .ToList();
-
-        // Assert
-        rehydratedEntryTypes.Should().BeEquivalentTo(originalEntryTypes);
+        var (_, rehydratedSession, _) = RestoreCheckpoint(builder.SerializeSession(), seerTarget);
+        rehydratedSession.GameHistoryLog.Select(entry => entry.GetType())
+            .Should().Equal(originalTypes);
 
         // Verify specific entries exist
         rehydratedSession.GameHistoryLog
@@ -771,19 +742,11 @@ public class SerializationTests : DiagnosticTestBase
         builder.StartGame();
         builder.ConfirmGameStart();
 
-        var originalInstruction = builder.GetCurrentInstruction();
-        originalInstruction.Should().NotBeNull();
-        var originalType = originalInstruction!.GetType();
+        var original = builder.GetCurrentInstruction();
+        original.Should().NotBeNull();
 
-        var json = builder.SerializeSession();
-
-        // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedInstruction = builder.GameService.GetCurrentInstruction(rehydratedId);
-
-        // Assert
-        rehydratedInstruction.Should().NotBeNull();
-        rehydratedInstruction!.GetType().Should().Be(originalType);
+        var (_, _, rehydratedInstruction) = RestoreCheckpoint(builder.SerializeSession(), original!);
+        rehydratedInstruction.GetType().Should().Be(original!.GetType());
 
         MarkTestCompleted();
     }
@@ -815,18 +778,25 @@ public class SerializationTests : DiagnosticTestBase
         var debateInstruction = InstructionAssert.ExpectType<ConfirmationInstruction>(
             builder.GetCurrentInstruction(),
             CoreTestReferences.InstructionContexts.DebateConfirmation);
-        var afterDebate = builder.Process(debateInstruction.CreateResponse());
-        InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
-            afterDebate,
+        var liveVote = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            builder.Process(debateInstruction.CreateResponse()),
             CoreTestReferences.InstructionContexts.VotingInstruction);
+        liveVote.EmptySelectionOptionLabel.Should().Be(GameStrings.DayVoteNoEliminationOption);
 
-        var json = builder.SerializeSession();
-        var rehydratedId = builder.GameService.RehydrateSession(json);
+        // Confirming debate is transient. Restore the Day boundary and ask for the vote again.
+        var (service, restored, debate) = RestoreCheckpoint(builder.SerializeSession(), debateInstruction);
+        restored.GetCurrentPhase().Should().Be(GamePhase.Day);
+        restored.GameHistoryLog.OfType<VoteOutcomeReportedLogEntry>().Should().BeEmpty();
 
-        var rehydratedInstruction = builder.GameService.GetCurrentInstruction(rehydratedId)
-            .Should().BeOfType<SelectPlayersInstruction>()
-            .Subject;
-        rehydratedInstruction.EmptySelectionOptionLabel.Should().Be(GameStrings.DayVoteNoEliminationOption);
+        var vote = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            service.ProcessInstruction(restored.Id, debate.CreateResponse()),
+            CoreTestReferences.InstructionContexts.VotingInstruction);
+        vote.EmptySelectionOptionLabel.Should().Be(GameStrings.DayVoteNoEliminationOption);
+        service.ProcessInstruction(restored.Id, vote.CreateResponse([])).IsSuccess.Should().BeTrue();
+        restored.GameHistoryLog.OfType<VoteOutcomeReportedLogEntry>().Should()
+            .ContainSingle().Which.ReportedOutcomePlayerId.Should().Be(Guid.Empty);
+        restored.GameHistoryLog.OfType<PlayerEliminatedLogEntry>().Should()
+            .NotContain(entry => entry.Reason == EliminationReason.DayVote);
 
         MarkTestCompleted();
     }
@@ -887,35 +857,20 @@ public class SerializationTests : DiagnosticTestBase
     [Fact]
     public void Serialize_NightActionLogEntry_PreservesActionType()
     {
-        // Arrange
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
         builder.ConfirmGameStart();
-        builder.ConfirmNightStart();
+        var seerTarget = ReachSeerTargetSelection(builder);
+        var original = builder.GetGameState()!.GameHistoryLog.OfType<NightActionLogEntry>()
+            .Should().ContainSingle().Which;
+        original.ActionType.Should().Be(NightActionType.WerewolfVictimSelection);
 
-        var session = builder.GetGameState()!;
-        var players = session.GetPlayers().ToList();
-        var werewolfPlayer = players[0];
-
-        builder.CompleteWerewolfNightAction([werewolfPlayer.Id], players[4].Id);
-
-        var originalSession = builder.GetGameState()!;
-        var originalNightAction = originalSession.GameHistoryLog
-            .OfType<NightActionLogEntry>()
-            .First();
-
-        var json = builder.SerializeSession();
-
-        // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
-        var rehydratedNightAction = rehydratedSession.GameHistoryLog
-            .OfType<NightActionLogEntry>()
-            .First();
-
-        // Assert
-        rehydratedNightAction.ActionType.Should().Be(originalNightAction.ActionType);
+        var (_, restored, _) = RestoreCheckpoint(builder.SerializeSession(), seerTarget);
+        var action = restored.GameHistoryLog.OfType<NightActionLogEntry>()
+            .Should().ContainSingle().Which;
+        action.ActionType.Should().Be(original.ActionType);
+        action.TargetIds.Should().Equal(original.TargetIds!);
 
         MarkTestCompleted();
     }
@@ -934,15 +889,15 @@ public class SerializationTests : DiagnosticTestBase
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
-        builder.ConfirmGameStart();
+        var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.ConfirmGameStart());
 
         var originalSession = builder.GetGameState()!;
         var originalPhase = originalSession.GetCurrentPhase();
         var json = builder.SerializeSession();
 
         // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
+        var (_, rehydratedSession, _) = RestoreCheckpoint(json, night);
 
         // Assert
         rehydratedSession.GetCurrentPhase().Should().Be(originalPhase);
@@ -956,21 +911,18 @@ public class SerializationTests : DiagnosticTestBase
     [Fact]
     public void RoundTrip_PreservesSubPhase()
     {
-        // Arrange - Get into night phase which has a sub-phase
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
         builder.ConfirmGameStart();
+        var seerTarget = ReachSeerTargetSelection(builder);
 
-        var json = builder.SerializeSession();
-
-        // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
-
-        // Assert - Just verify the round-trip doesn't fail
-        rehydratedSession.Should().NotBeNull();
-        rehydratedSession.GetCurrentPhase().Should().Be(GamePhase.Night);
+        var (service, restored, selection) = RestoreCheckpoint(builder.SerializeSession(), seerTarget);
+        restored.GetCurrentPhase().Should().Be(GamePhase.Night);
+        var target = restored.GetPlayers().ElementAt(2);
+        var result = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            service.ProcessInstruction(restored.Id, selection.CreateResponse([target.Id])));
+        result.Semantic.Should().Be(ModeratorInstructionSemantic.RevealSeerResult);
 
         MarkTestCompleted();
     }
@@ -985,15 +937,15 @@ public class SerializationTests : DiagnosticTestBase
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
-        builder.ConfirmGameStart();
+        var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.ConfirmGameStart());
 
         var originalSession = builder.GetGameState()!;
         var originalTurn = originalSession.TurnNumber;
         var json = builder.SerializeSession();
 
         // Act
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
+        var (_, rehydratedSession, _) = RestoreCheckpoint(json, night);
 
         // Assert
         rehydratedSession.TurnNumber.Should().Be(originalTurn);
@@ -1015,24 +967,19 @@ public class SerializationTests : DiagnosticTestBase
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
-        builder.ConfirmGameStart();
+        var night = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.ConfirmGameStart());
 
         var midGameSession = builder.GetGameState()!;
         midGameSession.GetCurrentPhase().Should().Be(GamePhase.Night);
 
         var json = builder.SerializeSession();
 
-        // Act - Rehydrate the session
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
-
-        // Assert - Session should be playable
-        rehydratedSession.Should().NotBeNull();
-        rehydratedSession.GetCurrentPhase().Should().Be(GamePhase.Night);
-
-        // Should be able to get current instruction
-        var instruction = builder.GameService.GetCurrentInstruction(rehydratedId);
-        instruction.Should().NotBeNull();
+        var (service, restored, startNight) = RestoreCheckpoint(json, night);
+        restored.GetCurrentPhase().Should().Be(GamePhase.Night);
+        var observation = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            service.ProcessInstruction(restored.Id, startNight.CreateResponse()));
+        observation.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
 
         MarkTestCompleted();
     }
@@ -1072,45 +1019,56 @@ public class SerializationTests : DiagnosticTestBase
     #region SZ-040 to SZ-041: Rehydration Consistency
 
     /// <summary>
-    /// SZ-040: Rehydration does NOT call Apply() on log entries.
-    /// Verifies that cached state is restored directly without replaying entries.
+    /// SZ-040: Replay a transient victim selection without duplicating the committed observation.
     /// </summary>
     [Fact]
-    public void Rehydration_DoesNotCallApply()
+    public void Rehydration_ReplaysVictimSelectionOnceWithoutDuplicatingWerewolfObservation()
     {
-        // Arrange - Create a game with some log entries
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 1, includeSeer: true);
         builder.StartGame();
         builder.ConfirmGameStart();
-        builder.ConfirmNightStart();
+        var observation = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            builder.ConfirmNightStart());
+        observation.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+        var live = builder.GetGameState()!;
+        var players = live.GetPlayers().ToList();
+        var victimId = players[4].Id;
+        var selection = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            builder.Process(observation.CreateResponse([players[0].Id])));
+        selection.Semantic.Should().Be(ModeratorInstructionSemantic.SelectWerewolfVictim);
+        var committedTypes = live.GameHistoryLog.Select(entry => entry.GetType()).ToArray();
 
-        var session = builder.GetGameState()!;
-        var players = session.GetPlayers().ToList();
-        builder.CompleteWerewolfNightAction([players[0].Id], players[4].Id);
+        // The Agent-group observation is committed. Its victim selection can be replayed.
+        var sleep = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            builder.Process(selection.CreateResponse([victimId])));
+        var seer = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            builder.Process(sleep.CreateResponse()));
+        live.GameHistoryLog.Count().Should().Be(committedTypes.Length + 1);
 
-        var originalSession = builder.GetGameState()!;
-        var originalLogCount = originalSession.GameHistoryLog.Count();
-        var json = builder.SerializeSession();
+        var (service, restored, pending) = RestoreCheckpoint(builder.SerializeSession(), selection);
+        restored.GameHistoryLog.Select(entry => entry.GetType()).Should().Equal(committedTypes);
+        restored.GameHistoryLog.OfType<NightActionLogEntry>().Should().BeEmpty();
 
-        // Act - Rehydrate
-        var rehydratedId = builder.GameService.RehydrateSession(json);
-        var rehydratedSession = builder.GameService.GetGameStateView(rehydratedId)!;
-
-        // Assert
-        // 1. Log count should be the same (no new entries from replaying Apply())
-        rehydratedSession.GameHistoryLog.Count().Should().Be(originalLogCount);
-
-        // 2. State should match (if Apply() was called, state would still match,
-        //    but the log count test above validates the intended behavior)
-        var originalPlayers = originalSession.GetPlayers().ToDictionary(p => p.Id);
-        var rehydratedPlayers = rehydratedSession.GetPlayers().ToDictionary(p => p.Id);
-
-        foreach (var (id, original) in originalPlayers)
+        var replayedSleep = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+            service.ProcessInstruction(restored.Id, pending.CreateResponse([victimId])));
+        replayedSleep.Semantic.Should().Be(sleep.Semantic);
+        var replayedSeer = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            service.ProcessInstruction(restored.Id, replayedSleep.CreateResponse()));
+        replayedSeer.Semantic.Should().Be(seer.Semantic);
+        replayedSeer.RoleIdentification.Should().Be(MainRoleType.Seer);
+        restored.GameHistoryLog.Count().Should().Be(live.GameHistoryLog.Count());
+        restored.GameHistoryLog.OfType<FactionFactsCommittedLogEntry>().Should()
+            .ContainSingle(entry => entry.Source.Identifier ==
+                FactionFactSource.WerewolfFactionAgentGroupObservationIdentifier);
+        var action = restored.GameHistoryLog.OfType<NightActionLogEntry>().Should().ContainSingle().Which;
+        action.ActionType.Should().Be(NightActionType.WerewolfVictimSelection);
+        action.TargetIds.Should().Equal(victimId);
+        foreach (var original in players)
         {
-            var rehydrated = rehydratedPlayers[id];
-            rehydrated.State.MainRole.Should().Be(original.State.MainRole);
-            rehydrated.State.Health.Should().Be(original.State.Health);
+            var state = restored.GetPlayerState(original.Id);
+            state.MainRole.Should().Be(original.State.MainRole);
+            state.Health.Should().Be(original.State.Health);
         }
 
         MarkTestCompleted();
@@ -1244,6 +1202,7 @@ public class SerializationTests : DiagnosticTestBase
             .Be(GamePhase.Day);
         var voteInstruction = service.GetCurrentInstruction(gameId).Should()
             .BeOfType<SelectPlayersInstruction>().Subject;
+        voteInstruction.EmptySelectionOptionLabel.Should().Be(GameStrings.DayVoteNoEliminationOption);
         service.ProcessInstruction(gameId, voteInstruction.CreateResponse([votedPlayerId]));
 
         var updatedSession = service.GetGameStateView(gameId)!;
@@ -1325,6 +1284,37 @@ public class SerializationTests : DiagnosticTestBase
     }
 
     #endregion
+
+    private static SelectPlayersInstruction ReachSeerTargetSelection(GameTestBuilder builder)
+    {
+        builder.ConfirmNightStart();
+        var players = builder.GetGameState()!.GetPlayers().ToList();
+        var identifySeer = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            builder.CompleteWerewolfNightAction([players[0].Id], players[4].Id),
+            CoreTestReferences.InstructionContexts.SeerIdentification);
+
+        // Accepting the Seer identification checkpoints the earlier Werewolf action.
+        var target = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+            builder.Process(identifySeer.CreateResponse([players[1].Id])),
+            CoreTestReferences.InstructionContexts.SeerTargetSelection);
+        target.Semantic.Should().Be(ModeratorInstructionSemantic.SelectSeerTarget);
+        return target;
+    }
+
+    private static (GameService Service, IGameSession Session, TInstruction Instruction)
+        RestoreCheckpoint<TInstruction>(string json, TInstruction savedInstruction)
+        where TInstruction : ModeratorInstruction
+    {
+        var service = new GameService();
+        var id = service.RehydrateSession(json);
+        var session = service.GetGameStateView(id);
+        session.Should().NotBeNull();
+        session!.Id.Should().Be(id);
+
+        var instruction = InstructionAssert.ExpectType<TInstruction>(service.GetCurrentInstruction(id));
+        instruction.InstructionId.Should().Be(savedInstruction.InstructionId);
+        return (service, session, instruction);
+    }
 
     private static string CreateStableDawnBoundaryJson(
         Guid wolfId,
@@ -1467,7 +1457,10 @@ public class SerializationTests : DiagnosticTestBase
                 [alivePlayerId, votedPlayerId, bystanderId],
                 NumberRangeConstraint.SingleOptional,
                 publicAnnouncement: GameStrings.VoteStartsPublicInstruction,
-                privateInstruction: GameStrings.VoteStartsModeratorInstruction),
+                privateInstruction: GameStrings.VoteStartsModeratorInstruction)
+            {
+                EmptySelectionOptionLabel = GameStrings.DayVoteNoEliminationOption
+            },
             PhaseStateCache = new GamePhaseStateCacheDto
             {
                 CurrentPhase = GamePhase.Day,
