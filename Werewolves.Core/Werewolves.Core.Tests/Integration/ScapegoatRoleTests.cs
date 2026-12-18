@@ -997,6 +997,162 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 		MarkTestCompleted();
 	}
 
+	[Theory]
+	[InlineData(null, false, "Diana", "Diana")]
+	[InlineData(null, true, "Diana", "Diana")]
+	[InlineData(MainRoleType.StutteringJudge, true, "Diana", "Diana")]
+	[InlineData(MainRoleType.Scapegoat, false, "Diana", "Diana")]
+	[InlineData(null, false, "Silva, Ana", "«Silva, Ana»")]
+	[InlineData(MainRoleType.StutteringJudge, true, "Silva, «Ana»", "«Silva, ««Ana»»»")]
+	public void FollowingDay_JudgeShowsOnlyEffectiveVotersBeforeThePhysicalVote(
+		MainRoleType? borrowed, bool signalOccurred, string voterName, string displayedName)
+	{
+		var borrowedJudge = borrowed == MainRoleType.StutteringJudge;
+		var borrowedScapegoat = borrowed == MainRoleType.Scapegoat;
+		var cards = borrowed is { } source
+			? new ActorSetupCards([source, MainRoleType.Seer, MainRoleType.Fox])
+			: ActorSetupCards.None;
+		var builder = CreateBuilder()
+			.WithPlayers("Silva", "Bruno", "Catarina", voterName, "Ana", "Eva", "Filipe")
+			.WithRoles(
+				MainRoleType.SimpleWerewolf,
+				borrowedJudge ? MainRoleType.Actor : MainRoleType.StutteringJudge,
+				borrowedScapegoat ? MainRoleType.Actor : MainRoleType.Scapegoat,
+				MainRoleType.SimpleVillager, MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager, MainRoleType.SimpleVillager)
+			.WithActorSetupCards(cards);
+		builder.StartGame();
+		var players = builder.GetGameState()!.GetPlayers().ToArray();
+		var werewolf = players[0];
+		var judge = players[1];
+		var scapegoat = players[2];
+		var voter = players[3];
+		var secondVictim = players[5];
+		var firstVictim = players[6];
+
+		builder.ConfirmGameStart();
+		builder.ConfirmNightStart();
+		if (borrowedJudge)
+			builder.CompleteActorNightAction(judge.Id, setupCardId: null);
+		if (borrowedScapegoat)
+			builder.CompleteActorNightAction(scapegoat.Id, cards.Cards.Single(c => c.PrintedRole == borrowed).Id);
+		if (!borrowedJudge)
+		{
+			Select(ModeratorInstructionSemantic.IdentifyRoleHolders, [judge.Id]);
+			Acknowledge(ModeratorInstructionSemantic.EstablishStutteringJudgeSignal);
+		}
+		builder.CompleteWerewolfNightAction([werewolf.Id], firstVictim.Id);
+		Acknowledge(ModeratorInstructionSemantic.FinishNightActions);
+		builder.CompleteDawnPhase(new() { [firstVictim.Id] = MainRoleType.SimpleVillager });
+		Acknowledge(ModeratorInstructionSemantic.StartDayDebate);
+		if (!borrowedJudge)
+		{
+			Acknowledge(ModeratorInstructionSemantic.ConductDayVote);
+			var firstSignal = Current<SelectOptionsInstruction>(
+				ModeratorInstructionSemantic.ObserveStutteringJudgeSignal);
+			builder.Process(firstSignal.CreateResponse(StutteringJudgeSignalOptionIds.DidNotOccur))
+				.IsSuccess.Should().BeTrue();
+		}
+		Select(ModeratorInstructionSemantic.RecordDayVote, []);
+		if (borrowedScapegoat)
+			Acknowledge(ModeratorInstructionSemantic.RevealScapegoatForTie);
+		else
+			Select(ModeratorInstructionSemantic.ObserveScapegoatHolderForTie, [scapegoat.Id]);
+		Select(ModeratorInstructionSemantic.SelectScapegoatPermittedVoters, [voter.Id, secondVictim.Id]);
+		Acknowledge(ModeratorInstructionSemantic.AnnounceScapegoatPermittedVoters);
+
+		builder.ConfirmNightStart();
+		if (borrowedJudge)
+		{
+			builder.CompleteActorNightAction(judge.Id, cards.Cards.Single(c => c.PrintedRole == borrowed).Id);
+			Acknowledge(ModeratorInstructionSemantic.WakeRole);
+			Acknowledge(ModeratorInstructionSemantic.EstablishStutteringJudgeSignal);
+			Acknowledge(ModeratorInstructionSemantic.PutRoleToSleep);
+		}
+		builder.CompleteWerewolfNightActionSubsequentNight(secondVictim.Id);
+		Acknowledge(ModeratorInstructionSemantic.FinishNightActions);
+		builder.CompleteDawnPhase(new() { [secondVictim.Id] = MainRoleType.SimpleVillager });
+
+		Restore();
+		Acknowledge(ModeratorInstructionSemantic.StartDayDebate);
+		var physicalVote = Current<ConfirmationInstruction>(ModeratorInstructionSemantic.ConductDayVote);
+		var voters = GameStrings.ScapegoatEffectiveVotersInstruction.Format(displayedName);
+		physicalVote.PublicAnnouncement.Should().Be(GameStrings.VoteStartsPublicInstruction);
+		physicalVote.PrivateInstruction.Should().Be(voters + Environment.NewLine + GameStrings.DayVoteConductInstruction);
+		physicalVote.AffectedPlayerIds.Should().BeNull();
+		Acknowledge(ModeratorInstructionSemantic.ConductDayVote);
+
+		Restore();
+		var signal = Current<SelectOptionsInstruction>(ModeratorInstructionSemantic.ObserveStutteringJudgeSignal);
+		signal.PublicAnnouncement.Should().BeNull();
+		signal.PrivateInstruction.Should().Be(GameStrings.StutteringJudgeSignalObservationInstruction);
+		signal.AffectedPlayerIds.Should().Equal(judge.Id);
+		var observation = signal.CreateResponse(signalOccurred
+			? StutteringJudgeSignalOptionIds.Occurred
+			: StutteringJudgeSignalOptionIds.DidNotOccur);
+		builder.Process(observation).IsSuccess.Should().BeTrue();
+
+		Restore();
+		var vote = Current<SelectPlayersInstruction>(ModeratorInstructionSemantic.RecordDayVote);
+		vote.PublicAnnouncement.Should().BeNull();
+		vote.PrivateInstruction.Should().Be(voters + Environment.NewLine + GameStrings.VoteStartsModeratorInstruction);
+		vote.SelectablePlayerIds.Should().BeEquivalentTo([werewolf.Id, judge.Id, voter.Id, players[4].Id]);
+		vote.EmptySelectionOptionLabel.Should().Be(GameStrings.DayVoteNoEliminationOption);
+		var before = builder.SerializeSession();
+		Action stale = () => builder.Process(observation);
+		stale.Should().Throw<InvalidOperationException>();
+		Action invalid = () => builder.Process(new ModeratorResponse
+		{
+			InstructionId = vote.InstructionId,
+			Type = ExpectedInputType.PlayerSelection,
+			SelectedPlayerIds = new HashSet<Guid> { secondVictim.Id }
+		});
+		invalid.Should().Throw<InvalidOperationException>();
+		builder.SerializeSession().Should().Be(before);
+		builder.GetCurrentInstruction()!.InstructionId.Should().Be(vote.InstructionId);
+
+		Select(ModeratorInstructionSemantic.RecordDayVote, [judge.Id]);
+		Acknowledge(ModeratorInstructionSemantic.AssignDayVoteTargetRole);
+		Acknowledge(ModeratorInstructionSemantic.AnnounceDayElimination);
+		if (signalOccurred)
+		{
+			var repeat = Current<SelectPlayersInstruction>(ModeratorInstructionSemantic.RecordDayVote);
+			repeat.PublicAnnouncement.Should().Be(GameStrings.VoteStartsPublicInstruction);
+			repeat.PrivateInstruction.Should().Be(vote.PrivateInstruction);
+			repeat.SelectablePlayerIds.Should().BeEquivalentTo([werewolf.Id, voter.Id, players[4].Id]);
+			repeat.EmptySelectionOptionLabel.Should().Be(GameStrings.DayVoteNoEliminationOption);
+			Select(ModeratorInstructionSemantic.RecordDayVote, []);
+		}
+		Current<ConfirmationInstruction>(ModeratorInstructionSemantic.StartNight);
+		var history = builder.GetGameState()!.GameHistoryLog;
+		history.OfType<VoteOutcomeReportedLogEntry>().Where(entry => entry.TurnNumber == 2)
+			.Select(entry => entry.ReportedOutcomePlayerId)
+			.Should().Equal(signalOccurred ? [judge.Id, Guid.Empty] : [judge.Id]);
+		history.OfType<VoterEligibilityRestrictionExpiredLogEntry>().Should().ContainSingle();
+		MarkTestCompleted();
+
+		T Current<T>(ModeratorInstructionSemantic semantic) where T : ModeratorInstruction
+		{
+			var instruction = InstructionAssert.ExpectType<T>(builder.GetCurrentInstruction());
+			instruction.Semantic.Should().Be(semantic);
+			return instruction;
+		}
+
+		void Select(ModeratorInstructionSemantic semantic, HashSet<Guid> ids) =>
+			builder.Process(Current<SelectPlayersInstruction>(semantic).CreateResponse(ids)).IsSuccess.Should().BeTrue();
+
+		void Acknowledge(ModeratorInstructionSemantic semantic) =>
+			builder.Process(Current<ConfirmationInstruction>(semantic).CreateResponse()).IsSuccess.Should().BeTrue();
+
+		void Restore()
+		{
+			var fresh = new GameService();
+			var id = fresh.RehydrateSession(builder.SerializeSession());
+			fresh.GetCurrentInstruction(id).Should().BeEquivalentTo(builder.GetCurrentInstruction());
+			builder = GameTestBuilder.ForExistingGame(fresh, id);
+		}
+	}
+
 	[Fact]
 	public void FollowingDay_IntersectsAllowlistWithVotingRight_ButKeepsEveryLivingTarget()
 	{

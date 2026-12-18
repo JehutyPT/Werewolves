@@ -174,7 +174,7 @@ internal sealed class StutteringJudgeRole
 				ExpectedInputType.Continue,
 				static _ => false,
 				static (_, _) => { },
-				static _ => CreateVoteConductInstruction(),
+				CreateVoteConductInstruction,
 				static (_, instruction) => instruction.Semantic ==
 					ModeratorInstructionSemantic.ConductDayVote,
 				ValidateVoteConductInstruction);
@@ -668,11 +668,12 @@ internal sealed class StutteringJudgeRole
 			: HookListenerActionResult.Complete(
 				StutteringJudgeRoleState.DayComplete);
 
-	private static ConfirmationInstruction CreateVoteConductInstruction() =>
+	private static ConfirmationInstruction CreateVoteConductInstruction(GameSession session) =>
 		new(
 			ModeratorInstructionSemantic.ConductDayVote,
 			publicAnnouncement: GameStrings.VoteStartsPublicInstruction,
-			privateInstruction: GameStrings.DayVoteConductInstruction);
+			privateInstruction: DayPhaseHandlers.GetVoteGuidance(
+				session, GameStrings.DayVoteConductInstruction));
 
 	private SelectOptionsInstruction CreateSignalObservationInstruction(
 		GameSession session)
@@ -715,7 +716,8 @@ internal sealed class StutteringJudgeRole
 			    GameStrings.VoteStartsPublicInstruction) ||
 		    !StringComparer.Ordinal.Equals(
 			    instruction.PrivateInstruction,
-			    GameStrings.DayVoteConductInstruction) ||
+			    DayPhaseHandlers.GetVoteGuidance(
+				    session, GameStrings.DayVoteConductInstruction)) ||
 		    instruction.AffectedPlayerIds != null)
 		{
 			throw new InvalidOperationException(

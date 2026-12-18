@@ -37,8 +37,10 @@ public sealed class ScapegoatFlowBunitTests
 			Html.Elements.ListItem,
 			Html.Roles.Option);
 
-	[Fact]
-	public async Task TiedVote_RendersScapegoatRevealFixedVotersAndDistinctNextDayVoteGuidance()
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task TiedVote_RendersScapegoatRevealFixedVotersAndDistinctNextDayVoteGuidance(bool hasJudge)
 	{
 		var timing = new ControlledHoldButtonTiming();
 		using var context = new ModeratorComponentTestContext();
@@ -61,7 +63,7 @@ public sealed class ScapegoatFlowBunitTests
 			MainRoleType.SimpleVillager,
 			MainRoleType.SimpleVillager,
 			MainRoleType.SimpleVillager,
-			MainRoleType.SimpleVillager,
+			hasJudge ? MainRoleType.StutteringJudge : MainRoleType.SimpleVillager,
 			MainRoleType.SimpleVillager
 		};
 		var start = manager.StartPreparedGame(playerNames, roles);
@@ -96,8 +98,10 @@ public sealed class ScapegoatFlowBunitTests
 			manager.CurrentRoster,
 			voteResponses);
 
-		voteCut.Find(PublicInstructionSelector).TextContent.Should()
-			.Contain(GameStrings.VoteStartsPublicInstruction);
+		if (hasJudge)
+			voteCut.FindAll(PublicInstructionSelector).Should().BeEmpty();
+		else
+			voteCut.Find(PublicInstructionSelector).TextContent.Should().Be(GameStrings.VoteStartsPublicInstruction);
 		voteCut.Find(PrivateInstructionSelector).TextContent.Should()
 			.Contain(GameStrings.VoteStartsModeratorInstruction);
 		var voteOptions = voteCut.FindAll(PlayerOptionSelector);
@@ -247,36 +251,50 @@ public sealed class ScapegoatFlowBunitTests
 
 		AdvanceUntilSemantic(
 			manager,
-			ModeratorInstructionSemantic.RecordDayVote,
+			hasJudge ? ModeratorInstructionSemantic.ConductDayVote : ModeratorInstructionSemantic.RecordDayVote,
 			rolesByPlayerId,
 			werewolfVictims);
+
+		var survivingPermittedVoter = players[3];
+		var eliminatedPermittedVoter = players[2];
+		var expectedEffectiveVoterGuidance =
+			GameStrings.ScapegoatEffectiveVotersInstruction.Format(survivingPermittedVoter.Name);
+		if (hasJudge)
+			await ConductRestrictedVoteAndObserveSignal(context, manager, timing, expectedEffectiveVoterGuidance);
 
 		var restrictedDayVote = manager.CurrentInstruction
 			.Should().BeOfType<SelectPlayersInstruction>().Subject;
 		var secondDayLivingRoster = manager.CurrentRoster
 			.Where(entry => !entry.IsDead)
 			.ToArray();
-		var survivingPermittedVoter = players[3];
-		var eliminatedPermittedVoter = players[2];
-		var expectedEffectiveVoterGuidance =
-			GameStrings.ScapegoatEffectiveVotersInstruction.Format(
-				survivingPermittedVoter.Name);
+		var resultResponses = new List<ModeratorResponse>();
 		var restrictedVoteCut = RenderInstruction(
 			context,
 			restrictedDayVote,
 			manager.CurrentRoster,
-			[]);
+			resultResponses);
 
 		restrictedDayVote.Semantic.Should().Be(
 			ModeratorInstructionSemantic.RecordDayVote);
 		restrictedDayVote.SelectablePlayerIds.Should().BeEquivalentTo(
 			secondDayLivingRoster.Select(entry => entry.PlayerId));
-		restrictedVoteCut.Find(PublicInstructionSelector).TextContent.Should()
-			.Contain(GameStrings.VoteStartsPublicInstruction);
+		var privateToggle = restrictedVoteCut.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel);
+		if (hasJudge)
+		{
+			restrictedVoteCut.FindAll(PublicInstructionSelector).Should().BeEmpty();
+			privateToggle.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.True);
+		}
+		else
+		{
+			restrictedVoteCut.Find(PublicInstructionSelector).TextContent.Should().Be(GameStrings.VoteStartsPublicInstruction);
+			privateToggle.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.False);
+			restrictedVoteCut.Find(PrivateInstructionSelector).TextContent.Should().Contain(expectedEffectiveVoterGuidance);
+			privateToggle.Click();
+		}
 		var restrictedPrivateGuidance =
 			restrictedVoteCut.Find(PrivateInstructionSelector).TextContent;
 		restrictedPrivateGuidance.Should().Be(
-			expectedEffectiveVoterGuidance);
+			expectedEffectiveVoterGuidance + Environment.NewLine + GameStrings.VoteStartsModeratorInstruction);
 		restrictedPrivateGuidance.Should().NotContain(
 			eliminatedPermittedVoter.Name);
 		foreach (var livingPlayer in secondDayLivingRoster)
@@ -287,10 +305,49 @@ public sealed class ScapegoatFlowBunitTests
 		FindPlayerOption(
 			restrictedVoteCut,
 			GameStrings.DayVoteNoEliminationOption).Should().NotBeNull();
-		FindPlayerOption(
-			restrictedVoteCut,
-			players[4].Name).Should().NotBeNull(
-				"Vote targets are all living players, not only effective voters");
+		FindPlayerOption(restrictedVoteCut, players[4].Name).Click();
+		await RenderedHoldButtonDriver.CompleteHoldAsync(
+			restrictedVoteCut, FindHoldButton(restrictedVoteCut), timing);
+
+		var result = resultResponses.Should().ContainSingle().Which;
+		result.SelectedPlayerIds.Should().BeEquivalentTo([players[4].Id]);
+		manager.ProcessInput(result).IsSuccess.Should().BeTrue();
+		manager.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.AssignDayVoteTargetRole);
+	}
+
+	private async Task ConductRestrictedVoteAndObserveSignal(
+		ModeratorComponentTestContext context,
+		GameClientManager manager,
+		ControlledHoldButtonTiming timing,
+		string voterGuidance)
+	{
+		var conduct = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		var confirmations = new List<ModeratorResponse>();
+		var cut = RenderInstruction(context, conduct, manager.CurrentRoster, confirmations);
+
+		cut.Find(PublicInstructionSelector).TextContent.Should().Be(GameStrings.VoteStartsPublicInstruction);
+		cut.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel)
+			.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.True);
+		cut.Find(PrivateInstructionSelector).TextContent.Should().Be(
+			voterGuidance + Environment.NewLine + GameStrings.DayVoteConductInstruction);
+		await RenderedHoldButtonDriver.CompleteHoldAsync(cut, FindHoldButton(cut), timing);
+		manager.ProcessInput(confirmations.Should().ContainSingle().Which).IsSuccess.Should().BeTrue();
+
+		var signal = manager.CurrentInstruction.Should().BeOfType<SelectOptionsInstruction>().Subject;
+		signal.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveStutteringJudgeSignal);
+		var observations = new List<ModeratorResponse>();
+		var signalCut = RenderInstruction(context, signal, manager.CurrentRoster, observations);
+		signalCut.FindAll(PublicInstructionSelector).Should().BeEmpty();
+		signalCut.Find(PrivateInstructionSelector).TextContent.Should().Be(
+			GameStrings.StutteringJudgeSignalObservationInstruction);
+		FindHoldButton(signalCut).HasAttribute(Html.Attributes.Disabled).Should().BeTrue();
+		signalCut.FindAll(Html.Selectors.Button)
+			.Single(button => button.TextContent.Trim() == GameStrings.StutteringJudgeSignalDidNotOccurOption)
+			.Click();
+		await RenderedHoldButtonDriver.CompleteHoldAsync(signalCut, FindHoldButton(signalCut), timing);
+		var observation = observations.Should().ContainSingle().Which;
+		observation.SelectedOptionIds.Should().Equal(StutteringJudgeSignalOptionIds.DidNotOccur);
+		manager.ProcessInput(observation).IsSuccess.Should().BeTrue();
 	}
 
 	private IRenderedComponent<InstructionRenderer> RenderInstruction(
@@ -340,6 +397,10 @@ public sealed class ScapegoatFlowBunitTests
 			{
 				ConfirmationInstruction confirmation =>
 					confirmation.CreateResponse(),
+				SelectPlayersInstruction { RoleIdentification: MainRoleType.StutteringJudge } judge =>
+					judge.CreateResponse([rolesByPlayerId.Single(pair => pair.Value == MainRoleType.StutteringJudge).Key]),
+				SelectOptionsInstruction { Semantic: ModeratorInstructionSemantic.ObserveStutteringJudgeSignal } signal =>
+					signal.CreateResponse(StutteringJudgeSignalOptionIds.DidNotOccur),
 				SelectPlayersInstruction
 				{
 					Semantic:

@@ -190,7 +190,7 @@
     <comment/>
   </data>
   <data name="VoteStartsPublicInstruction" xml:space="preserve">
-    <value>Votação. Determina o resultado e indica o jogador eliminado ou que houve empate.</value>
+    <value>Vamos votar.</value>
     <comment/>
   </data>
   <data name="GameOverMessage" xml:space="preserve">
@@ -246,11 +246,11 @@
     <comment/>
   </data>
   <data name="VoteStartsModeratorInstruction" xml:space="preserve">
-    <value>Fase de votação do dia. Determina o resultado e indica o único jogador eliminado, ou indica empate.</value>
+    <value>Regista o jogador escolhido pela aldeia ou indica que houve empate.</value>
     <comment/>
   </data>
   <data name="DayVoteNoEliminationOption" xml:space="preserve">
-    <value>Empate, sem eliminação</value>
+    <value>Empate</value>
     <comment/>
   </data>
   <data name="SeerRoleName" xml:space="preserve">
@@ -394,7 +394,7 @@
     <comment/>
   </data>
   <data name="ScapegoatEffectiveVotersInstruction" xml:space="preserve">
-    <value>Apenas estes jogadores vivos podem votar hoje, desde que mantenham o seu direito de voto. Todos os jogadores vivos continuam a ser alvos legais: {0}</value>
+    <value>Quem pode votar hoje? {0}. A aldeia pode escolher qualquer jogador vivo.</value>
     <comment/>
   </data>
   <data name="VillageIdiotRoleName" xml:space="preserve">
@@ -466,7 +466,7 @@
     <comment/>
   </data>
   <data name="DayVoteConductInstruction" xml:space="preserve">
-    <value>Conduza a votação física e confirme quando estiver concluída. O resultado será registado no passo seguinte.</value>
+    <value>Confirma quando a votação terminar.</value>
     <comment/>
   </data>
   <data name="KnightWithRustySwordRoleName" xml:space="preserve">
