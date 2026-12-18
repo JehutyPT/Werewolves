@@ -2626,11 +2626,7 @@ internal static class GameFlowManager
         {
             // Different calls can have identical selection constraints. Start after
             // the authenticated observation and use the same order as live dispatch.
-            var source = Listener(cursor.ObservedRole);
-            var expected = HookListeners[NightMainActionLoop]
-                .SkipWhile(listener => listener != source)
-                .Skip(1)
-                .FirstOrDefault(listener => RequiresFirstNightCall(session, listener, admissions));
+            var expected = NextNightCall(session, Listener(cursor.ObservedRole), admissions);
             if (expected != Listener(continuationRole))
             {
                 throw new InvalidOperationException(
@@ -2639,7 +2635,14 @@ internal static class GameFlowManager
         }
     }
 
-    private static bool RequiresFirstNightCall(
+    private static ListenerIdentifier? NextNightCall(
+        GameSession session, ListenerIdentifier source, IRoleAdmissionSource admissions) =>
+        HookListeners[NightMainActionLoop]
+            .SkipWhile(listener => listener != source)
+            .Skip(1)
+            .FirstOrDefault(listener => RequiresNightCall(session, listener, admissions));
+
+    private static bool RequiresNightCall(
         GameSession session, ListenerIdentifier listener, IRoleAdmissionSource admissions)
     {
         if (listener.ListenerType != GameHookListenerType.MainRole ||
@@ -2648,17 +2651,24 @@ internal static class GameFlowManager
             return false;
         }
 
-        // In this part of Night 1 the Elder has no Night workflow. Little Girl
-        // has only an identification slot, which a known holder does not need.
         var role = (MainRoleType)listener;
-        if (role == Elder ||
-            role == LittleGirl && GameSessionQueries.IsCompleteLivingRoleHolderSetKnown(session, role))
+        if (GameSessionQueries.GetExpectedLivingRoleHolderCount(session, role) == 0 &&
+            session.GetModeratorActiveActorBorrowedRolePowerActivation()?.SourceRole != role)
         {
             return false;
         }
 
-        return GameSessionQueries.GetExpectedLivingRoleHolderCount(session, role) > 0 ||
-               session.GetModeratorActiveActorBorrowedRolePowerActivation()?.SourceRole == role;
+        return role switch
+        {
+            // Elder has no Night call. Little Girl needs only identification.
+            Elder => false,
+            LittleGirl => !GameSessionQueries.IsCompleteLivingRoleHolderSetKnown(session, role),
+            BigBadWolf => BigBadWolfRole.CanStartCall(session),
+            Witch when admissions.TryGetListenerFactory(listener, out var factory) &&
+                       session.GetOrCreateListener(listener, factory) is WitchRole witch =>
+                !witch.HasSpentBothPotions(session),
+            _ => true
+        };
     }
 
     private static bool RetainsLittleGirlGuidanceDecision(
@@ -2690,12 +2700,7 @@ internal static class GameFlowManager
             return;
         }
 
-        if (HasCursorlessWhiteWerewolfAttackBoundary(session))
-        {
-            throw new InvalidOperationException(
-                "A committed White Werewolf attack requires its domain recovery cursor.");
-        }
-
+		var followsWhiteAttack = HasCommittedWhiteWerewolfAttack(session);
 	        var cursor = execution.AcceptedObservationRecoveryCursor;
 	        if (cursor == null)
 	        {
@@ -2708,7 +2713,7 @@ internal static class GameFlowManager
 			        session);
 		        VillageIdiotRole
 			        .ValidateBorrowedPendingPardonRecoveryInstruction(session);
-		        RestorePendingHookListenerContinuation(session, admissions);
+		        RestorePendingHookListenerContinuation(session, admissions, followsWhiteAttack);
 	            return;
 	        }
 
@@ -2749,6 +2754,11 @@ internal static class GameFlowManager
                 cursor.RetainedLittleGirlGuidanceDecision);
         }
 
+		if (followsWhiteAttack)
+		{
+			ValidateLaterNightContinuation(session, continuation);
+		}
+
 		session.RestoreTransientContinuation(
 			Key,
 			execution,
@@ -2759,7 +2769,8 @@ internal static class GameFlowManager
 
 	    private static void RestorePendingHookListenerContinuation(
 		    GameSession session,
-		    IRoleAdmissionSource admissions)
+		    IRoleAdmissionSource admissions,
+		    bool followsWhiteAttack)
 	    {
 		    var execution = session.Execution;
 		    var pendingInstruction = execution.PendingInstruction;
@@ -2768,7 +2779,39 @@ internal static class GameFlowManager
 			    return;
 		    }
 
-		    var continuation = pendingInstruction is ConfirmationInstruction
+		    PendingHookListenerContinuation? continuation = null;
+		    if (followsWhiteAttack)
+		    {
+			    // Reject a displaced or malformed call before a declared wait
+			    // can report the Actor's private source in a type or cursor error.
+			    if (pendingInstruction.Semantic is (ModeratorInstructionSemantic.WakeRole or
+			            ModeratorInstructionSemantic.PutRoleToSleep) &&
+			        pendingInstruction is not ConfirmationInstruction ||
+			        pendingInstruction.Semantic == ModeratorInstructionSemantic.IdentifyRoleHolders &&
+			        pendingInstruction is not SelectPlayersInstruction ||
+			        pendingInstruction.Semantic != ModeratorInstructionSemantic.PutRoleToSleep &&
+			        SeerRole.HasPendingFeedbackSleep(session))
+			    {
+				    throw new InvalidOperationException(
+					    "The pending instruction does not match the current Night call.");
+			    }
+
+			    var previous = session.GameHistoryLog.Last() switch
+			    {
+				    RecurringRolePowerCommittedLogEntry { SourceRole: WhiteWerewolf or BigBadWolf } wolf =>
+					    wolf.SourceRole,
+				    OneUseRolePowerCommittedLogEntry { SourceRole: Witch } => Witch,
+				    ActorBorrowedRolePowerCommittedLogEntry
+					    when WitchRole.HasLatestBorrowedPotionDecision(session) => Witch,
+				    _ => (MainRoleType?)null
+			    };
+			    if (previous is { } role)
+			    {
+				    continuation = ResolveCallAfterCommit(session, role, pendingInstruction, admissions);
+			    }
+		    }
+
+		    continuation ??= pendingInstruction is ConfirmationInstruction
 			    {
 				    Semantic: ModeratorInstructionSemantic.PutRoleToSleep
 			    } &&
@@ -2785,6 +2828,11 @@ internal static class GameFlowManager
 			    session,
 			    pendingInstruction,
 			    admissions);
+		    if (followsWhiteAttack)
+		    {
+			    ValidateLaterNightContinuation(session, continuation);
+		    }
+
 		    if (continuation == null)
 		    {
 			    return;
@@ -2798,21 +2846,125 @@ internal static class GameFlowManager
 			    continuation.Value.ListenerState);
 	    }
 
-	    private static bool HasCursorlessWhiteWerewolfAttackBoundary(
-		    GameSession session) =>
-		    session.Execution.CurrentPhase == GamePhase.Night &&
-		    GameSessionQueries.FindLogEntries<NightActionLogEntry>(
-			    session,
-			    NumberRangeConstraint.Exact(session.TurnNumber),
-			    filter: entry =>
-				    entry.ActionType ==
-					    NightActionType.WhiteWerewolfVictimSelection ||
-				    entry is RecurringRolePowerCommittedLogEntry recurring &&
-				    recurring.SourceRole == MainRoleType.WhiteWerewolf &&
-				    StringComparer.Ordinal.Equals(
-					    recurring.SourcePowerIdentifier,
-					    WhiteWerewolfRole.SoloAttackPowerIdentifier.Value))
-			    .Any();
+	private static bool HasCommittedWhiteWerewolfAttack(GameSession session)
+	{
+		var execution = session.Execution;
+		if (execution.CurrentPhase != GamePhase.Night)
+		{
+			return false;
+		}
+
+		var attack = GameSessionQueries.FindLogEntries<NightActionLogEntry>(
+				session,
+				NumberRangeConstraint.Exact(session.TurnNumber),
+				filter: entry =>
+					entry.ActionType ==
+						NightActionType.WhiteWerewolfVictimSelection ||
+					entry is RecurringRolePowerCommittedLogEntry recurring &&
+					recurring.SourceRole == MainRoleType.WhiteWerewolf &&
+					StringComparer.Ordinal.Equals(
+						recurring.SourcePowerIdentifier,
+						WhiteWerewolfRole.SoloAttackPowerIdentifier.Value))
+			.SingleOrDefault();
+		if (attack == null)
+		{
+			return false;
+		}
+
+		if (attack is not RecurringRolePowerCommittedLogEntry commit ||
+		    !IsNightStartSubPhase(execution) ||
+		    execution.PendingInstruction == null)
+		{
+			throw new InvalidOperationException(
+				"The White Werewolf attack requires an owned Night commitment and a pending instruction.");
+		}
+
+		WhiteWerewolfRole.ValidateCommittedAttack(session, commit);
+		return true;
+	}
+
+	private static void ValidateLaterNightContinuation(
+		GameSession session,
+		PendingHookListenerContinuation? continuation)
+	{
+		var listeners = HookListeners[NightMainActionLoop];
+		if (continuation is not { } next ||
+		    next.ActiveSubPhaseStage != NightMainActionLoop.ToString() ||
+		    listeners.IndexOf(next.Listener) <= listeners.IndexOf(Listener(WhiteWerewolf)))
+		{
+			throw new InvalidOperationException(
+				"A committed White Werewolf attack requires its sleep cursor or a later Night continuation.");
+		}
+
+		var semantic = session.Execution.PendingInstruction?.Semantic;
+		if (semantic == ModeratorInstructionSemantic.IdentifyRoleHolders &&
+		    GameSessionQueries.IsCompleteLivingRoleHolderSetKnown(session, (MainRoleType)next.Listener))
+		{
+			throw new InvalidOperationException(
+				"The next Night Role is already known to the Moderator.");
+		}
+
+		var lastAction = session.GameHistoryLog.OfType<NightActionLogEntry>().Last();
+		var lastOwner = lastAction switch
+		{
+			RecurringRolePowerCommittedLogEntry action => action.SourceRole,
+			OneUseRolePowerCommittedLogEntry action => action.SourceRole,
+			_ => WhiteWerewolf
+		};
+		// With no domain cursor, the same owner may only finish a heal
+		// after declining poison or recognize the Players just Charmed.
+		var sameOwner = next.Listener == Listener(lastOwner);
+		if (listeners.IndexOf(next.Listener) < listeners.IndexOf(Listener(lastOwner)) ||
+		    sameOwner && (lastAction.ActionType, semantic) is not
+			    ((NightActionType.WitchSave, ModeratorInstructionSemantic.PutRoleToSleep) or
+			     (NightActionType.PiperCharm, ModeratorInstructionSemantic.RecognizeCharmedPlayers)) ||
+		    !sameOwner && lastOwner == Witch &&
+		    semantic is not (ModeratorInstructionSemantic.WakeRole or
+			    ModeratorInstructionSemantic.IdentifyRoleHolders))
+		{
+			throw new InvalidOperationException(
+				"The pending instruction would reopen a settled Night action.");
+		}
+
+		// After the Seer's feedback, the stable prompt is still the Seer's
+		// sleep until another action or observation is committed.
+		if (SeerRole.HasPendingFeedbackSleep(session) &&
+		    (next.Listener != Listener(Seer) ||
+		     semantic != ModeratorInstructionSemantic.PutRoleToSleep))
+		{
+			throw new InvalidOperationException(
+				"The current Night call still requires its sleep instruction.");
+		}
+	}
+
+	private static PendingHookListenerContinuation ResolveCallAfterCommit(
+		GameSession session,
+		MainRoleType previous,
+		ModeratorInstruction pending,
+		IRoleAdmissionSource admissions)
+	{
+		// The last domain response leaves either a replayable Witch sleep
+		// or the first eligible call. Its declared wait authenticates the prompt.
+		var source = Listener(previous);
+		var sleep = previous == Witch &&
+		    admissions.TryGetListenerFactory(source, out var factory) &&
+		    session.GetOrCreateListener(source, factory) is WitchRole witch &&
+		    witch.HasReplayableSleepAfterHealing(session);
+		var expected = sleep ? source : NextNightCall(session, source, admissions);
+		if (expected == null || (sleep
+		    ? pending.Semantic != ModeratorInstructionSemantic.PutRoleToSleep
+		    : pending.Semantic is not (ModeratorInstructionSemantic.WakeRole or
+		        ModeratorInstructionSemantic.IdentifyRoleHolders)))
+		{
+			throw new InvalidOperationException(
+				"The pending instruction does not follow the committed Night action.");
+		}
+
+		return ResolvePendingInstructionContinuation(
+			expected, NightMainActionLoop, session, pending, admissions)
+			?? throw new InvalidOperationException(
+				"The pending instruction does not belong to the next Night Role.");
+	}
 
     private static void RestoreDomainContinuation(
         GameSession session,

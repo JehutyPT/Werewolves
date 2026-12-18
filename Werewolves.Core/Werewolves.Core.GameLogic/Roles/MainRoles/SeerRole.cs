@@ -578,6 +578,7 @@ internal sealed class SeerRole
 		if (instruction.PublicAnnouncement !=
 			    GameStrings.RoleWakesUp.Format(PublicName) ||
 		    instruction.PrivateInstruction != null ||
+		    instruction.SoundEffects.Count != 0 ||
 		    instruction.AffectedPlayerIds != null ||
 		    GetLivingHolderIds(session).Count == 0)
 		{
@@ -673,18 +674,15 @@ internal sealed class SeerRole
 
 	private static bool ClaimsFeedbackSleep(
 		GameSession session,
-		ModeratorInstruction instruction)
-	{
-		if (instruction.Semantic != ModeratorInstructionSemantic.PutRoleToSleep)
-		{
-			return false;
-		}
+		ModeratorInstruction instruction) =>
+		instruction.Semantic == ModeratorInstructionSemantic.PutRoleToSleep &&
+		HasPendingFeedbackSleep(session);
 
-		return TryResolveBorrowedExecution(session, out var execution)
+	internal static bool HasPendingFeedbackSleep(GameSession session) =>
+		TryResolveBorrowedExecution(session, out var execution)
 			? GameSessionQueries.IsLatestBorrowedNightCheck(
 				session, GetBorrowedCommitsThisNight(session, execution))
 			: GameSessionQueries.IsLatestNightCheck(session, NightActionType.SeerCheck);
-	}
 
 	private void ValidateFeedbackSleepInstruction(
 		GameSession session,
@@ -697,6 +695,7 @@ internal sealed class SeerRole
 		else if (instruction.PublicAnnouncement !=
 				 GameStrings.RoleGoesToSleepSingle.Format(PublicName) ||
 		         instruction.PrivateInstruction != null ||
+		         instruction.SoundEffects.Count != 0 ||
 		         instruction.AffectedPlayerIds != null)
 		{
 			throw new InvalidOperationException(
@@ -930,6 +929,7 @@ internal sealed class SeerRole
 		if (wake.PublicAnnouncement !=
 				GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName) ||
 			wake.PrivateInstruction is not null ||
+			wake.SoundEffects.Count != 0 ||
 			wake.AffectedPlayerIds is not { Count: 1 } affectedIds ||
 			affectedIds.Single() != execution.ActingPlayer.Id)
 		{
@@ -988,6 +988,7 @@ internal sealed class SeerRole
 				GameStrings.RoleGoesToSleepSingle.Format(
 					GameStrings.ActorRoleName) ||
 			sleep.PrivateInstruction is not null ||
+			sleep.SoundEffects.Count != 0 ||
 			sleep.AffectedPlayerIds is not { Count: 1 } affectedIds ||
 			affectedIds.Single() != execution.ActingPlayer.Id)
 		{

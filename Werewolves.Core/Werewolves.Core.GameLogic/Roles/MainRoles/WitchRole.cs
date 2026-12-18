@@ -315,45 +315,31 @@ internal sealed class WitchRole
 		GameSession session,
 		ModeratorResponse input)
 	{
-		var hasBorrowedExecution =
-			TryResolveBorrowedExecution(session, out var execution);
-		if (session.Execution.GetCurrentListenerState<WitchRoleState>(Id) ==
-		    null)
+		if (session.Execution.GetCurrentListenerState<WitchRoleState>(Id) == null &&
+		    HasSpentBothPotions(session))
 		{
-			if (!hasBorrowedExecution &&
-			    GetAliveRolePlayers(session)?.SingleOrDefault() is { } witch)
-			{
-				execution = new ExecutionContext(
-					witch,
-					CreatePowerInstance(session, witch),
-					BorrowedUse: null);
-			}
-
-			if (execution is not null &&
-			    IsSpent(
-				    session,
-				    CreateResourceIdentity(
-					    execution.ActingPlayer,
-					    execution.PowerInstance,
-					    HealingResourceId)) &&
-			    IsSpent(
-				    session,
-				    CreateResourceIdentity(
-					    execution.ActingPlayer,
-					    execution.PowerInstance,
-					    PoisonResourceId)))
-			{
-				return HookListenerActionResult.Skip();
-			}
+			return HookListenerActionResult.Skip();
 		}
 
-		if (hasBorrowedExecution)
-		{
-			return ExecuteCore(session, input);
-		}
-
-		return base.Execute(session, input);
+		return TryResolveBorrowedExecution(session, out _)
+			? ExecuteCore(session, input)
+			: base.Execute(session, input);
 	}
+
+	internal bool HasSpentBothPotions(GameSession session) =>
+		TryResolveExecution(session, out var execution) &&
+		IsSpent(
+			session,
+			CreateResourceIdentity(
+				execution.ActingPlayer,
+				execution.PowerInstance,
+				HealingResourceId)) &&
+		IsSpent(
+			session,
+			CreateResourceIdentity(
+				execution.ActingPlayer,
+				execution.PowerInstance,
+				PoisonResourceId));
 
 	protected override HookListenerActionResult ExecuteCore(
 		GameSession session,
@@ -826,6 +812,7 @@ internal sealed class WitchRole
 		if (instruction.PublicAnnouncement !=
 			    GameStrings.RoleWakesUp.Format(PublicName) ||
 		    instruction.PrivateInstruction != null ||
+		    instruction.SoundEffects.Count != 0 ||
 		    !HasExpectedAffectedActingPlayer(session, instruction))
 		{
 			throw new InvalidOperationException(
@@ -918,7 +905,13 @@ internal sealed class WitchRole
 			return;
 		}
 
-		if (!HasExpectedAffectedActingPlayer(session, instruction))
+		// Declining both potions leaves no commitment. A roster may already
+		// have been shown, but any private reminder must still be authentic.
+		if (instruction.PublicAnnouncement != GameStrings.RoleGoesToSleepSingle.Format(PublicName) ||
+		    instruction.PrivateInstruction != null &&
+		    instruction.PrivateInstruction != CreateSleepInstruction(session).PrivateInstruction ||
+		    instruction.SoundEffects.Count != 0 ||
+		    !HasExpectedAffectedActingPlayer(session, instruction))
 		{
 			throw new InvalidOperationException(
 				"The Witch sleep instruction has invalid workflow context.");
@@ -1340,6 +1333,34 @@ internal sealed class WitchRole
 				GameStrings.ActorBorrowedRolePowerInvalidResponse);
 		}
 	}
+
+	internal bool HasReplayableSleepAfterHealing(GameSession session)
+	{
+		var execution = ResolveExecution(session);
+		if (execution.IsBorrowed && HasBorrowedPotionDecision(session, execution, PoisonResourceId) ||
+		    !IsPoisonSelectionOffered(session, execution, GetHealedTargetId(session, execution)))
+		{
+			return false;
+		}
+
+		// Only a native decline is transient. An Actor's decline would
+		// have its own commitment, just like using the borrowed potion.
+		if (execution.IsBorrowed)
+		{
+			throw new InvalidOperationException(
+				GameStrings.ActorBorrowedRolePowerInvalidResponse);
+		}
+
+		return true;
+	}
+
+	internal static bool HasLatestBorrowedPotionDecision(GameSession session) =>
+		TryResolveBorrowedExecution(session, out var execution) &&
+		GameSessionQueries.IsLatestBorrowedNightCheck(
+			session,
+			GetBorrowedPotionUseCommitsThisNight(session, execution)
+				.Concat<IActorBorrowedRolePowerCommit>(
+					GetBorrowedPotionDeclineCommitsThisNight(session, execution)));
 
 	private static bool HasBorrowedPotionDecision(
 		GameSession session,

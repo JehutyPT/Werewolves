@@ -443,7 +443,10 @@ internal sealed class PiperRole
 		GameSession session,
 		ConfirmationInstruction instruction)
 	{
-		if (!HasExpectedAffectedHolder(session, instruction))
+		if (instruction.PublicAnnouncement != GameStrings.RoleWakesUp.Format(PublicName) ||
+		    instruction.PrivateInstruction != null ||
+		    instruction.SoundEffects.Count != 0 ||
+		    !HasExpectedAffectedHolder(session, instruction))
 		{
 			throw new InvalidOperationException(
 				"The Piper wake instruction has invalid workflow context.");
@@ -505,7 +508,10 @@ internal sealed class PiperRole
 		GameSession session,
 		ConfirmationInstruction instruction)
 	{
-		if (!HasExpectedCharmedRoster(session, instruction))
+		if (instruction.PublicAnnouncement != GameStrings.PiperCharmedRecognitionAnnouncement ||
+		    instruction.PrivateInstruction != GameStrings.PiperLivingCharmedRosterInstruction ||
+		    instruction.SoundEffects.Count != 0 ||
+		    !HasExpectedCharmedRoster(session, instruction))
 		{
 			throw new InvalidOperationException(
 				"The Piper recognition instruction has invalid workflow context.");

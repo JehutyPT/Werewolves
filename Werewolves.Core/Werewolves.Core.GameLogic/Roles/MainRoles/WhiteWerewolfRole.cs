@@ -671,7 +671,7 @@ internal sealed class WhiteWerewolfRole
 	private static bool IsSoloAttackNight(int turnNumber) =>
 		turnNumber > 1 && turnNumber % 2 == 0;
 
-	private static void ValidateCommittedAttack(
+	internal static void ValidateCommittedAttack(
 		GameSession session,
 		RecurringRolePowerCommittedLogEntry committedEntry)
 	{
