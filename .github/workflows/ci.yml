@@ -6,15 +6,14 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  DOTNET_VERSION: '10.0.x'
-
 jobs:
   build-and-test:
     runs-on: macos-26
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Select Xcode 26.4
         run: |
@@ -26,7 +25,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Install MAUI workload
         run: dotnet workload install maui --version 10.0.300.1
@@ -37,7 +36,7 @@ jobs:
       - name: Build app (maccatalyst)
         run: dotnet build Werewolves.Client/Werewolves.UI.MobileClient.csproj -f net10.0-maccatalyst --no-restore
 
-      - name: Test
-        run: |
-          dotnet test Werewolves.Core/Werewolves.Core.Tests/ --no-restore
-          dotnet test Werewolves.Client.Tests/ --no-restore
+      - name: Verify the proposed changes and run managed tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: docs/agents/scripts/verify.sh "$BASE_SHA"

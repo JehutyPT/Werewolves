@@ -1,3 +1,9 @@
+## Required implementation review
+
+Follow [Independent review](docs/agents/review.md) before editing and before
+delivering any implementation. Every change needs separate independent
+Standards and Spec reviews, including routine fixes.
+
 ## Project structure
 
 - **Werewolves.Core** — Game engine (C#). Architecture: `Werewolves.Core/docs/architecture.md`, vision: `Werewolves.Core/docs/product-vision.md`

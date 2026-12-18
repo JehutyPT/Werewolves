@@ -6,7 +6,6 @@ on:
       - 'v*' # Trigger only on version tags (e.g., v1.0.0, v2.1.0-beta)
 
 env:
-  DOTNET_VERSION: '10.0.x' # Target .NET 10
   # GitHub Packages Feed URL
   NUGET_FEED: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
 
@@ -26,7 +25,7 @@ jobs:
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
           # Authenticate with GitHub Packages automatically using the GITHUB_TOKEN
           source-url: ${{ env.NUGET_FEED }}
         env:

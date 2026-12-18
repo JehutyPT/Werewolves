@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
     <MauiVersion>10.0.40</MauiVersion>
+    <WarningsAsErrors>$(WarningsAsErrors);CS8602;CS4014;CS0162</WarningsAsErrors>
   </PropertyGroup>
 </Project>
