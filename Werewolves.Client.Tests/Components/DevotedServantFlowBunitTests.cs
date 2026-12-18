@@ -5,12 +5,15 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Werewolves.Client.Fixtures;
 using Werewolves.Client.Components.Game.Views;
+using Werewolves.Client.Components.Pages;
 using Werewolves.Client.Resources;
 using Werewolves.Client.Services;
+using Werewolves.Client.Testing;
 using Werewolves.Client.Tests.Helpers;
 using Werewolves.Core.GameLogic.Services;
 using Werewolves.Core.StateModels.Enums;
 using Werewolves.Core.StateModels.Extensions;
+using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
 using Werewolves.Core.StateModels.Resources;
@@ -23,6 +26,103 @@ namespace Werewolves.Client.Tests.Components;
 public sealed class DevotedServantFlowBunitTests
 {
 	private const string GroupRole = "group";
+
+	[Fact]
+	public async Task PublicVoteWindow_DashboardRefreshesKeepTheSelectedServantUntilTheReveal()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		var scenario = AdvanceToVoteWindow(game);
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		Servant().Click();
+
+		dashboard.Find($"[aria-label='{ClientStrings.Dashboard_AudioMute}']").Click();
+		Servant().GetAttribute(Html.Attributes.AriaSelected).Should().Be(Html.AriaValues.True);
+		dashboard.Find($"[aria-label='{ClientStrings.Dashboard_AudioUnmute}']").Click();
+		dashboard.Find($"[data-testid='{ModeratorUiTestIds.InstructionBlock}']").Click();
+		foreach (var tab in new[] { ClientStrings.Dashboard_TabStats, ClientStrings.Dashboard_TabRoster })
+		{
+			ClickTab(tab);
+			ClickTab(ClientStrings.Dashboard_TabAction);
+			Servant().GetAttribute(Html.Attributes.AriaSelected).Should().Be(Html.AriaValues.True);
+		}
+
+		var button = dashboard.Find($"[data-testid='{ModeratorUiTestIds.HoldButton}']");
+		button.TextContent.Should().Contain(ClientStrings.SelectPlayers_SubmitButton);
+		var hold = RenderedHoldButtonDriver.StartHoldAsync(button);
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		dashboard.FindButtonByAccessibleName(ClientStrings.Dashboard_AudioMute).Click();
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration - TimeSpan.FromMilliseconds(1));
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		game.CurrentInstruction!.InstructionId.Should().Be(scenario.Window.InstructionId);
+		Servant().GetAttribute(Html.Attributes.AriaSelected).Should().Be(Html.AriaValues.True);
+		timing.AdvanceBy(TimeSpan.FromMilliseconds(1));
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+
+		game.CurrentSession!.GameHistoryLog.OfType<DevotedServantPublicSelfRevealCommittedLogEntry>()
+			.Should().ContainSingle().Which.ActingPlayerId.Should().Be(scenario.ActorId);
+		game.CurrentInstruction.Semantic.Should().Be(ModeratorInstructionSemantic.RecordDevotedServantAcquiredCard);
+		timing.AdvanceBy(RenderedHoldButtonDriver.SuccessFlashDuration);
+		await hold;
+
+		AngleSharp.Dom.IElement Servant() =>
+			dashboard.FindAll(Html.Selectors.ElementWithRole(Html.Elements.ListItem, Html.Roles.Option))
+				.Single(player => player.TextContent.Contains(PlayerNames.Diana, StringComparison.CurrentCulture));
+
+		void ClickTab(string label) => dashboard.FindAll(Html.Selectors.Button)
+			.Single(button => button.TextContent.Trim() == label).Click();
+	}
+
+	[Fact]
+	public async Task PublicVoteWindow_DeselectingDuringAHoldNeedsAFreshContinueAndLeavesThePowerUnused()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		AdvanceToVoteWindow(game);
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		dashboard.FindAll(Html.Selectors.ElementWithRole(Html.Elements.ListItem, Html.Roles.Option))
+			.Single(player => player.TextContent.Contains(PlayerNames.Diana, StringComparison.CurrentCulture)).Click();
+
+		await DashboardHoldBunitTests.InterruptHoldBeforeCompletion(dashboard, timing, game,
+			() => dashboard.Find("[role=option][aria-selected=true]").Click());
+
+		dashboard.FindAll("[role=option][aria-selected=true]").Should().BeEmpty();
+		var button = dashboard.Find($"[data-testid='{ModeratorUiTestIds.HoldButton}']");
+		button.TextContent.Should().Contain(ClientStrings.Dashboard_ContinueButton);
+		await RenderedHoldButtonDriver.CompleteHoldAsync(dashboard, button, timing);
+		game.CurrentSession!.GameHistoryLog.OfType<DevotedServantPublicSelfRevealCommittedLogEntry>().Should().BeEmpty();
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.AssignDayVoteTargetRole);
+	}
+
+	[Fact]
+	public async Task VoteTarget_ChangingThePrintedRoleRequiresAFreshHoldBeforePublicReveal()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		var scenario = AdvanceToVoteWindow(game);
+		game.ProcessInput(scenario.Window.CreateContinueResponse()).IsSuccess.Should().BeTrue();
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		Role(MainRoleType.DevotedServant).Click();
+
+		await DashboardHoldBunitTests.InterruptHoldBeforeCompletion(dashboard, timing, game,
+			() => Role(MainRoleType.SimpleVillager).Click());
+
+		game.CurrentSession!.GetPlayerState(scenario.TargetId).PubliclyRevealedRole.Should().BeNull();
+		Role(MainRoleType.SimpleVillager).GetAttribute(Html.Attributes.AriaPressed).Should().Be(Html.AriaValues.True);
+		await RenderedHoldButtonDriver.CompleteHoldAsync(dashboard,
+			dashboard.Find($"[data-testid='{ModeratorUiTestIds.HoldButton}']"), timing);
+		game.CurrentSession.GetPlayerState(scenario.TargetId).PubliclyRevealedRole.Should().Be(MainRoleType.SimpleVillager);
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.AnnounceDayElimination);
+
+		AngleSharp.Dom.IElement Role(MainRoleType role) => dashboard.FindAll(Html.Selectors.Button)
+			.Single(button => button.TextContent.Trim() == role.GetPublicName());
+	}
 
 	[Fact]
 	public async Task PublicVoteWindow_NoActorSelected_RendersOneWayContinueAndSubmitsCorrelatedResponse()

@@ -174,7 +174,7 @@ internal sealed class StutteringJudgeRole
 				ExpectedInputType.Continue,
 				static _ => false,
 				static (_, _) => { },
-				static _ => CreateVoteConductInstruction(),
+				CreateVoteConductInstruction,
 				static (_, instruction) => instruction.Semantic ==
 					ModeratorInstructionSemantic.ConductDayVote,
 				ValidateVoteConductInstruction);
@@ -450,12 +450,22 @@ internal sealed class StutteringJudgeRole
 	}
 
 	private ConfirmationInstruction CreateSignalSetupInstruction(
-		GameSession session) =>
-		new(
+		GameSession session)
+	{
+		var borrowed = TryResolveBorrowedExecution(session, out var execution);
+		var player = borrowed
+			? execution.Actor
+			: GetAliveRolePlayers(session)?.SingleOrDefault()
+			  ?? throw new InvalidOperationException(
+				  "No living Stuttering Judge is available for signal setup.");
+
+		return new ConfirmationInstruction(
 			ModeratorInstructionSemantic.EstablishStutteringJudgeSignal,
-			privateInstruction:
-				GameStrings.StutteringJudgeSignalSetupInstruction,
-			affectedPlayerIds: [ResolveSignalSetupActingPlayer(session).Id]);
+			privateInstruction: borrowed
+				? GameStrings.StutteringJudgeSignalSetupInstruction
+				: GameStrings.StutteringJudgeSignalSetupAndSleepInstruction,
+			affectedPlayerIds: [player.Id]);
+	}
 
 	private static ConfirmationInstruction CreateBorrowedSleepInstruction(
 		GameSession session)
@@ -471,13 +481,6 @@ internal sealed class StutteringJudgeRole
 			GameStrings.RoleGoesToSleepSingle.Format(GameStrings.ActorRoleName),
 			affectedPlayerIds: [execution.Actor.Id]);
 	}
-
-	private IPlayer ResolveSignalSetupActingPlayer(GameSession session) =>
-		TryResolveBorrowedExecution(session, out var execution)
-			? execution.Actor
-			: GetAliveRolePlayers(session)?.SingleOrDefault()
-			  ?? throw new InvalidOperationException(
-				  "No living Stuttering Judge is available for signal setup.");
 
 	private bool ClaimsWake(
 		GameSession session,
@@ -577,7 +580,7 @@ internal sealed class StutteringJudgeRole
 		if (instruction.PublicAnnouncement != null ||
 		    !StringComparer.Ordinal.Equals(
 			    instruction.PrivateInstruction,
-			    GameStrings.StutteringJudgeSignalSetupInstruction) ||
+			    GameStrings.StutteringJudgeSignalSetupAndSleepInstruction) ||
 		    !HasExpectedAffectedRoleHolders(session, instruction))
 		{
 			throw new InvalidOperationException(
@@ -665,11 +668,12 @@ internal sealed class StutteringJudgeRole
 			: HookListenerActionResult.Complete(
 				StutteringJudgeRoleState.DayComplete);
 
-	private static ConfirmationInstruction CreateVoteConductInstruction() =>
+	private static ConfirmationInstruction CreateVoteConductInstruction(GameSession session) =>
 		new(
 			ModeratorInstructionSemantic.ConductDayVote,
 			publicAnnouncement: GameStrings.VoteStartsPublicInstruction,
-			privateInstruction: GameStrings.DayVoteConductInstruction);
+			privateInstruction: DayPhaseHandlers.GetVoteGuidance(
+				session, GameStrings.DayVoteConductInstruction));
 
 	private SelectOptionsInstruction CreateSignalObservationInstruction(
 		GameSession session)
@@ -712,7 +716,8 @@ internal sealed class StutteringJudgeRole
 			    GameStrings.VoteStartsPublicInstruction) ||
 		    !StringComparer.Ordinal.Equals(
 			    instruction.PrivateInstruction,
-			    GameStrings.DayVoteConductInstruction) ||
+			    DayPhaseHandlers.GetVoteGuidance(
+				    session, GameStrings.DayVoteConductInstruction)) ||
 		    instruction.AffectedPlayerIds != null)
 		{
 			throw new InvalidOperationException(

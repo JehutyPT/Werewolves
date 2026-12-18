@@ -56,7 +56,7 @@ public sealed class ModeratorComponentTestContext : BunitContext
 
 	private sealed class NoOpInstructionAudioPlayback : IInstructionAudioPlayback
 	{
-		public bool IsMuted => false;
+		public bool IsMuted { get; private set; }
 
 		public Task ReconcileAsync(ModeratorInstruction? instruction, CancellationToken cancellationToken = default) =>
 			Task.CompletedTask;
@@ -64,8 +64,11 @@ public sealed class ModeratorComponentTestContext : BunitContext
 		public Task SetMutedAsync(
 			bool isMuted,
 			ModeratorInstruction? instruction,
-			CancellationToken cancellationToken = default) =>
-			Task.CompletedTask;
+			CancellationToken cancellationToken = default)
+		{
+			IsMuted = isMuted;
+			return Task.CompletedTask;
+		}
 	}
 
 	private sealed class InMemoryGameSessionSaveStore : IGameSessionSaveStore

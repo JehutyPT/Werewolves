@@ -48,7 +48,8 @@
 </div>
 
 <footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
-	<HoldButton Label="@ClientStrings.Dashboard_ContinueButton"
+	<HoldButton @key="_holdVersion"
+				Label="@ClientStrings.Dashboard_ContinueButton"
 				Disabled="@(!AllPlayersAssigned)"
 				OnHoldComplete="HandleSubmit" />
 </footer>
@@ -56,6 +57,7 @@
 @code {
 	private readonly Dictionary<Guid, MainRoleType> _assignments = new();
 	private int _activeAssignmentPlayerIndex;
+	private int _holdVersion;
 
 	[Parameter, EditorRequired]
 	public AssignRolesInstruction Instruction { get; set; } = default!;
@@ -169,6 +171,7 @@
 
 	private void AssignRole(Guid playerId, MainRoleType role)
 	{
+		_holdVersion++;
 		if (_assignments.TryGetValue(playerId, out var assigned) && assigned == role)
 		{
 			_assignments.Remove(playerId);

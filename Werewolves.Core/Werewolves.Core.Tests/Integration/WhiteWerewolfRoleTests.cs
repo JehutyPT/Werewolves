@@ -3,6 +3,7 @@ using Werewolves.Core.GameLogic.RolePowers;
 using Werewolves.Core.GameLogic.Services;
 using Werewolves.Core.StateModels.Core;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
@@ -51,7 +52,8 @@ public sealed class WhiteWerewolfRoleTests : DiagnosticTestBase
 		identification.CountConstraint.Should().BeEquivalentTo(
 			NumberRangeConstraint.Single);
 		identification.PublicAnnouncement.Should().BeNull();
-		identification.PrivateInstruction.Should().NotBeNullOrWhiteSpace();
+		identification.PrivateInstruction.Should().Be(
+			GameStrings.RoleSingleIdentificationPrompt.Format(GameStrings.WhiteWerewolfRoleName));
 		MarkTestCompleted();
 	}
 

@@ -48,6 +48,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 		identification.PublicAnnouncement.Should().Be(
 			GameStrings.RoleWakesUp.Format(
 				MainRoleType.StutteringJudge.GetPublicName()));
+		identification.PrivateInstruction.Should().Be(
+			GameStrings.RoleSingleIdentificationPrompt.Format(GameStrings.StutteringJudgeRoleName));
 
 		var setup =
 			InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
@@ -58,7 +60,7 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 			ModeratorInstructionSemantic.EstablishStutteringJudgeSignal);
 		setup.PublicAnnouncement.Should().BeNull();
 		setup.PrivateInstruction.Should().Be(
-			GameStrings.StutteringJudgeSignalSetupInstruction);
+			GameStrings.StutteringJudgeSignalSetupAndSleepInstruction);
 		setup.AffectedPlayerIds.Should().Equal(judge.Id);
 
 		var afterSetup = builder.Process(setup.CreateResponse());
@@ -135,6 +137,9 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 		var recoveredSetup = InstructionAssert.ExpectType<ConfirmationInstruction>(
 			firstService.GetCurrentInstruction(gameId));
 		recoveredSetup.InstructionId.Should().Be(setup.InstructionId);
+		recoveredSetup.PublicAnnouncement.Should().BeNull();
+		recoveredSetup.PrivateInstruction.Should().Be(
+			GameStrings.StutteringJudgeSignalSetupAndSleepInstruction);
 
 		var afterSetup = firstService.ProcessInstruction(
 			gameId,
@@ -143,6 +148,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 			InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
 				afterSetup);
 		var firstRecovered = firstService.GetGameStateView(gameId)!;
+		firstRecovered.GameHistoryLog.OfType<RoleIdentificationLogEntry>()
+			.Should().ContainSingle().Which.PlayerIds.Should().Equal(judge.Id);
 		firstRecovered.GameHistoryLog
 			.OfType<StutteringJudgeSignalEstablishedLogEntry>()
 			.Should().ContainSingle(entry => entry.JudgePlayerId == judge.Id);

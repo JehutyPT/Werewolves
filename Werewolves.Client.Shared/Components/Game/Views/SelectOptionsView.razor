@@ -19,13 +19,15 @@
 <span class="ww-selection-count">@SelectionCountLabel</span>
 
 <footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
-	<HoldButton Label="@ClientStrings.Dashboard_ContinueButton"
+	<HoldButton @key="_holdVersion"
+				Label="@ClientStrings.Dashboard_ContinueButton"
 				Disabled="@(!IsSelectionValid)"
 				OnHoldComplete="HandleSubmit" />
 </footer>
 
 @code {
 	private readonly HashSet<string> _selectedOptionIds = new(StringComparer.Ordinal);
+	private int _holdVersion;
 
 	[Parameter, EditorRequired]
 	public SelectOptionsInstruction Instruction { get; set; } = default!;
@@ -55,7 +57,13 @@
 			{
 				_selectedOptionIds.Add(optionId);
 			}
+			else
+			{
+				return;
+			}
 		}
+
+		_holdVersion++;
 	}
 
 	private Task HandleSubmit()

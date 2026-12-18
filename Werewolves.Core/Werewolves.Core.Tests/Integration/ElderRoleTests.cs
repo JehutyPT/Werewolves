@@ -1,9 +1,11 @@
 using FluentAssertions;
 using Werewolves.Core.GameLogic.Services;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
+using Werewolves.Core.StateModels.Resources;
 using Werewolves.Core.Tests.Helpers;
 using Xunit;
 using Xunit.Abstractions;
@@ -140,6 +142,8 @@ public sealed class ElderRoleTests : DiagnosticTestBase
 		identification.CountConstraint.Should().BeEquivalentTo(
 			NumberRangeConstraint.SingleOptional);
 		identification.PublicAnnouncement.Should().BeNull();
+		identification.PrivateInstruction.Should().Be(
+			GameStrings.RoleSingleIdentificationPrompt.Format(GameStrings.ElderRoleName));
 
 		unblocked.Process(identification.CreateResponse([elder.Id]))
 			.IsSuccess.Should().BeTrue();

@@ -27,18 +27,9 @@ internal static class DayPhaseHandlers
         GameSession session)
     {
         var alivePlayers = session.GetPlayers().WithHealth(PlayerHealth.Alive);
-        var activeRestriction =
-            DayVoteRules.GetActiveVoterEligibilityRestriction(session);
         var hasPendingJudgeObservation =
             GameSessionQueries.HasUnreportedStutteringJudgeSignalObservation(
                 session);
-        var privateInstruction = activeRestriction == null
-            ? GameStrings.VoteStartsModeratorInstruction
-            : GameStrings.ScapegoatEffectiveVotersInstruction.Format(
-                string.Join(
-                    Environment.NewLine,
-                    DayVoteRules.GetEffectiveVoters(session)
-                        .Select(player => player.Name)));
 
         return new SelectPlayersInstruction(
             ModeratorInstructionSemantic.RecordDayVote,
@@ -47,10 +38,26 @@ internal static class DayPhaseHandlers
             publicAnnouncement: hasPendingJudgeObservation
                 ? null
                 : GameStrings.VoteStartsPublicInstruction,
-            privateInstruction: privateInstruction)
+            privateInstruction: GetVoteGuidance(
+                session, GameStrings.VoteStartsModeratorInstruction))
         {
             EmptySelectionOptionLabel = GameStrings.DayVoteNoEliminationOption
         };
+    }
+
+    internal static string GetVoteGuidance(GameSession session, string instruction)
+    {
+        if (DayVoteRules.GetActiveVoterEligibilityRestriction(session) == null)
+        {
+            return instruction;
+        }
+
+        var voters = DayVoteRules.GetEffectiveVoters(session).Select(player =>
+            player.Name.IndexOfAny([',', '«', '»']) < 0
+                ? player.Name
+                : $"«{player.Name.Replace("«", "««").Replace("»", "»»")}»");
+        return GameStrings.ScapegoatEffectiveVotersInstruction.Format(string.Join(", ", voters)) +
+            Environment.NewLine + instruction;
     }
 
     internal static void ExpireVoterEligibilityRestriction(

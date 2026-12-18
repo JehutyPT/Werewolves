@@ -145,7 +145,7 @@ internal abstract class DeclaredRoleIdentificationOnlyHookListener
 			NumberRangeConstraint.Exact(expectedCount),
 			publicAnnouncement: GameStrings.RoleWakesUp.Format(PublicName),
 			privateInstruction: expectedCount == 1
-				? GameStrings.RoleSingleIdentificationPrompt.Format(PublicName)
+				? GameStrings.RoleIdentificationAndSleepPrompt.Format(PublicName)
 				: GameStrings.RoleMultipleIdentificationPrompt.Format(PublicName),
 			affectedPlayerIds: null,
 			roleIdentification: (MainRoleType)Id);

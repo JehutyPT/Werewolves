@@ -98,6 +98,49 @@ public sealed class RoleKnowledgeFlowBunitTests
 		lobby.GetRoleCount(role).Should().Be(0);
 	}
 
+	[Theory]
+	[InlineData(MainRoleType.LittleGirl)]
+	[InlineData(MainRoleType.BearTamer)]
+	public async Task IdentificationOnlyCall_ShowsSleepGuidancePrivatelyBeforeSelectingTheHolder(
+		MainRoleType role)
+	{
+		var timing = new ControlledHoldButtonTiming();
+		using var context = new ModeratorComponentTestContext();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		var manager = context.Services.GetRequiredService<GameClientManager>();
+		var start = manager.StartPreparedGame(
+			PlayerNames.DefaultFive,
+			[
+				role, MainRoleType.SimpleWerewolf, MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager, MainRoleType.SimpleVillager
+			]);
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var night = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		manager.ProcessInput(night.CreateResponse()).IsSuccess.Should().BeTrue();
+		var holder = manager.CurrentSession!.GetPlayers().First();
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		var guidance = GameStrings.RoleIdentificationAndSleepPrompt.Format(role.GetPublicName());
+
+		dashboard.Find(PublicInstructionSelector).TextContent.Should()
+			.Contain(GameStrings.RoleWakesUp.Format(role.GetPublicName()))
+			.And.NotContain(guidance);
+		var moderator = dashboard.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel);
+		moderator.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.False);
+		moderator.Click();
+		dashboard.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel)
+			.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.True);
+		dashboard.Find(PrivateInstructionSelector).TextContent.Should().Contain(guidance);
+
+		dashboard.FindAll(PlayerOptionSelector).Single(option =>
+			option.TextContent.Contains(holder.Name, StringComparison.CurrentCulture)).Click();
+		await RenderedHoldButtonDriver.CompleteHoldAsync(
+			dashboard, dashboard.Find(HoldButtonSelector), timing);
+		holder.State.ModeratorKnownRole.Should().Be(role);
+		holder.State.PubliclyRevealedRole.Should().BeNull();
+		manager.CurrentInstruction!.Semantic.Should().Be(
+			ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+	}
+
 	[Fact]
 	public async Task LittleGirlUnknownWerewolfCollective_RendersGuidanceWithoutAddingControls()
 	{
@@ -399,8 +442,10 @@ public sealed class RoleKnowledgeFlowBunitTests
 		var cut = context.RenderModeratorComponent<DashboardPage>();
 
 		cut.FindAll(PublicInstructionSelector).Should().BeEmpty();
+		cut.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel)
+			.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.True);
 		cut.Find(PrivateInstructionSelector).TextContent.Should()
-			.Contain(GameStrings.StutteringJudgeSignalSetupInstruction);
+			.Contain(GameStrings.StutteringJudgeSignalSetupAndSleepInstruction);
 		await RenderedHoldButtonDriver.CompleteHoldAsync(
 			cut,
 			cut.Find(HoldButtonSelector),

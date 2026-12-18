@@ -65,6 +65,33 @@ public sealed class GameSessionSaveBunitTests
 		void Click(string label) => dashboard.FindAll("button").Single(button => button.TextContent.Trim() == label).Click();
 	}
 
+	[Fact]
+	public async Task ReopeningAndDismissingTheSaveWarningCancelsAPendingHold()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var timing = new ControlledHoldButtonTiming();
+		var store = new SaveStore();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		context.Services.AddSingleton<IGameSessionSaveStore>(store);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		var start = StartGame(game);
+		store.FailWrites = true;
+		game.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		Click(ClientStrings.SessionSave_Continue);
+
+		await DashboardHoldBunitTests.InterruptHoldBeforeCompletion(dashboard, timing, game, () =>
+		{
+			Click(ClientStrings.SessionSave_Unsaved);
+			Click(ClientStrings.SessionSave_Continue);
+		});
+
+		await RenderedHoldButtonDriver.CompleteHoldAsync(dashboard, dashboard.Find(HoldButton), timing);
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+
+		void Click(string label) => dashboard.FindAll("button").Single(button => button.TextContent.Trim() == label).Click();
+	}
+
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]

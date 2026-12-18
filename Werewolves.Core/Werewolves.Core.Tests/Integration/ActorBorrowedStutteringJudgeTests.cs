@@ -540,11 +540,8 @@ public sealed class ActorBorrowedStutteringJudgeTests
 			withPriorDayScapegoatRestriction: true);
 		var pending = fixture.RecordDayVoteInstruction;
 		var expectedPrivateInstruction =
-			GameStrings.ScapegoatEffectiveVotersInstruction.Format(
-				string.Join(
-					Environment.NewLine,
-					"Werewolf",
-					"Villager 1"));
+			GameStrings.ScapegoatEffectiveVotersInstruction.Format("Werewolf, Villager 1") +
+			Environment.NewLine + GameStrings.VoteStartsModeratorInstruction;
 		pending.PrivateInstruction.Should().Be(expectedPrivateInstruction);
 		var service = new GameService();
 
