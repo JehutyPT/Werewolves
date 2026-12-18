@@ -1211,6 +1211,16 @@ internal static class GameFlowManager
 						ModeratorInstructionSemantic.AssignEliminationCascadeRoles,
 					AffectedPlayerIds: [var revealedPlayerId]
 				} => revealedPlayerId == commit.TargetPlayerId,
+				ConfirmationInstruction
+				{
+					Semantic:
+						ModeratorInstructionSemantic.AnnounceEliminationCascadeVictims,
+					AffectedPlayerIds: [var announcedPlayerId]
+				} =>
+					commit.CurrentPhase == GamePhase.Dawn &&
+					announcedPlayerId == commit.TargetPlayerId &&
+					session.GetPlayerState(announcedPlayerId) is
+					{ PubliclyRevealedRole: not null, Health: PlayerHealth.Alive },
 				_ => false
 			}) &&
 			commit.TriggeringPlayerIds.Contains(actingPlayerId) &&

@@ -890,7 +890,7 @@ internal partial class GameSessionKernel
 			if (active is null ||
 				entry.CurrentPhase != kernel.CurrentPhase ||
 				entry.TurnNumber != kernel.TurnNumber ||
-				kernel.CurrentPhase is not (GamePhase.Night or GamePhase.Day) ||
+				kernel.CurrentPhase is not (GamePhase.Dawn or GamePhase.Day) ||
 				identity.ActingPlayerId != active.ActingPlayerId ||
 				identity.SourceRole != MainRoleType.Hunter ||
 				identity.SourceRole != active.SourceRole ||
