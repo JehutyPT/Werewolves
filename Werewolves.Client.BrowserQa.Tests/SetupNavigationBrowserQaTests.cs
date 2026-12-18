@@ -1,0 +1,104 @@
+using FluentAssertions;
+using Microsoft.Playwright;
+using Microsoft.Playwright.Xunit;
+using Werewolves.Client.BrowserQaHost;
+using Werewolves.Client.Components.Game.Views;
+using Werewolves.Client.Resources;
+using Werewolves.Client.Testing;
+using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
+using Xunit;
+
+namespace Werewolves.Client.BrowserQa.Tests;
+
+public sealed class SetupNavigationBrowserQaTests : PlaywrightTest, IClassFixture<BrowserQaHostFixture>
+{
+	private readonly BrowserQaHostFixture _host;
+
+	public SetupNavigationBrowserQaTests(BrowserQaHostFixture host)
+	{
+		_host = host;
+		BrowserQaHostCulture.UsePortuguese();
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task Roster_NavigationKeepsSeatingOrderWhenResetScrollsBehindIt(bool goBack)
+	{
+		await using var browser = await Playwright.Chromium.LaunchAsync();
+		var page = await OpenRosterAsync(browser);
+		var reset = page.GetByTestId(ModeratorUiTestIds.LobbyRosterReset).GetByRole(AriaRole.Button);
+		var navigation = goBack
+			? page.GetByTestId(ModeratorUiTestIds.LobbyRosterBack)
+			: page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.LobbyRoster_ContinueToRolesButton });
+		var target = await BrowserQaPage.ReadLayoutAsync(navigation);
+		var clear = await BrowserQaPage.ReadLayoutAsync(reset);
+		await BrowserQaPage.SetScrollTopAsync(page.Locator("html"),
+			clear.Y + clear.Height / 2 - (target.Y + target.Height / 2));
+
+		// The overlap can miss the center of the button. Press near the inner edge.
+		var x = (float)(target.X + target.Width * (goBack ? 0.75 : 0.2));
+		var y = (float)(target.Y + target.Height / 2);
+		var clearOfReset = await navigation.EvaluateAsync<bool>("""
+			button => {
+				const b = button.getBoundingClientRect();
+				return [0.2, 0.5, 0.75].every(fraction =>
+					button.contains(document.elementFromPoint(b.x + b.width * fraction, b.y + b.height / 2)));
+			}
+			""");
+		clearOfReset.Should().BeTrue("the visible navigation button should receive the whole press");
+		await page.Mouse.ClickAsync(x, y, new()
+		{
+			Delay = HoldButtonTimingContract.HoldDurationMs + HoldButtonTimingContract.SuccessFlashMs + 50
+		});
+
+		var returnToRoster = goBack
+			? page.GetByTestId(ModeratorUiTestIds.LandingNewGameButton)
+			: page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.Common_Back });
+		await returnToRoster.ClickAsync();
+		await Expect(page.Locator(".ww-player-name")).ToHaveTextAsync(BrowserQaFixtures.DefaultPlayerNames);
+		await page.EvaluateAsync("window.scrollTo(0, document.documentElement.scrollHeight)");
+		(await BrowserQaPage.ReadLayoutAsync(reset)).Bottom.Should().BeLessThanOrEqualTo(
+			(await BrowserQaPage.ReadLayoutAsync(page.Locator("footer"))).Y);
+	}
+
+	[Fact]
+	public async Task ActorSetup_IncompleteSelectionLeavesLastCardVisibleAndSelectable()
+	{
+		await using var browser = await Playwright.Chromium.LaunchAsync();
+		var page = await OpenRosterAsync(browser);
+		var name = page.GetByRole(AriaRole.Textbox);
+		await name.FillAsync("Filipe");
+		await name.PressAsync("Enter");
+		await Expect(page.GetByRole(AriaRole.Listitem)).ToHaveCountAsync(BrowserQaFixtures.DefaultPlayerNames.Count + 1);
+		await page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.LobbyRoster_ContinueToRolesButton }).TapAsync();
+		var actor = page.GetByRole(AriaRole.Button, new() { Name = MainRoleType.Actor.GetPublicName(), Exact = true });
+		await actor.EvaluateAsync("button => button.scrollIntoView({ block: 'center' })");
+		await actor.TapAsync();
+		await page.GetByTestId(ModeratorUiTestIds.RoleSelectionStartGame).TapAsync();
+
+		await page.GetByTestId(ModeratorUiTestIds.ActorSetupCommit).TapAsync();
+		await Expect(page.GetByRole(AriaRole.Alert)).ToHaveTextAsync(ClientStrings.ActorSetup_IncompleteValidation);
+		await page.EvaluateAsync("window.scrollTo(0, document.documentElement.scrollHeight)");
+		var card = page.GetByTestId(ModeratorUiTestIds.ActorSetupCard).Last;
+		var bounds = await BrowserQaPage.ReadLayoutAsync(card);
+		bounds.Bottom.Should().BeLessThanOrEqualTo((await BrowserQaPage.ReadLayoutAsync(page.Locator("footer"))).Y);
+		await page.Touchscreen.TapAsync((float)(bounds.X + bounds.Width / 2), (float)(bounds.Y + bounds.Height / 2));
+		await Expect(card).ToHaveAttributeAsync("aria-pressed", BrowserQaAttributes.AriaTrue);
+	}
+
+	private async Task<IPage> OpenRosterAsync(IBrowser browser)
+	{
+		var page = await browser.NewPageAsync(new() { HasTouch = true });
+		await page.SetViewportSizeAsync(320, 568);
+		await page.GotoAsync(_host.BaseAddress, new() { WaitUntil = BrowserQaPage.ScenarioWaitUntil });
+
+		// The QA frame overrides footer hit testing and stacking. Keep only the shared app styles.
+		await page.Locator("link[href='css/browser-qa-host.css']").EvaluateAsync("sheet => sheet.disabled = true");
+		await page.Locator(BrowserQaCss.PhoneFrameSelector).EvaluateAsync("frame => frame.id = 'app'");
+		await page.GetByTestId(ModeratorUiTestIds.LandingNewGameButton).TapAsync();
+		await Expect(page.GetByTestId(ModeratorUiTestIds.LobbyRosterBack)).ToBeVisibleAsync();
+		return page;
+	}
+}

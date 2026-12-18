@@ -519,10 +519,27 @@ button {
 
 /* ── Role selection ─────────────────────────────────────────── */
 
+/* Keep short setups bottom-aligned and let validation grow the footer in flow. */
+.ww-setup {
+  display: flex;
+  flex-direction: column;
+}
+
+.ww-setup .ww-action-bar {
+  margin-top: auto;
+}
+
+.ww-setup .ww-action-pair button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ww-setup,
 .ww-role-selection {
   padding-bottom: 0;
 }
 
+.ww-setup .ww-action-bar,
 .ww-role-selection .ww-action-bar {
   position: sticky;
   z-index: 20;
