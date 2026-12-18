@@ -4,9 +4,10 @@
 
 1. Establish scope from the issue body's [Implementation Contract](implementation-contract.md)
    alone. Comments, surrounding text and the parent PRD provide context only.
-   For unticketed work, record the owner's direct brief. Check [readiness](issue-labels.md),
-   native blockers and contract freshness against the default branch. Work on
-   an integration branch cannot qualify a dependent ticket for admission.
+   Check [readiness](issue-labels.md), native blockers and contract freshness
+   against the default branch. Work on an integration branch cannot qualify a
+   dependent ticket for admission. For unticketed work, record the owner's
+   direct brief instead.
 2. Record the starting commit and any pre-existing edits. Name the responsible
    module, existing pattern, comparable implementation and governing rule.
    Consult the relevant [Core](../../Werewolves.Core/docs/architecture.md) or
@@ -23,19 +24,24 @@
 
 ## Review the complete candidate
 
-The lead pins the base SHA immediately preceding the work under review and
-gives both reviewers the same candidate, scope and evidence. Review each
-ticket separately. When combining work, repeat both reviews on the integrated
-result against its own base, including interactions across tickets.
+The lead pins the base SHA immediately preceding each ticket and reviews
+each ticket separately. For combined work, repeat both reviews against the
+integration base, including interactions across tickets.
 
-- Inspect `git log --oneline <base>..HEAD` and `git status --short --untracked-files=all`.
-  A committed range misses pending changes. For an unstaged review, inspect
-  `git diff <base> --` and read each new untracked file. Capture the full
-  candidate patch including new files and modes. Preserve unrelated edits
-  and exclude them from delivery.
-- For a staged candidate, inspect `git diff --cached <base> --` and record
-  `git write-tree` as its identity. This covers the index only. Check the
-  inventory for omissions and compare with any earlier unstaged review.
+1. Inspect `git log --oneline <base>..HEAD` and `git status --short --untracked-files=all`.
+   Stage the complete proposed change, including new files, or use a clean
+   checkout of the candidate. Isolate unrelated edits in a separate checkout.
+   Never add unrelated files to make a check pass.
+2. Before requesting either review, run `docs/agents/scripts/verify.sh <base>`
+   with the pinned commit. It [checks the proposed changes](hooks.md),
+   exercises the hook, then builds and runs both managed test suites with the
+   [repository SDK](dotnet.md). Keep the SDK version, test counts, verified
+   tree ID and any warnings. Fix failures and rerun before handoff. This does
+   not cover the native CI build, browser or device checks.
+3. Give both reviewers the same base, verified tree, scope and evidence.
+   Inspect `git diff <base> <tree> --` and compare against the inventory.
+   A committed range alone misses staged changes. After fixes, repeat
+   verification on the new candidate before independent rechecks.
 
 Run two reviewers in parallel, independent of the implementer and each other.
 Keep their findings separate. Scale depth to risk. Both passes are mandatory.
