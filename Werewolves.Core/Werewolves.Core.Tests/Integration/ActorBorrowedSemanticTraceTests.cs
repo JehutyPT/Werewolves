@@ -100,19 +100,19 @@ public sealed class ActorBorrowedSemanticTraceTests
 	}
 
 	[Theory]
-	[InlineData(MainRoleType.Seer, 0L)]
-	[InlineData(MainRoleType.Cupid, 4L)]
-	[InlineData(MainRoleType.Witch, 2L)]
+	[InlineData(MainRoleType.Seer, 4L)]
+	[InlineData(MainRoleType.Cupid, 2L)]
+	[InlineData(MainRoleType.Witch, 0L)]
 	[InlineData(MainRoleType.LittleGirl, 4L)]
-	[InlineData(MainRoleType.Defender, 3L)]
-	[InlineData(MainRoleType.Fox, 4L)]
+	[InlineData(MainRoleType.Defender, 0L)]
+	[InlineData(MainRoleType.Fox, 3L)]
 	[InlineData(MainRoleType.StutteringJudge, 3L)]
-	[InlineData(MainRoleType.Hunter, 131L)]
-	[InlineData(MainRoleType.Elder, 44L)]
-	[InlineData(MainRoleType.Scapegoat, 42L)]
-	[InlineData(MainRoleType.VillageIdiot, 63L)]
-	[InlineData(MainRoleType.BearTamer, 9L)]
-	[InlineData(MainRoleType.KnightWithRustySword, 43L)]
+	[InlineData(MainRoleType.Hunter, 45L)]
+	[InlineData(MainRoleType.Elder, 89L)]
+	[InlineData(MainRoleType.Scapegoat, 10L)]
+	[InlineData(MainRoleType.VillageIdiot, 40L)]
+	[InlineData(MainRoleType.BearTamer, 52L)]
+	[InlineData(MainRoleType.KnightWithRustySword, 6L)]
 	public void ProductionSafetyDriver_ExactThreeSetup_GenuinelySelectsAndExecutesEveryActorSource(
 		MainRoleType sourceRole,
 		long runNumber)
@@ -131,10 +131,38 @@ public sealed class ActorBorrowedSemanticTraceTests
 		HasProductionSourceEvidence(execution, sourceRole).Should().BeTrue(
 			"the production trace must contain borrowed {0}'s native source anchor",
 			sourceRole);
+		if (sourceRole == MainRoleType.Hunter)
+		{
+			execution.Trace.Observations.Should().ContainSingle(observation =>
+				observation.Phase == GamePhase.Day &&
+				observation.Instruction.Semantic ==
+					ModeratorInstructionSemantic.SelectHunterFinalShotTarget);
+		}
 		execution.Trace.Observations.Should().Contain(observation =>
 			observation.Phase == GamePhase.Night &&
 			observation.TurnNumber > 1,
 			"the completed production schedule must continue into a later Night");
+	}
+
+	[Fact]
+	public void ProductionSafetyDriver_BorrowedHunterFiresOnceAtDawn()
+	{
+		var execution = ExecuteDirectProductionActorTrace(
+			CreateProductionActorSourceSetup(MainRoleType.Hunter),
+			runNumber: 2);
+
+		execution.Run.Should().BeOfType<CompletedSimulationRun>();
+		execution.Trace.SelectedSources.Should().StartWith(MainRoleType.Hunter);
+		execution.Trace.Observations.Should().ContainSingle(observation =>
+			observation.Phase == GamePhase.Dawn &&
+			observation.Instruction.Semantic ==
+				ModeratorInstructionSemantic.SelectHunterFinalShotTarget);
+		var shot = execution.Session.GetActorBorrowedHunterFinalShotCommits()
+			.Should().ContainSingle().Subject;
+		shot.CurrentPhase.Should().Be(GamePhase.Dawn);
+		execution.Session.GameHistoryLog.OfType<PlayerEliminatedLogEntry>()
+			.Should().ContainSingle(entry => entry.PlayerId == shot.TargetPlayerId &&
+				entry.Reason == EliminationReason.EventElimination);
 	}
 
 	private static IReadOnlyList<ModeratorInstructionSemantic> TraceSource(

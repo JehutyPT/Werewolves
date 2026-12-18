@@ -10,6 +10,7 @@ using Werewolves.Core.StateModels.Enums;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
+using Werewolves.Core.StateModels.Models.Simulation;
 using Werewolves.Core.StateModels.Resources;
 using Werewolves.Core.Tests.Helpers;
 using Xunit;
@@ -1225,6 +1226,153 @@ public sealed class ActorBorrowedHunterElderTests
 			"\n" + dayDebate.PublicAnnouncement +
 			"\n" + dayDebate.PrivateInstruction,
 			activation.ActivationId);
+	}
+
+	[Theory]
+	[InlineData(false, false)]
+	[InlineData(false, true)]
+	[InlineData(true, false)]
+	[InlineData(true, true)]
+	public void BorrowedHunter_DawnShotResolvesOnceBeforeDebateOrVictory(
+		bool publicTarget, bool restore)
+	{
+		var game = GameTestBuilder.Create().WithPlayers(5).WithRoles(
+			MainRoleType.SimpleWerewolf, MainRoleType.Actor, MainRoleType.SimpleVillager,
+			MainRoleType.SimpleVillager,
+			publicTarget ? MainRoleType.VillagerVillager : MainRoleType.SimpleVillager)
+			.WithActorSetupCards(new ActorSetupCards(
+				[MainRoleType.Hunter, MainRoleType.Seer, MainRoleType.Defender]));
+		game.StartGame();
+		var seats = game.GetGameState()!.GetPlayers().Select(player => player.Id).ToArray();
+		var (wolf, actor) = (seats[0], seats[1]);
+		var targetId = publicTarget ? seats[4] : wolf;
+		var start = game.ConfirmGameStart();
+		start.IsSuccess.Should().BeTrue();
+		if (publicTarget)
+		{
+			var observation = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(start);
+			observation.Semantic.Should().Be(
+				ModeratorInstructionSemantic.ObserveVillagerVillagerFromDeal);
+			game.Process(observation.CreateResponse([targetId])).IsSuccess.Should().BeTrue();
+		}
+		game.ConfirmNightStart().IsSuccess.Should().BeTrue();
+		var hunter = game.GetGameState()!.GetModeratorActorSetupCards().Cards
+			.Single(card => card.PrintedRole == MainRoleType.Hunter);
+		game.CompleteActorNightAction(actor, hunter.Id).IsSuccess.Should().BeTrue();
+		var finish = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			game.CompleteWerewolfNightAction([wolf], actor));
+		var reveal = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			game.Process(finish.CreateResponse()));
+		reveal.Semantic.Should().Be(ModeratorInstructionSemantic.AssignDawnVictimRoles);
+		reveal.AffectedPlayerIds.Should().Equal(actor);
+
+		var shot = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			game.Process(reveal.CreateResponse()));
+		shot.Semantic.Should().Be(ModeratorInstructionSemantic.SelectHunterFinalShotTarget);
+		if (restore)
+		{
+			game = Restore(Restore(game));
+			shot = InstructionAssert.ExpectType<SelectPlayersInstruction>(game.GetCurrentInstruction());
+		}
+		shot.AffectedPlayerIds.Should().Equal(actor);
+		shot.CountConstraint.Should().Be(NumberRangeConstraint.Single);
+		shot.SelectablePlayerIds.Should().BeEquivalentTo(seats.Except([actor]));
+		shot.PublicAnnouncement.Should().Be(
+			GameStrings.ActorBorrowedHunterFinalShotSelectionInstruction);
+		var before = game.SerializeSession();
+		var invalid = () => game.Process(new ModeratorResponse
+		{
+			InstructionId = shot.InstructionId,
+			Type = ExpectedInputType.PlayerSelection,
+			SelectedPlayerIds = new HashSet<Guid> { actor }
+		});
+		invalid.Should().Throw<InvalidOperationException>();
+		game.SerializeSession().Should().Be(before);
+
+		var response = shot.CreateResponse([targetId]);
+		var target = InstructionAssert.ExpectSuccessWithType<ModeratorInstruction>(
+			game.Process(response));
+		target.AffectedPlayerIds.Should().Equal(targetId);
+		if (restore)
+		{
+			var retargeted = RecoveryPayloadTestDriver.Parse(game.SerializeSession())
+				.MutateActorBorrowedPrivateCommit(
+					ActorBorrowedPrivateCommitMutation.HunterFinalShotTarget)
+				.Serialize();
+			var tampered = () => new GameService().RehydrateSession(retargeted);
+			tampered.Should().Throw<InvalidOperationException>();
+			game = Restore(game);
+			target = game.GetCurrentInstruction()!;
+		}
+		var session = game.GetGameState()!;
+		session.GetPlayerState(targetId).Health.Should().Be(PlayerHealth.Alive);
+		session.GameHistoryLog.OfType<EliminationCascadeCompletedLogEntry>().Should().BeEmpty();
+		var accepted = game.SerializeSession();
+		var stale = () => game.Process(response);
+		stale.Should().Throw<InvalidOperationException>();
+		game.SerializeSession().Should().Be(accepted);
+
+		if (publicTarget)
+		{
+			session.GetPlayerState(targetId).PubliclyRevealedRole.Should().Be(
+				MainRoleType.VillagerVillager);
+			var announcement = InstructionAssert.ExpectType<ConfirmationInstruction>(target);
+			announcement.Semantic.Should().Be(
+				ModeratorInstructionSemantic.AnnounceEliminationCascadeVictims);
+			var debate = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+				game.Process(announcement.CreateResponse()));
+			debate.Semantic.Should().Be(ModeratorInstructionSemantic.StartDayDebate);
+			if (restore)
+			{
+				game = Restore(game);
+				session = game.GetGameState()!;
+			}
+			var vote = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+				game.Process(debate.CreateResponse()));
+			vote.Semantic.Should().Be(ModeratorInstructionSemantic.RecordDayVote);
+			vote.SelectablePlayerIds.Should().NotContain(targetId);
+		}
+		else
+		{
+			var assignment = InstructionAssert.ExpectType<AssignRolesInstruction>(target);
+			assignment.Semantic.Should().Be(
+				ModeratorInstructionSemantic.AssignEliminationCascadeRoles);
+			var finished = InstructionAssert.ExpectSuccessWithType<FinishedGameConfirmationInstruction>(
+				game.Process(assignment.CreateObservedRoleResponse(
+					new() { [wolf] = MainRoleType.SimpleWerewolf })));
+			finished.VictoryCheckWindow.Should().Be(VictoryCheckWindow.Dawn);
+			finished.GameResult.Should().Be(new SingleFactionGameResult(Faction.Villager));
+			session.GetPlayerState(wolf).PubliclyRevealedRole.Should().Be(MainRoleType.SimpleWerewolf);
+		}
+
+		session.GetPlayerState(actor).CurrentRole.Should().Be(MainRoleType.Actor);
+		session.GetPlayerState(actor).PubliclyRevealedRole.Should().Be(MainRoleType.Actor);
+		session.GetPlayers().Where(player => player.State.Health == PlayerHealth.Dead)
+			.Select(player => player.Id).Should().BeEquivalentTo([actor, targetId]);
+		session.GetModeratorSpentActorSetupCards().Should().Equal(hunter);
+		var history = session.GameHistoryLog;
+		history.OfType<ActorSetupCardSpendCommittedLogEntry>().Should().ContainSingle();
+		history.OfType<ActorBorrowedRolePowerCommittedLogEntry>().Should().ContainSingle();
+		history.OfType<EliminationCascadeCompletedLogEntry>().Should().ContainSingle();
+		Guid[] revealed = publicTarget ? [actor] : [actor, wolf];
+		history.OfType<RoleRevealLogEntry>().SelectMany(entry => entry.RevealedRoles.Keys)
+			.Should().Equal(revealed);
+		history.OfType<PlayerEliminatedLogEntry>().Select(entry => (entry.PlayerId, entry.Reason))
+			.Should().Equal((actor, EliminationReason.WerewolfAttack),
+				(targetId, EliminationReason.EventElimination));
+		string.Join("\n", history.Select(entry => entry.ToString()))
+			.Should().NotContain(GameStrings.HunterRoleName)
+			.And.NotContain(MainRoleType.Hunter.ToString())
+			.And.NotContain(EliminationCascadeReactionIds.HunterFinalShot)
+			.And.NotContain(hunter.Id.ToString());
+
+		static GameTestBuilder Restore(GameTestBuilder game)
+		{
+			var service = new GameService();
+			var id = service.RehydrateSession(game.SerializeSession());
+			service.GetCurrentInstruction(id).Should().BeEquivalentTo(game.GetCurrentInstruction());
+			return GameTestBuilder.ForExistingGame(service, id);
+		}
 	}
 
 	[Fact]

@@ -282,7 +282,7 @@ public class SimulationScenarioClassificationTests : DiagnosticTestBase
 		classification.Cacheability.CompatibilityIdentity.Should().Be(
 			new SimulationCompatibilityIdentity(
 				scenario.ToCanonical(),
-				new SimulatorProfileIdentity("safety-screening", "31")));
+				new SimulatorProfileIdentity("safety-screening", "32")));
 		MarkTestCompleted();
 	}
 

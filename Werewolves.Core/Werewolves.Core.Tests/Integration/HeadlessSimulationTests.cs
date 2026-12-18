@@ -874,7 +874,7 @@ public class HeadlessSimulationTests : DiagnosticTestBase
 	}
 
 	[Theory]
-	[InlineData(0L, "wolf-hound-werewolves")]
+	[InlineData(1L, "wolf-hound-werewolves")]
 	[InlineData(2L, "wolf-hound-villagers")]
 	public void BaselineRandomDecisionStrategy_WithWolfHoundAlignment_UsesGlobalDeterministicStreamWithoutHiddenTruth(
 		long runNumber,
@@ -955,7 +955,7 @@ public class HeadlessSimulationTests : DiagnosticTestBase
 			3L,
 			AccursedWolfFatherInfectionOptionIds.Infect)]
 		[InlineData(
-			1L,
+			2L,
 			AccursedWolfFatherInfectionOptionIds.Decline)]
 		public void BaselineRandomDecisionStrategy_WithAccursedWolfFatherInfection_CoversBothBranchesDeterministically(
 			long runNumber,
