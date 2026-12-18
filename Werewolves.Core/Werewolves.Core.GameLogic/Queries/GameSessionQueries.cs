@@ -456,6 +456,32 @@ internal static class GameSessionQueries
         return targetIds.Select(session.GetPlayer);
     }
 
+    // Acknowledging feedback adds no fact. Only the check at the end of the
+    // current Night's history can own the following sleep instruction.
+    internal static bool IsLatestNightCheck(IGameSession session, NightActionType check) =>
+        session.GetCurrentPhase() == GamePhase.Night &&
+        session.GameHistoryLog.LastOrDefault() is NightActionLogEntry action &&
+        action.CurrentPhase == GamePhase.Night &&
+        action.TurnNumber == session.TurnNumber &&
+        action.ActionType == check;
+
+    internal static bool IsLatestBorrowedNightCheck(
+        IGameSession session, IEnumerable<IActorBorrowedRolePowerCommit> correlatedChecks)
+    {
+        if (session.GetCurrentPhase() != GamePhase.Night ||
+            session.GameHistoryLog.LastOrDefault() is not ActorBorrowedRolePowerCommittedLogEntry marker)
+        {
+            return false;
+        }
+
+        var markerIndex = session.GameHistoryLog.Count() - 1;
+        return correlatedChecks.Any(check =>
+            check.Coordinate.PublicMarkerLogIndex == markerIndex &&
+            check.Coordinate.Timestamp == marker.Timestamp &&
+            check.Coordinate.TurnNumber == marker.TurnNumber &&
+            check.Coordinate.CurrentPhase == marker.CurrentPhase);
+    }
+
     internal static IReadOnlyList<NightActionLogEntry> GetOrderedNightActionsThisNight(
         IGameSession session,
         IReadOnlyCollection<NightActionType> actionTypes) =>

@@ -140,7 +140,7 @@ internal sealed class FoxRole
 				static _ => true,
 				static (_, _) => { },
 				CreateSleepInstruction,
-				static (_, _) => false,
+				ClaimsFeedbackSleep,
 				ValidateSleepInstruction);
 
 		_workflowRuntime = new RoleWorkflowRuntime(
@@ -856,6 +856,21 @@ internal sealed class FoxRole
 		       GetBorrowedFoxCheckCommitsThisNight(session, execution).Any();
 	}
 
+	private static bool ClaimsFeedbackSleep(
+		GameSession session,
+		ModeratorInstruction instruction)
+	{
+		if (instruction.Semantic != ModeratorInstructionSemantic.PutRoleToSleep)
+		{
+			return false;
+		}
+
+		return TryResolveBorrowedExecution(session, out var execution)
+			? GameSessionQueries.IsLatestBorrowedNightCheck(
+				session, GetBorrowedFoxCheckCommitsThisNight(session, execution))
+			: GameSessionQueries.IsLatestNightCheck(session, NightActionType.FoxCheck);
+	}
+
 	private void ValidateSleepInstruction(
 		GameSession session,
 		ConfirmationInstruction instruction)
@@ -893,7 +908,8 @@ internal sealed class FoxRole
 			}
 		}
 
-		if (string.IsNullOrWhiteSpace(instruction.PublicAnnouncement) ||
+		if (instruction.PublicAnnouncement != GameStrings.RoleGoesToSleepSingle.Format(
+			    execution.IsBorrowed ? GameStrings.ActorRoleName : PublicName) ||
 		    instruction.PrivateInstruction != null ||
 		    instruction.AffectedPlayerIds is not { Count: 1 } affectedIds ||
 		    affectedIds.Single() != execution.ActingPlayer.Id)

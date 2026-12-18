@@ -165,7 +165,7 @@ internal sealed class SeerRole
 				static _ => true,
 				static (_, _) => { },
 				CreateFeedbackSleepInstruction,
-				static (_, _) => false,
+				ClaimsFeedbackSleep,
 				ValidateFeedbackSleepInstruction);
 
 		_workflowRuntime = new RoleWorkflowRuntime(
@@ -669,6 +669,21 @@ internal sealed class SeerRole
 			throw new InvalidOperationException(
 				"The Seer unavailable sleep has invalid workflow context.");
 		}
+	}
+
+	private static bool ClaimsFeedbackSleep(
+		GameSession session,
+		ModeratorInstruction instruction)
+	{
+		if (instruction.Semantic != ModeratorInstructionSemantic.PutRoleToSleep)
+		{
+			return false;
+		}
+
+		return TryResolveBorrowedExecution(session, out var execution)
+			? GameSessionQueries.IsLatestBorrowedNightCheck(
+				session, GetBorrowedCommitsThisNight(session, execution))
+			: GameSessionQueries.IsLatestNightCheck(session, NightActionType.SeerCheck);
 	}
 
 	private void ValidateFeedbackSleepInstruction(
