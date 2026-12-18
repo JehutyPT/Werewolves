@@ -14,7 +14,7 @@
 		   data-testid="@ModeratorUiTestIds.LobbyEvaluationAsyncStatus"
 		   role="status"
 		   aria-live="polite"
-		   aria-atomic="true">@StatusAnnouncement(State.Kind)</p>
+		   aria-atomic="true">@StatusAnnouncement(State)</p>
 		<div data-testid="@ModeratorUiTestIds.LobbyEvaluationSummary">
 			@if (State.Kind == LobbyEvaluationStateKind.Pending)
 			{
@@ -30,7 +30,7 @@
 			}
 			else if (State.Kind == LobbyEvaluationStateKind.Degenerate)
 			{
-				<p class="ww-lobby-evaluation__copy">@ClientStrings.LobbyEvaluation_Degenerate</p>
+				<p class="ww-lobby-evaluation__copy">@StatusAnnouncement(State)</p>
 			}
 			else if (State.Kind == LobbyEvaluationStateKind.Probability
 				&& State.Probability is { } probabilityData)
@@ -123,11 +123,12 @@
 
 	private static string AriaExpanded(bool expanded) => expanded ? "true" : "false";
 
-	private static string StatusAnnouncement(LobbyEvaluationStateKind kind) => kind switch
+	private static string StatusAnnouncement(LobbyEvaluationState state) => state.Kind switch
 	{
 		LobbyEvaluationStateKind.Pending => ClientStrings.LobbyEvaluation_Pending,
 		LobbyEvaluationStateKind.AlreadyDecided => ClientStrings.LobbyEvaluation_AlreadyDecided,
-		LobbyEvaluationStateKind.Degenerate => ClientStrings.LobbyEvaluation_Degenerate,
+		LobbyEvaluationStateKind.Degenerate => LobbyEvaluationPresentation.DegenerateText(
+			state, ClientStrings.LobbyEvaluation_Degenerate),
 		LobbyEvaluationStateKind.Probability => ClientStrings.LobbyEvaluation_Probability,
 		LobbyEvaluationStateKind.CouldNotEvaluate => ClientStrings.LobbyEvaluation_CouldNotEvaluate,
 		_ => string.Empty

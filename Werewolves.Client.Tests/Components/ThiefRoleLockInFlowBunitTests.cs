@@ -16,6 +16,35 @@ namespace Werewolves.Client.Tests.Components;
 public sealed class ThiefRoleLockInFlowBunitTests
 {
 	[Fact]
+	public void TogglingThief_UpdatesDealAndOfferGuidanceAndRequiredCardCount()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var lobby = context.Services.GetRequiredService<LobbySetupState>();
+		for (var seat = 1; seat <= 9; seat++)
+		{
+			lobby.AddPlayer($"Jogador {seat}");
+		}
+		var cut = context.RenderModeratorComponent<Routes>();
+		OpenNewGameFromLanding(cut);
+		cut.WaitForElement("#player-name");
+		cut.FindAll("button")
+			.Single(button => button.TextContent.Contains(ClientStrings.LobbyRoster_ContinueToRolesButton))
+			.Click();
+		cut.WaitForElement(TestId(ModeratorUiTestIds.RoleSelectionStartGame));
+
+		ClickToggle(cut, MainRoleType.Thief);
+
+		var guidance = string.Format(ClientStrings.RoleSelection_ThiefDescriptionFormat, 9);
+		cut.Find("main").TextContent.Should().Contain(guidance).And.NotContain(ClientStrings.RoleSelection_Description);
+		cut.Find($"[aria-label='{string.Format(ClientStrings.RoleSelection_SelectedCountFormat, 1, 11)}']");
+
+		ClickToggle(cut, MainRoleType.Thief);
+
+		cut.Find("main").TextContent.Should().Contain(ClientStrings.RoleSelection_Description).And.NotContain(guidance);
+		cut.Find($"[aria-label='{string.Format(ClientStrings.RoleSelection_SelectedCountFormat, 0, 9)}']");
+	}
+
+	[Fact]
 	public void ProductionRoute_IncompleteOrInvalidOffersStayInlineAndCommitNothing()
 	{
 		using var context = new ModeratorComponentTestContext();
