@@ -111,16 +111,9 @@ public sealed class GameClientManager
 
 	private bool TryAcceptLobbyChange(
 		LobbySetupState lobby,
-		LobbyChange change) =>
-		TryAcceptLobbyChange(lobby, change, out _);
-
-	private bool TryAcceptLobbyChange(
-		LobbySetupState lobby,
 		LobbyChange change,
-		out bool persistenceAttempted,
 		Action? afterPersistenceAccepted = null)
 	{
-		persistenceAttempted = false;
 		if (RecoveryReadFailed || (HasActiveSession && afterPersistenceAccepted is null))
 		{
 			return false;
@@ -134,7 +127,6 @@ public sealed class GameClientManager
 
 		try
 		{
-			persistenceAttempted = true;
 			LobbyPersistenceExecutor.Execute(_saveStore, decision.Persistence);
 		}
 		catch (Exception)
@@ -343,12 +335,7 @@ public sealed class GameClientManager
 		return TryAcceptLobbyChange(
 			lobby,
 			new LobbyChange.ApplyRecentSetup(setup, ClearsRecovery: true),
-			out _,
-			() =>
-			{
-				DiscardCurrentSession();
-				_activeSessionLobbyPayload = null;
-			});
+			afterPersistenceAccepted: DiscardCurrentSession);
 	}
 
 	public LobbyExitOutcome AttemptLobbyExit()
@@ -522,22 +509,39 @@ public sealed class GameClientManager
 		return instruction;
 	}
 
-	public void ClearSession()
+	public void ClearSession() => TryClearSession();
+
+	internal bool TryClearSession()
 	{
 		if (RecoveryReadFailed)
 		{
-			return;
+			return false;
+		}
+
+		if (_lobbySetupState is { } lobby && _activeSessionLobbyPayload is { } payload)
+		{
+			return TryAcceptLobbyChange(
+				lobby,
+				new LobbyChange.RecoverPostGameLobby(
+					payload.PlayerRoster,
+					payload.RoleLockIn,
+					payload.ActorSetupCards,
+					payload.PublicGroupPartition),
+				afterPersistenceAccepted: DiscardCurrentSession);
+		}
+
+		try
+		{
+			_saveStore.Clear();
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return false;
 		}
 
 		DiscardCurrentSession();
-		if (!PrefillLobbyAfterSession(out var persistenceAttempted))
-		{
-			if (!persistenceAttempted)
-			{
-				ClearSavedGame();
-			}
-			OnStateChanged();
-		}
+		OnStateChanged();
+		return true;
 	}
 
 	private void DiscardCurrentSession()
@@ -550,34 +554,7 @@ public sealed class GameClientManager
 		ActiveGameId = null;
 		CurrentSession = null;
 		CurrentInstruction = null;
-	}
-
-	private bool PrefillLobbyAfterSession(out bool persistenceAttempted)
-	{
-		persistenceAttempted = false;
-		var lobby = _lobbySetupState;
-		var payload = _activeSessionLobbyPayload;
 		_activeSessionLobbyPayload = null;
-		if (lobby is null || payload is null)
-		{
-			return false;
-		}
-
-		if (TryAcceptLobbyChange(
-			lobby,
-			new LobbyChange.RecoverPostGameLobby(
-				payload.PlayerRoster,
-				payload.RoleLockIn,
-				payload.ActorSetupCards,
-				payload.PublicGroupPartition),
-			out persistenceAttempted))
-		{
-			return true;
-		}
-
-		return TryAcceptLobbyChange(
-			lobby,
-			new LobbyChange.WipePostGameLobby());
 	}
 
 	public ProcessResult ProcessInput(ModeratorResponse response)

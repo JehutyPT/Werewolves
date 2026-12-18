@@ -1,3 +1,5 @@
+@inject GameClientManager Game
+
 <main class="ww-app-shell" aria-labelledby="victory-title">
 	<section class="ww-lobby-header">
 		<div>
@@ -7,6 +9,11 @@
 			<p class="ww-page-copy">@WindowLabel</p>
 		</div>
 	</section>
+
+	@if (_clearFailed)
+	{
+		<p class="ww-validation" role="alert">@ClientStrings.Session_AbandonFailed</p>
+	}
 
 	<footer class="ww-action-bar">
 		<button type="button" class="ww-btn-primary" @onclick="ReturnToLobby">@ClientStrings.Victory_ReturnToLobbyButton</button>
@@ -27,7 +34,18 @@
 	[Parameter]
 	public EventCallback OnReturnToLobby { get; set; }
 
-	private Task ReturnToLobby() => OnReturnToLobby.InvokeAsync();
+	private bool _clearFailed;
+
+	private async Task ReturnToLobby()
+	{
+		if (Game.HasActiveSession && !Game.TryClearSession())
+		{
+			_clearFailed = true;
+			return;
+		}
+
+		await OnReturnToLobby.InvokeAsync();
+	}
 
 	private string WindowLabel => VictoryCheckWindow switch
 	{

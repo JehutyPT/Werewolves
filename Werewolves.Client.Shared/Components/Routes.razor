@@ -18,7 +18,7 @@
 				 OnRetryRecovery="Game.RetryRecovery"
 				 RecentSetups="_recentSetups"
 				 OnContinue="MoveToInitialStep"
-				 OnNewGame="HandleNewGame"
+				 OnNewGame="ShowRoster"
 				 OnRecentSetup="HandleRecentSetup"
 				 OnDeleteRecentSetup="HandleDeleteRecentSetup" />
 }
@@ -52,11 +52,11 @@ else if (_currentStep == LobbyStep.Labs)
 }
 else if (_currentStep == LobbyStep.Victory)
 {
-	<VictoryPage GameResult="_gameResult" VictoryCheckWindow="_victoryCheckWindow.GetValueOrDefault()" OnReturnToLobby="HandleReturnToLobby" />
+	<VictoryPage GameResult="_gameResult" VictoryCheckWindow="_victoryCheckWindow.GetValueOrDefault()" OnReturnToLobby="ShowRoster" />
 }
 else
 {
-	<DashboardPage OnAbandonGame="HandleReturnToLobby" />
+	<DashboardPage OnAbandonGame="ShowRoster" />
 }
 
 @using Werewolves.Client.Services
@@ -103,19 +103,9 @@ else
 		MoveTo(LobbyStep.Landing);
 	}
 
-	private void HandleNewGame()
-	{
-		if (Game.HasActiveSession)
-		{
-			Game.ClearSession();
-		}
-
-		MoveTo(LobbyStep.Roster);
-	}
-
 	private void HandleRecentSetup(RecentSetup setup)
 	{
-		if (Game.TryAbandonSessionAndApplyRecentSetup(Lobby, setup))
+		if (Game.TryApplyRecentSetup(Lobby, setup))
 		{
 			MoveTo(LobbyStep.Roster);
 		}
@@ -193,12 +183,6 @@ else
 				MoveTo(LobbyStep.Dashboard);
 				break;
 		}
-	}
-
-	private void HandleReturnToLobby()
-	{
-		Game.ClearSession();
-		MoveTo(LobbyStep.Roster);
 	}
 
 	private void HandleGameStateChanged(object? sender, EventArgs args)

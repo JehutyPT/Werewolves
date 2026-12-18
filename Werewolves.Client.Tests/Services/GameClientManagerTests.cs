@@ -2620,6 +2620,48 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
+	public void ClearSession_WhenSavePathIsBlocked_KeepsPendingInstructionUntilRetry()
+	{
+		using var saveDirectory = TemporaryDirectory.Create();
+		var saveStore = new FileGameSessionSaveStore(saveDirectory.Path);
+		var manager = new GameClientManager(new GameService(), saveStore: saveStore);
+		var pending = StartSimpleGame(manager);
+		var path = Path.Combine(saveDirectory.Path, FileGameSessionSaveStore.SaveFileName);
+
+		// A directory at the slot path makes File.Exists return false on every platform.
+		File.Move(path, path + ".saved");
+		Directory.CreateDirectory(path);
+		manager.ClearSession();
+
+		manager.ActiveGameId.Should().Be(pending.GameGuid);
+		manager.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		Directory.Delete(path);
+		File.Move(path + ".saved", path);
+		new GameClientManager(new GameService(), saveStore: saveStore)
+			.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+
+		manager.ClearSession();
+
+		manager.HasActiveSession.Should().BeFalse();
+		saveStore.Load().Should().BeNull();
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void Clear_WhenSaveIsAlreadyMissing_IsIdempotent(bool directoryExists)
+	{
+		using var saveDirectory = TemporaryDirectory.Create();
+		var path = directoryExists ? saveDirectory.Path : Path.Combine(saveDirectory.Path, "absent");
+		var saveStore = new FileGameSessionSaveStore(path);
+
+		saveStore.Clear();
+
+		Directory.Exists(path).Should().Be(directoryExists);
+		saveStore.Load().Should().BeNull();
+	}
+
+	[Fact]
 	public void Clear_RemovesSaveFileAndTemporaryWriteArtifacts()
 	{
 		using var saveDirectory = TemporaryDirectory.Create();
@@ -4517,7 +4559,7 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
-	public void ClearSession_WhenClearPersistenceThrows_AttemptsClearOnceAndLeavesWipedLobbyWithoutSave()
+	public void ClearSession_WhenClearFails_PreservesSessionAndRecoveryUntilRetryPrefillsLobby()
 	{
 		var sourceLobby = CreateActorAndPrejudicedManipulatorLobby();
 		var recoveryTarget = CreateActorAndPrejudicedManipulatorLobby();
@@ -4557,60 +4599,44 @@ public class GameClientManagerTests
 				1, sourceLobby.PlayerRoster.Count, sourceLobby.GetSelectedRoles()),
 			sourceLobby.AcceptedActorSetupCards,
 			sourceLobby.AcceptedPublicGroupPartition));
-		var saveCountBeforeClear = store.SaveCount;
-		var expectedWipedRoleCounts = recoveryTarget.AvailableRoles.ToDictionary(
-			role => role,
-			_ => 0);
+		var recoveryBefore = store.Load();
+		var rosterBefore = recoveryTarget.PlayerRoster.ToArray();
+		var pending = manager.CurrentInstruction!;
+		var sessionId = manager.ActiveGameId;
 		var managerNotifications = 0;
 		var lobbyNotifications = 0;
-		Guid[]? notifiedPlayerIds = null;
-		string[]? notifiedPlayerNames = null;
-		Dictionary<MainRoleType, int>? notifiedRoleCounts = null;
-		RoleLockIn? notifiedRoleLockIn = recoveryTarget.AcceptedRoleLockIn;
-		ActorSetupCards? notifiedActorSetupCards =
-			recoveryTarget.AcceptedActorSetupCards;
-		PublicGroupPartition? notifiedPartition =
-			recoveryTarget.AcceptedPublicGroupPartition;
 		manager.StateChanged += (_, _) => managerNotifications++;
-		recoveryTarget.SimulationScenarioChanged += (_, _) =>
-		{
-			lobbyNotifications++;
-			notifiedPlayerIds = recoveryTarget.PlayerRoster
-				.Select(player => player.Id)
-				.ToArray();
-			notifiedPlayerNames = recoveryTarget.PlayerRoster
-				.Select(player => player.Name)
-				.ToArray();
-			notifiedRoleCounts = recoveryTarget.AvailableRoles.ToDictionary(
-				role => role,
-				recoveryTarget.GetRoleCount);
-			notifiedRoleLockIn = recoveryTarget.AcceptedRoleLockIn;
-			notifiedActorSetupCards = recoveryTarget.AcceptedActorSetupCards;
-			notifiedPartition = recoveryTarget.AcceptedPublicGroupPartition;
-		};
+		recoveryTarget.SimulationScenarioChanged += (_, _) => lobbyNotifications++;
 		store.ThrowOnClear = true;
 
 		manager.ClearSession();
 
-		manager.HasActiveSession.Should().BeFalse();
-		recoveryTarget.PlayerRoster.Should().BeEmpty();
-		recoveryTarget.GetSelectedRoles().Should().BeEmpty();
-		recoveryTarget.AvailableRoles.ToDictionary(
-			role => role,
-			recoveryTarget.GetRoleCount).Should().Equal(expectedWipedRoleCounts);
-		recoveryTarget.AcceptedRoleLockIn.Should().BeNull();
-		recoveryTarget.AcceptedActorSetupCards.Should().BeSameAs(ActorSetupCards.None);
-		recoveryTarget.AcceptedPublicGroupPartition.Should().BeNull();
+		manager.HasActiveSession.Should().BeTrue();
+		manager.ActiveGameId.Should().Be(sessionId);
+		manager.CurrentInstruction.Should().BeSameAs(pending);
+		recoveryTarget.PlayerRoster.Should().Equal(rosterBefore);
+		recoveryTarget.AcceptedPublicGroupPartition.Should().BeSameAs(recoveryTargetPartition);
+		managerNotifications.Should().Be(0);
+		lobbyNotifications.Should().Be(0);
 		store.ClearCount.Should().Be(1);
-		store.SaveCount.Should().Be(saveCountBeforeClear);
+		store.Load().Should().Be(recoveryBefore);
+		var recovered = new GameClientManager(new GameService(), saveStore: store);
+		recovered.ActiveGameId.Should().Be(sessionId);
+		recovered.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		recovered.CurrentInstruction.Semantic.Should().Be(pending.Semantic);
+
+		store.ThrowOnClear = false;
+		manager.ClearSession();
+
+		manager.HasActiveSession.Should().BeFalse();
+		store.Load().Should().BeNull();
+		new GameClientManager(new GameService(), saveStore: store).HasActiveSession.Should().BeFalse();
+		recoveryTarget.PlayerRoster.Should().Equal(sourceLobby.PlayerRoster);
+		recoveryTarget.AcceptedRoleLockIn.Should().BeSameAs(sourceLobby.AcceptedRoleLockIn);
+		recoveryTarget.AcceptedActorSetupCards.Should().BeSameAs(sourceLobby.AcceptedActorSetupCards);
+		recoveryTarget.AcceptedPublicGroupPartition.Should().BeSameAs(sourcePartition);
 		managerNotifications.Should().Be(1);
 		lobbyNotifications.Should().Be(1);
-		notifiedPlayerIds.Should().BeEmpty();
-		notifiedPlayerNames.Should().BeEmpty();
-		notifiedRoleCounts.Should().Equal(expectedWipedRoleCounts);
-		notifiedRoleLockIn.Should().BeNull();
-		notifiedActorSetupCards.Should().BeSameAs(ActorSetupCards.None);
-		notifiedPartition.Should().BeNull();
 	}
 
 	[Fact]

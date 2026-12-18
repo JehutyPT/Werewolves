@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Components.Web
 
 <main class="ww-app-shell ww-landing"
+	  inert="@_showNewGameConfirmation"
 	  aria-labelledby="landing-title"
 	  data-testid="@ModeratorUiTestIds.LandingShell">
 	<header class="ww-landing-header">
@@ -125,34 +126,15 @@
 			</ul>
 		</section>
 	}
-
-	@if (_showNewGameConfirmation)
-	{
-		<div class="ww-dialog-backdrop">
-			<section class="ww-dialog"
-					 role="dialog"
-					 aria-modal="true"
-					 aria-labelledby="landing-new-game-dialog-title">
-				<h2 id="landing-new-game-dialog-title">@ClientStrings.Landing_NewGameDialogTitle</h2>
-				<p>@ClientStrings.Landing_NewGameDialogDescription</p>
-				<div class="ww-action-pair">
-					<button type="button"
-							class="ww-secondary-button"
-							data-testid="@ModeratorUiTestIds.LandingNewGameCancel"
-							@onclick="CancelNewGame">
-						@ClientStrings.Landing_NewGameCancelButton
-					</button>
-					<button type="button"
-							class="ww-btn-primary"
-							data-testid="@ModeratorUiTestIds.LandingNewGameConfirm"
-							@onclick="ConfirmNewGame">
-						@ClientStrings.Landing_NewGameConfirmButton
-					</button>
-				</div>
-			</section>
-		</div>
-	}
 </main>
+
+@if (_showNewGameConfirmation)
+{
+	<SessionAbandonConfirmation StartingNewGame="true"
+								PendingRecentSetup="_pendingRecentSetup"
+								OnCancel="CancelNewGame"
+								OnConfirmed="OnNewGame" />
+}
 
 @code {
 	private bool _showNewGameConfirmation;
@@ -257,16 +239,6 @@
 	{
 		_showNewGameConfirmation = false;
 		_pendingRecentSetup = null;
-	}
-
-	private Task ConfirmNewGame()
-	{
-		_showNewGameConfirmation = false;
-		var recentSetup = _pendingRecentSetup;
-		_pendingRecentSetup = null;
-		return recentSetup is null
-			? OnNewGame.InvokeAsync()
-			: OnRecentSetup.InvokeAsync(recentSetup);
 	}
 
 	private static string Format(string format, params object[] values) =>

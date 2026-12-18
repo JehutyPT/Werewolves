@@ -610,6 +610,15 @@
   <data name="Victory_WindowPreNight" xml:space="preserve">
     <value>Vitória decidida antes da noite.</value>
   </data>
+  <data name="Dashboard_AbandonGameButton" xml:space="preserve">
+    <value>Abandonar jogo</value>
+  </data>
+  <data name="Dashboard_AbandonGameDialogTitle" xml:space="preserve">
+    <value>Abandonar este jogo?</value>
+  </data>
+  <data name="Session_AbandonFailed" xml:space="preserve">
+    <value>Não foi possível encerrar a sessão de jogo guardada. Tente novamente.</value>
+  </data>
   <data name="RoleSelection_ConfigureRoleLockInButton" xml:space="preserve">
     <value>Continuar para as ofertas do Ladrão</value>
   </data>

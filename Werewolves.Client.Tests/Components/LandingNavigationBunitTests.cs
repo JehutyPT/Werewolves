@@ -570,6 +570,7 @@ public sealed class LandingNavigationBunitTests
 		gameService.SerializeSession(activeGameIdBefore).Should().Be(serializedSessionBefore);
 		lobby.PlayerRoster.Should().Equal(rosterBefore);
 		recoveryStore.Load().Should().Be(recoveryPayloadBefore);
+		cut.Find("[role='dialog'] [role='alert']").TextContent.Trim().Should().Be(ClientStrings.Session_AbandonFailed);
 	}
 
 	[Fact]
@@ -812,6 +813,109 @@ public sealed class LandingNavigationBunitTests
 		lobby.GetRoleCount(MainRoleType.SimpleVillager).Should().Be(4);
 		cut.FindAll("h1").Should().ContainSingle()
 			.Which.TextContent.Trim().Should().Be(ClientStrings.LobbyRoster_Title);
+	}
+
+	[Fact]
+	public void DashboardAbandon_FailedClearKeepsPlayAvailableAndAllowsRetry()
+	{
+		var store = new RecordingSaveStore();
+		using var context = CreateContext(store);
+		var pending = StartRecoverableSession(context);
+		var manager = context.Services.GetRequiredService<GameClientManager>();
+		var recovery = store.Load();
+		store.ThrowOnClear = true;
+		var cut = context.RenderModeratorComponent<Routes>();
+
+		cut.Find(TestId(ModeratorUiTestIds.LandingContinueButton)).Click();
+		cut.FindAll("button").Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_TabStats).Click();
+		cut.Find(TestId(ModeratorUiTestIds.AbandonGameButton)).Click();
+		ConfirmAbandonment();
+
+		cut.FindAll(TestId(ModeratorUiTestIds.DashboardShell)).Should().ContainSingle();
+		cut.Find("[role='dialog'] [role='alert']").TextContent.Trim().Should().Be(ClientStrings.Session_AbandonFailed);
+		manager.ActiveGameId.Should().Be(pending.GameGuid);
+		manager.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		store.Load().Should().Be(recovery);
+
+		cut.FindAll("[role='dialog'] button")
+			.Single(button => button.TextContent.Trim() == ClientStrings.Landing_NewGameCancelButton).Click();
+		cut.FindAll("button").Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_TabAction).Click();
+		cut.FindAll("[role='dialog']").Should().BeEmpty();
+		cut.FindAll(TestId(ModeratorUiTestIds.HoldButton)).Should().ContainSingle();
+		manager.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+
+		store.ThrowOnClear = false;
+		cut.FindAll("button").Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_TabStats).Click();
+		cut.Find(TestId(ModeratorUiTestIds.AbandonGameButton)).Click();
+		cut.FindAll("[role='alert']").Should().BeEmpty();
+		ConfirmAbandonment();
+
+		manager.HasActiveSession.Should().BeFalse();
+		store.Load().Should().BeNull();
+		AssertRenderedPlayerOrder(cut, PlayerNames);
+
+		void ConfirmAbandonment() => cut.FindAll("[role='dialog'] button")
+			.Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_AbandonGameButton).Click();
+	}
+
+	[Fact]
+	public void ActiveRecovery_NewGameFailedClearKeepsLandingAndAllowsRetry()
+	{
+		var store = new RecordingSaveStore();
+		using var context = CreateContext(store);
+		var pending = StartRecoverableSession(context);
+		var manager = context.Services.GetRequiredService<GameClientManager>();
+		var recovery = store.Load();
+		store.ThrowOnClear = true;
+		var cut = context.RenderModeratorComponent<Routes>();
+
+		cut.Find(TestId(ModeratorUiTestIds.LandingNewGameButton)).Click();
+		cut.Find(TestId(ModeratorUiTestIds.LandingNewGameConfirm)).Click();
+
+		cut.FindAll(TestId(ModeratorUiTestIds.LandingShell)).Should().ContainSingle();
+		cut.Find("[role='dialog'] [role='alert']").TextContent.Trim().Should().Be(ClientStrings.Session_AbandonFailed);
+		manager.ActiveGameId.Should().Be(pending.GameGuid);
+		manager.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		store.Load().Should().Be(recovery);
+
+		store.ThrowOnClear = false;
+		cut.Find(TestId(ModeratorUiTestIds.LandingNewGameConfirm)).Click();
+
+		manager.HasActiveSession.Should().BeFalse();
+		store.Load().Should().BeNull();
+		AssertRenderedPlayerOrder(cut, PlayerNames);
+	}
+
+	[Fact]
+	public void VictoryReturn_FailedClearKeepsResultAndAllowsRetry()
+	{
+		var store = new RecordingSaveStore();
+		using var context = CreateContext(store);
+		var start = StartRecoverableSession(context);
+		var manager = context.Services.GetRequiredService<GameClientManager>();
+		PostGameLobbyPrefillBunitTests.PlayToWerewolfVictoryAtDawn(manager, start);
+		var finished = manager.CurrentInstruction;
+		var recovery = store.Load();
+		store.ThrowOnClear = true;
+		var cut = context.RenderModeratorComponent<Routes>();
+
+		cut.Find(TestId(ModeratorUiTestIds.LandingContinueButton)).Click();
+		ReturnToLobby();
+
+		cut.Find("h1").TextContent.Trim().Should().Be(ClientStrings.Victory_Title);
+		cut.Find("[role='alert']").TextContent.Trim().Should().Be(ClientStrings.Session_AbandonFailed);
+		manager.CurrentInstruction.Should().BeSameAs(finished);
+		store.Load().Should().Be(recovery);
+
+		store.ThrowOnClear = false;
+		ReturnToLobby();
+
+		manager.HasActiveSession.Should().BeFalse();
+		store.Load().Should().BeNull();
+		AssertRenderedPlayerOrder(cut, PlayerNames);
+
+		void ReturnToLobby() => cut.FindAll("button")
+			.Single(button => button.TextContent.Trim() == ClientStrings.Victory_ReturnToLobbyButton).Click();
 	}
 
 	[Fact]

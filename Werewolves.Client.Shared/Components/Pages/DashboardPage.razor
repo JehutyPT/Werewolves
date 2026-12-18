@@ -4,7 +4,7 @@
 @inject IServiceProvider Services
 @inject IHapticFeedbackService Haptic
 
-<main class="ww-dashboard-shell" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
+<main class="ww-dashboard-shell" inert="@_showAbandonConfirmation" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
 		<button type="button"
 				class="@TabButtonClass(DashboardTab.Roster)"
@@ -165,10 +165,16 @@
 			<button type="button"
 					class="ww-secondary-button"
 					data-testid="@ModeratorUiTestIds.AbandonGameButton"
-					@onclick="AbandonGame">@ClientStrings.Dashboard_AbandonGameButton</button>
+					@onclick="() => _showAbandonConfirmation = true">@ClientStrings.Dashboard_AbandonGameButton</button>
 		</footer>
 	</section>
 </main>
+
+@if (_showAbandonConfirmation)
+{
+	<SessionAbandonConfirmation OnCancel="() => _showAbandonConfirmation = false"
+								OnConfirmed="OnAbandonGame" />
+}
 
 @using Werewolves.Client.Services
 @using Werewolves.Core.StateModels.Core
@@ -184,6 +190,7 @@
 	private Timer? _debateTickTimer;
 	private ModeratorInstruction? _submittedInstruction;
 	private bool _responseAccepted;
+	private bool _showAbandonConfirmation;
 
 	protected override void OnInitialized()
 	{
@@ -255,8 +262,6 @@
 	}
 
 	private Task ToggleAudioMute() => Game.ToggleAudioMuteAsync();
-
-	private Task AbandonGame() => OnAbandonGame.InvokeAsync();
 
 	private string TabButtonClass(DashboardTab tab) =>
 		_activeTab == tab ? "ww-dashboard-tab ww-dashboard-tab--active" : "ww-dashboard-tab";

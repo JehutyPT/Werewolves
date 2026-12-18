@@ -64,12 +64,17 @@ public sealed class FileGameSessionSaveStore : IGameSessionSaveStore
 
 	public void Clear()
 	{
-		if (File.Exists(_saveFilePath))
+		// Do cleanup first so a later failure cannot hide a successful deletion.
+		DeleteTemporaryWriteArtifacts();
+		try
 		{
+			// File.Delete tolerates a missing file. File.Exists also hides access failures.
 			File.Delete(_saveFilePath);
 		}
-
-		DeleteTemporaryWriteArtifacts();
+		catch (DirectoryNotFoundException)
+		{
+			// The save directory itself is already absent.
+		}
 	}
 
 	private void ReplaceSaveFile(string temporarySaveFilePath)
