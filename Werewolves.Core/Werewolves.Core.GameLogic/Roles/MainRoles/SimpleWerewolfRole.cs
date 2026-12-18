@@ -1,5 +1,6 @@
 using Werewolves.Core.GameLogic.Models.GameHookListeners;
 using Werewolves.Core.GameLogic.Models.InternalMessages;
+using Werewolves.Core.GameLogic.Queries;
 using Werewolves.Core.GameLogic.RolePowers;
 using Werewolves.Core.GameLogic.Services;
 using Werewolves.Core.StateModels.Core;
@@ -583,6 +584,9 @@ internal class SimpleWerewolfRole
 		GameSession session,
 		bool expectsCommittedObservation,
 		bool expectsCommittedVictim) =>
+		// An infected Fox can be the sole living wolf. Its later check
+		// distinguishes the two sleep prompts with the same audience.
+		!GameSessionQueries.IsLatestNightCheck(session, NightActionType.FoxCheck) &&
 		HasExpectedAgentObservationBoundary(
 			session,
 			expectsCommittedObservation) &&

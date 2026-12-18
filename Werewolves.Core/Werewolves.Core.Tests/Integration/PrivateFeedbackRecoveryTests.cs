@@ -1,0 +1,515 @@
+using FluentAssertions;
+using Werewolves.Core.GameLogic.Services;
+using Werewolves.Core.StateModels.Core;
+using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
+using Werewolves.Core.StateModels.Log;
+using Werewolves.Core.StateModels.Models;
+using Werewolves.Core.StateModels.Models.Instructions;
+using Werewolves.Core.StateModels.Resources;
+using Werewolves.Core.Tests.Helpers;
+using Xunit;
+using static Werewolves.Core.StateModels.Enums.MainRoleType;
+using static Werewolves.Core.StateModels.Enums.ModeratorInstructionSemantic;
+
+namespace Werewolves.Core.Tests.Integration;
+
+public sealed class PrivateFeedbackRecoveryTests
+{
+	[Theory]
+	[InlineData(0)]
+	[InlineData(1)]
+	[InlineData(2)]
+	public void Seer_AfterFeedback_OnlyTheOriginalWolfVictimDies(int restores)
+	{
+		var (game, id, seats) = StartFirstNight(Seer);
+		Attack(game, id, seats[4]);
+		Identify(game, id, Seer, seats[2]);
+		Select(game, id, SelectSeerTarget, seats[0]);
+		var feedback = Confirm(game, id, RevealSeerResult);
+		feedback.PrivateInstruction.Should().Be(GameStrings.SeerResultWerewolfTeam.Format("Ana"));
+		game = ResumeSleep(game, id, feedback, restores);
+
+		Confirm(game, id, PutRoleToSleep);
+		ResolveDawn(game, id, seats[4]);
+		game.GetGameStateView(id)!.GameHistoryLog.OfType<NightActionLogEntry>()
+			.Should().ContainSingle(entry => entry.ActionType == NightActionType.SeerCheck)
+			.Which.TargetIds.Should().Equal(seats[0]);
+	}
+
+	[Theory]
+	[InlineData(true, 0)]
+	[InlineData(true, 1)]
+	[InlineData(true, 2)]
+	[InlineData(false, 0)]
+	[InlineData(false, 1)]
+	[InlineData(false, 2)]
+	public void Fox_AfterFeedback_PreservesPowerOnlyOnHit(bool hit, int restores)
+	{
+		var (game, id, seats) = StartFirstNight(Fox);
+		Attack(game, id, seats[4]);
+		Identify(game, id, Fox, seats[2]);
+		Confirm(game, id, WakeRole);
+		Select(game, id, SelectFoxCenter, seats[hit ? 0 : 5]);
+		game = ResumePending(game, id, restores);
+		var feedback = Confirm(game, id, RevealFoxResult);
+		feedback.PrivateInstruction.Should().Be(hit
+			? GameStrings.FoxAffirmativeFeedbackInstruction
+			: GameStrings.FoxNegativeFeedbackInstruction);
+		game = ResumeSleep(game, id, feedback, restores);
+		Confirm(game, id, PutRoleToSleep);
+		ResolveDawn(game, id, seats[4]);
+		var check = game.GetGameStateView(id)!.GameHistoryLog
+			.OfType<TargetPrivateRolePowerCommittedLogEntry>().Should().ContainSingle().Which;
+		check.ActionType.Should().Be(NightActionType.FoxCheck);
+		check.ActingPlayerId.Should().Be(seats[2]);
+		check.TargetIds.Should().BeEmpty();
+		check.SpentResourceIdentity.HasValue.Should().Be(!hit);
+
+		BeginSecondNight(game, id, seats[5]);
+		if (hit)
+		{
+			Confirm(game, id, WakeRole);
+			Select(game, id, SelectFoxCenter);
+			Confirm(game, id, PutRoleToSleep);
+		}
+		game.GetCurrentInstruction(id)!.Semantic.Should().Be(FinishNightActions);
+	}
+
+	[Fact]
+	public void Fox_DeclineReplaysTheWakeWithoutCommittingACheck()
+	{
+		var (game, id, seats) = StartFirstNight(Fox);
+		Attack(game, id, seats[4]);
+		Identify(game, id, Fox, seats[2]);
+		var wake = Confirm(game, id, WakeRole);
+		Select(game, id, SelectFoxCenter);
+		game.GetCurrentInstruction(id)!.Semantic.Should().Be(PutRoleToSleep);
+		var restored = new GameService();
+		restored.RehydrateSession(game.SerializeSession(id)).Should().Be(id);
+		restored.GetCurrentInstruction(id)!.InstructionId.Should().Be(wake.InstructionId);
+		Confirm(restored, id, WakeRole);
+		Select(restored, id, SelectFoxCenter);
+		Confirm(restored, id, PutRoleToSleep);
+		ResolveDawn(restored, id, seats[4]);
+		restored.GetGameStateView(id)!.GameHistoryLog.OfType<TargetPrivateRolePowerCommittedLogEntry>()
+			.Should().BeEmpty();
+		BeginSecondNight(restored, id, seats[5]);
+		Confirm(restored, id, WakeRole);
+		restored.GetCurrentInstruction(id)!.Semantic.Should().Be(SelectFoxCenter);
+	}
+
+	[Theory]
+	[InlineData(0)]
+	[InlineData(2)]
+	public void FoxThenSeer_ResumesTheRightCheckOnBothNights(int restores)
+	{
+		var (game, id, seats) = StartFirstNight(Fox, Seer);
+		Attack(game, id, seats[4]);
+		for (var night = 1; night <= 2; night++)
+		{
+			if (night == 1)
+			{
+				Identify(game, id, Fox, seats[2]);
+			}
+			else
+			{
+				BeginSecondNight(game, id, seats[5]);
+			}
+			Confirm(game, id, WakeRole);
+			Select(game, id, SelectFoxCenter, seats[0]);
+			var foxFeedback = Confirm(game, id, RevealFoxResult);
+			game = ResumeSleep(game, id, foxFeedback, restores);
+			Confirm(game, id, PutRoleToSleep);
+			if (night == 1)
+			{
+				Identify(game, id, Seer, seats[3]);
+			}
+			else
+			{
+				Confirm(game, id, WakeRole);
+			}
+			Select(game, id, SelectSeerTarget, seats[0]);
+			var seerFeedback = Confirm(game, id, RevealSeerResult);
+			game = ResumeSleep(game, id, seerFeedback, restores);
+			Confirm(game, id, PutRoleToSleep);
+			ResolveDawn(game, id, seats[3 + night]);
+			game.GetGameStateView(id)!.GameHistoryLog.OfType<NightActionLogEntry>()
+				.Where(action => action.TurnNumber == night).Select(action => action.ActionType)
+				.Should().Equal(NightActionType.WerewolfVictimSelection,
+					NightActionType.FoxCheck, NightActionType.SeerCheck);
+		}
+	}
+
+	[Theory]
+	[InlineData(Seer, 0)]
+	[InlineData(Seer, 1)]
+	[InlineData(Seer, 2)]
+	[InlineData(Fox, 0)]
+	[InlineData(Fox, 1)]
+	[InlineData(Fox, 2)]
+	public void Actor_AfterBorrowedFeedback_ResumesOnceWithTheSameSpend(
+		MainRoleType source, int restores)
+	{
+		var (game, id, seats) = StartFirstNight(Actor, borrowed: source);
+		Attack(game, id, seats[4]);
+		Confirm(game, id, WakeRole);
+		Select(game, id, source == Fox ? SelectFoxCenter : SelectSeerTarget, seats[0]);
+		var activation = game.GetGameStateView(id)!.GetModeratorActiveActorBorrowedRolePowerActivation()!;
+		activation.ActingPlayerId.Should().Be(seats[2]);
+		activation.SourceRole.Should().Be(source);
+		game = ResumePending(game, id, restores);
+		var feedback = Confirm(game, id, source == Fox ? RevealFoxResult : RevealSeerResult);
+		feedback.AffectedPlayerIds.Should().Equal(seats[2]);
+		feedback.PrivateInstruction.Should().Be(source == Fox
+			? GameStrings.FoxAffirmativeFeedbackInstruction
+			: GameStrings.SeerResultWerewolfTeam.Format("Ana"));
+		game = ResumeSleep(game, id, feedback, restores);
+		var sleep = Confirm(game, id, PutRoleToSleep);
+		sleep.AffectedPlayerIds.Should().Equal(seats[2]);
+		sleep.PublicAnnouncement.Should().Be(
+			GameStrings.RoleGoesToSleepSingle.Format(GameStrings.ActorRoleName));
+		ResolveDawn(game, id, seats[4]);
+		var session = game.GetGameStateView(id)!;
+		session.GetModeratorActiveActorBorrowedRolePowerActivation().Should().Be(activation);
+		session.GetModeratorSpentActorSetupCards().Select(card => card.Id)
+			.Should().Equal(activation.SelectedCardId);
+		session.GetPlayerState(seats[2]).CurrentRole.Should().Be(Actor);
+		session.GameHistoryLog.OfType<ActorBorrowedRolePowerCommittedLogEntry>().Should().ContainSingle();
+		session.GameHistoryLog.OfType<NightActionLogEntry>().Should().NotContain(
+			entry => entry.ActionType == NightActionType.SeerCheck || entry.ActionType == NightActionType.FoxCheck);
+	}
+
+	[Theory]
+	[InlineData(Fox, Seer)]
+	[InlineData(Seer, Fox)]
+	public void MixedChecks_OnlyTheLatestCheckOwnsSleep(MainRoleType borrowed, MainRoleType native)
+	{
+		var (game, id, seats) = StartFirstNight(Actor, native, borrowed);
+		Attack(game, id, seats[4]);
+		if (native == Fox)
+		{
+			Identify(game, id, Fox, seats[3]);
+		}
+		Confirm(game, id, WakeRole);
+		Select(game, id, SelectFoxCenter, seats[0]);
+		var foxFeedback = Confirm(game, id, RevealFoxResult);
+		game = ResumeSleep(game, id, foxFeedback, restores: 2);
+		var foxSleep = Confirm(game, id, PutRoleToSleep);
+
+		if (native == Seer)
+		{
+			Identify(game, id, Seer, seats[3]);
+		}
+		else
+		{
+			Confirm(game, id, WakeRole);
+		}
+		Select(game, id, SelectSeerTarget, seats[0]);
+		var seerFeedback = Confirm(game, id, RevealSeerResult);
+		game = ResumeSleep(game, id, seerFeedback, restores: 2);
+		AssertRejected(id, RecoveryPayloadTestDriver.Parse(game.SerializeSession(id))
+			.WithPendingInstruction(foxSleep));
+		Confirm(game, id, PutRoleToSleep);
+		ResolveDawn(game, id, seats[4]);
+		var history = game.GetGameStateView(id)!.GameHistoryLog;
+		history.OfType<ActorBorrowedRolePowerCommittedLogEntry>().Should().ContainSingle();
+		history.OfType<NightActionLogEntry>().Should().ContainSingle(entry =>
+			entry.ActionType == (native == Fox ? NightActionType.FoxCheck : NightActionType.SeerCheck));
+	}
+
+	[Fact]
+	public void Seer_BeforeAcknowledgement_ReplaysTheTargetSelectionWithoutDuplicatingTheCheck()
+	{
+		var (game, id, seats) = StartFirstNight(Seer);
+		Attack(game, id, seats[4]);
+		Identify(game, id, Seer, seats[2]);
+		var target = game.GetCurrentInstruction(id)!;
+		Select(game, id, SelectSeerTarget, seats[0]);
+		game.GetCurrentInstruction(id)!.Semantic.Should().Be(RevealSeerResult);
+		var restored = new GameService();
+		restored.RehydrateSession(game.SerializeSession(id)).Should().Be(id);
+		restored.GetCurrentInstruction(id)!.InstructionId.Should().Be(target.InstructionId);
+		Select(restored, id, SelectSeerTarget, seats[0]);
+		Confirm(restored, id, RevealSeerResult);
+		Confirm(restored, id, PutRoleToSleep);
+		ResolveDawn(restored, id, seats[4]);
+		restored.GetGameStateView(id)!.GameHistoryLog.OfType<NightActionLogEntry>()
+			.Should().ContainSingle(entry => entry.ActionType == NightActionType.SeerCheck);
+	}
+
+	[Theory]
+	[InlineData(Seer, false)]
+	[InlineData(Seer, true)]
+	[InlineData(Fox, false)]
+	[InlineData(Fox, true)]
+	public void Rehydration_RejectsSleepWithWrongAudienceOrAnotherRoleAnnouncement(
+		MainRoleType source, bool borrowed)
+	{
+		var (game, id, seats) = borrowed
+			? StartFirstNight(Actor, borrowed: source)
+			: StartFirstNight(source);
+		Attack(game, id, seats[4]);
+		if (!borrowed)
+		{
+			Identify(game, id, source, seats[2]);
+		}
+		if (borrowed || source == Fox)
+		{
+			Confirm(game, id, WakeRole);
+		}
+		Select(game, id, source == Fox ? SelectFoxCenter : SelectSeerTarget, seats[0]);
+		Confirm(game, id, source == Fox ? RevealFoxResult : RevealSeerResult);
+		var save = game.SerializeSession(id);
+		AssertRejected(id, RecoveryPayloadTestDriver.Parse(save)
+			.RewritePendingConfirmationAffectedPlayer(seats[3]));
+		var otherRole = source == Fox ? GameStrings.SeerRoleName : GameStrings.FoxRoleName;
+		AssertRejected(id, RecoveryPayloadTestDriver.Parse(save)
+			.RewritePendingConfirmationLocalizedText(
+				GameStrings.RoleGoesToSleepSingle.Format(otherRole), null));
+	}
+
+	[Theory]
+	[InlineData(Fox, false)]
+	[InlineData(Seer, false)]
+	[InlineData(Fox, true)]
+	[InlineData(Seer, true)]
+	public void InfectedSoleWerewolf_AfterFeedback_ResumesThePrivateRoleSleep(
+		MainRoleType source, bool borrowed)
+	{
+		var (game, id, seats) = StartAtInfectedPlayerWolfSleep(source, borrowed);
+		var wolves = Confirm(game, id, PutRoleToSleep);
+		wolves.AffectedPlayerIds.Should().Equal(seats[1]);
+		Confirm(game, id, WakeRole);
+		Select(game, id, source == Fox ? SelectFoxCenter : SelectSeerTarget,
+			source == Fox ? seats[1] : seats[3]);
+		var feedback = Confirm(game, id, source == Fox ? RevealFoxResult : RevealSeerResult);
+		game = ResumeSleep(game, id, feedback, restores: 2);
+		Confirm(game, id, PutRoleToSleep);
+		ResolveDawn(game, id, seats[2]);
+	}
+
+	[Fact]
+	public void InfectedFox_CollectiveSleepStillAdvancesToFoxBeforeTheCheck()
+	{
+		var (game, id, seats) = StartAtInfectedPlayerWolfSleep(Fox, borrowed: false);
+		// Collective sleep is transient. Capture its current recovery candidate
+		// to exercise the declared wolf wait without moving the stable checkpoint.
+		var payload = RecoveryPayloadTestDriver.Capture((GameSession)game.GetGameStateView(id)!)
+			.WithRecoveryCursors();
+		var restored = new GameService();
+		restored.RehydrateSession(payload.Serialize()).Should().Be(id);
+		var sleep = Confirm(restored, id, PutRoleToSleep);
+		sleep.AffectedPlayerIds.Should().Equal(seats[1]);
+		Confirm(restored, id, WakeRole);
+		Select(restored, id, SelectFoxCenter, seats[1]);
+		Confirm(restored, id, RevealFoxResult);
+		Confirm(restored, id, PutRoleToSleep);
+		ResolveDawn(restored, id, seats[2]);
+	}
+
+	private static (GameService Game, Guid Id, Guid[] Seats) StartAtInfectedPlayerWolfSleep(
+		MainRoleType source, bool borrowed)
+	{
+		var config = new GameSessionConfig(
+			["Ana", "Bruno", "Clara", "Diogo", "Eva", "Filipe", "Gisela"],
+			[AccursedWolfFather, borrowed ? Actor : source, SimpleVillager,
+				SimpleVillager, SimpleVillager, SimpleVillager, SimpleVillager],
+			borrowed ? new ActorSetupCards([Seer, Fox, Defender]) : null);
+		var seats = config.PlayerRoster.Select(player => player.Id).ToArray();
+		var game = new GameService();
+		var id = game.StartNewGame(config).GameGuid;
+		Confirm(game, id, StartGame);
+		Confirm(game, id, StartNight);
+		if (borrowed)
+		{
+			Identify(game, id, Actor, seats[1]);
+			var decline = InstructionAssert.ExpectType<SelectOptionsInstruction>(
+				game.GetCurrentInstruction(id));
+			game.ProcessInstruction(id, decline.CreateResponse()).IsSuccess.Should().BeTrue();
+			Confirm(game, id, PutRoleToSleep);
+		}
+		Select(game, id, ObserveWerewolfFactionAgentGroup, seats[0]);
+		Attack(game, id, seats[1]);
+		if (!borrowed && source == Fox)
+		{
+			Identify(game, id, Fox, seats[1]);
+			Confirm(game, id, WakeRole);
+			Select(game, id, SelectFoxCenter);
+			Confirm(game, id, PutRoleToSleep);
+		}
+		Identify(game, id, AccursedWolfFather, seats[0]);
+		var infection = InstructionAssert.ExpectType<SelectOptionsInstruction>(
+			game.GetCurrentInstruction(id));
+		infection.Semantic.Should().Be(ChooseAccursedWolfFatherInfection);
+		game.ProcessInstruction(id, infection.CreateResponse(AccursedWolfFatherInfectionOptionIds.Infect))
+			.IsSuccess.Should().BeTrue();
+		Confirm(game, id, PutRoleToSleep);
+		if (!borrowed && source == Seer)
+		{
+			Identify(game, id, Seer, seats[1]);
+			Select(game, id, SelectSeerTarget, seats[0]);
+			Confirm(game, id, RevealSeerResult);
+			Confirm(game, id, PutRoleToSleep);
+		}
+		Confirm(game, id, FinishNightActions);
+		game.GetGameStateView(id)!.GetPlayerState(seats[1]).HasStatusEffect(
+			StatusEffectTypes.LycanthropyInfection).Should().BeTrue();
+		Confirm(game, id, StartDayDebate);
+		Select(game, id, RecordDayVote, seats[0]);
+		Confirm(game, id, AssignDayVoteTargetRole);
+		Confirm(game, id, AnnounceDayElimination);
+		Confirm(game, id, StartNight);
+		if (borrowed)
+		{
+			Confirm(game, id, WakeRole);
+			var choice = InstructionAssert.ExpectType<SelectOptionsInstruction>(
+				game.GetCurrentInstruction(id));
+			var card = config.ActorSetupCards.Cards.Single(c => c.PrintedRole == source);
+			game.ProcessInstruction(id, choice.CreateResponse(card.Id.ToString("D"))).IsSuccess.Should().BeTrue();
+			Confirm(game, id, PutRoleToSleep);
+		}
+		var wolfWake = Confirm(game, id, WakeRole);
+		wolfWake.AffectedPlayerIds.Should().Equal(seats[1]);
+		Select(game, id, SelectWerewolfVictim, seats[2]);
+		return (game, id, seats);
+	}
+
+	private static void AssertRejected(Guid id, RecoveryPayloadTestDriver payload)
+	{
+		var restored = new GameService();
+		Action rehydrate = () => restored.RehydrateSession(payload.Serialize());
+		rehydrate.Should().Throw<InvalidOperationException>();
+		restored.GetGameStateView(id).Should().BeNull();
+	}
+
+	private static void BeginSecondNight(GameService game, Guid id, Guid victim)
+	{
+		Confirm(game, id, StartDayDebate);
+		Select(game, id, RecordDayVote);
+		Confirm(game, id, StartNight);
+		Confirm(game, id, WakeRole);
+		Attack(game, id, victim);
+	}
+
+	private static GameService ResumePending(GameService game, Guid id, int restores)
+	{
+		var pending = game.GetCurrentInstruction(id);
+		for (var i = 0; i < restores; i++)
+		{
+			var restored = new GameService();
+			restored.RehydrateSession(game.SerializeSession(id)).Should().Be(id);
+			restored.GetCurrentInstruction(id).Should().BeEquivalentTo(pending);
+			game = restored;
+		}
+		return game;
+	}
+
+	private static (GameService Game, Guid Id, Guid[] Seats) StartFirstNight(
+		MainRoleType role, MainRoleType other = SimpleVillager, MainRoleType? borrowed = null)
+	{
+		var config = new GameSessionConfig(
+			["Ana", "Bruno", "Clara", "Diogo", "Eva", "Filipe", "Gisela", "Hugo"],
+			[SimpleWerewolf, SimpleWerewolf, role, other,
+				SimpleVillager, SimpleVillager, SimpleVillager, SimpleVillager],
+			borrowed is { } power ? new ActorSetupCards([power, Defender, Witch]) : null);
+		var seats = config.PlayerRoster.Select(player => player.Id).ToArray();
+		var game = new GameService();
+		var id = game.StartNewGame(config).GameGuid;
+		Confirm(game, id, StartGame);
+		Confirm(game, id, StartNight);
+		if (borrowed is { } source)
+		{
+			Identify(game, id, Actor, seats[2]);
+			var choice = InstructionAssert.ExpectType<SelectOptionsInstruction>(
+				game.GetCurrentInstruction(id));
+			choice.Semantic.Should().Be(ChooseActorSetupCard);
+			var card = config.ActorSetupCards.Cards.Single(c => c.PrintedRole == source);
+			game.ProcessInstruction(id, choice.CreateResponse(card.Id.ToString("D"))).IsSuccess.Should().BeTrue();
+			Confirm(game, id, PutRoleToSleep);
+		}
+		Select(game, id, ObserveWerewolfFactionAgentGroup, seats[0], seats[1]);
+		return (game, id, seats);
+	}
+
+	private static void Attack(GameService game, Guid id, Guid victim)
+	{
+		Select(game, id, SelectWerewolfVictim, victim);
+		Confirm(game, id, PutRoleToSleep);
+	}
+
+	private static void Identify(GameService game, Guid id, MainRoleType role, Guid holder)
+	{
+		InstructionAssert.ExpectType<SelectPlayersInstruction>(game.GetCurrentInstruction(id))
+			.RoleIdentification.Should().Be(role);
+		Select(game, id, IdentifyRoleHolders, holder);
+	}
+
+	private static void Select(GameService game, Guid id,
+		ModeratorInstructionSemantic semantic, params Guid[] players)
+	{
+		var instruction = InstructionAssert.ExpectType<SelectPlayersInstruction>(
+			game.GetCurrentInstruction(id));
+		instruction.Semantic.Should().Be(semantic);
+		game.ProcessInstruction(id, instruction.CreateResponse([.. players])).IsSuccess.Should().BeTrue();
+	}
+
+	private static ConfirmationInstruction Confirm(
+		GameService game, Guid id, ModeratorInstructionSemantic semantic)
+	{
+		var instruction = InstructionAssert.ExpectType<ConfirmationInstruction>(
+			game.GetCurrentInstruction(id));
+		instruction.Semantic.Should().Be(semantic);
+		game.ProcessInstruction(id, instruction.CreateResponse()).IsSuccess.Should().BeTrue();
+		return instruction;
+	}
+
+	private static GameService ResumeSleep(
+		GameService game, Guid id, ConfirmationInstruction feedback, int restores)
+	{
+		feedback.PublicAnnouncement.Should().BeNull();
+		feedback.PrivateInstruction.Should().NotBeNullOrWhiteSpace();
+		var sleep = InstructionAssert.ExpectType<ConfirmationInstruction>(
+			game.GetCurrentInstruction(id));
+		sleep.Semantic.Should().Be(PutRoleToSleep);
+		sleep.PrivateInstruction.Should().BeNull();
+		game = ResumePending(game, id, restores);
+
+		var state = game.GetGameStateView(id)!;
+		var history = state.GameHistoryLog.ToArray();
+		Action stale = () => game.ProcessInstruction(id, feedback.CreateResponse());
+		stale.Should().Throw<InvalidOperationException>();
+		Action unrelated = () => game.ProcessInstruction(id, new ModeratorResponse
+		{
+			InstructionId = sleep.InstructionId,
+			Type = ExpectedInputType.PlayerSelection
+		});
+		unrelated.Should().Throw<InvalidOperationException>();
+		game.GetCurrentInstruction(id)!.InstructionId.Should().Be(sleep.InstructionId);
+		state.GameHistoryLog.Should().Equal(history);
+		return game;
+	}
+
+	private static void ResolveDawn(GameService game, Guid id, Guid victim)
+	{
+		var state = game.GetGameStateView(id)!;
+		state.GetCurrentPhase().Should().Be(GamePhase.Dawn);
+		Confirm(game, id, FinishNightActions);
+		var reveal = InstructionAssert.ExpectType<AssignRolesInstruction>(
+			game.GetCurrentInstruction(id));
+		reveal.Semantic.Should().Be(AssignDawnVictimRoles);
+		reveal.SelectableRolesForPlayers.Keys.Should().Equal(victim);
+		game.ProcessInstruction(id, reveal.CreateObservedRoleResponse(new()
+		{
+			[victim] = SimpleVillager
+		})).IsSuccess.Should().BeTrue();
+		game.GetCurrentInstruction(id)!.Semantic.Should().Be(StartDayDebate);
+		state.GetPlayerState(victim).Health.Should().Be(PlayerHealth.Dead);
+		state.GetPlayers().Count(player => player.State.Health == PlayerHealth.Dead)
+			.Should().Be(state.TurnNumber);
+		state.GameHistoryLog.OfType<NightActionLogEntry>()
+			.Should().ContainSingle(entry => entry.ActionType == NightActionType.WerewolfVictimSelection &&
+				entry.TurnNumber == state.TurnNumber)
+			.Which.TargetIds.Should().Equal(victim);
+	}
+}

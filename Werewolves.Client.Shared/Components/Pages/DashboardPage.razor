@@ -4,7 +4,8 @@
 @inject IServiceProvider Services
 @inject IHapticFeedbackService Haptic
 
-<main class="ww-dashboard-shell" inert="@(_showAbandonConfirmation || Game.SavePaused)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
+<main @key="DisplayedInstruction?.InstructionId"
+	  class="ww-dashboard-shell" inert="@(_showAbandonConfirmation || Game.SavePaused)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
 		<button type="button"
 				class="@TabButtonClass(DashboardTab.Roster)"
@@ -76,7 +77,7 @@
 			</div>
 		}
 		<CascadingValue Name="@nameof(HoldButton.ResponseAccepted)" Value="@((bool?)_responseAccepted)">
-			<InstructionRenderer Instruction="_submittedInstruction ?? Game.CurrentInstruction" Roster="RosterEntries" OnResponse="ProcessResponse" />
+			<InstructionRenderer Instruction="DisplayedInstruction" Roster="RosterEntries" OnResponse="ProcessResponse" />
 		</CascadingValue>
 	</section>
 
@@ -204,6 +205,9 @@ else if (_showAbandonConfirmation)
 	private ModeratorInstruction? _submittedInstruction;
 	private bool _responseAccepted;
 	private bool _showAbandonConfirmation;
+
+	// Keep the scroll container through the acceptance flash, then start the next instruction at the top.
+	private ModeratorInstruction? DisplayedInstruction => _submittedInstruction ?? Game.CurrentInstruction;
 
 	protected override void OnInitialized()
 	{

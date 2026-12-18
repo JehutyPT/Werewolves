@@ -130,6 +130,47 @@ public sealed class DashboardBrowserQaTests : PlaywrightTest, IClassFixture<Brow
 	}
 
 	[Fact]
+	public async Task DashboardScenario_ScrolledChoiceKeepsPositionUntilTheNextInstruction()
+	{
+		await using var browser = await Playwright.Chromium.LaunchAsync();
+		var page = await BrowserQaPage.OpenScenarioAsync(browser, _host.DashboardScenarioUri);
+		await page.Locator(BrowserQaCss.PhoneFrameSelector).EvaluateAsync(
+			"frame => { frame.style.width = '320px'; frame.style.height = '568px'; }");
+		await page.GetByTestId(ModeratorUiTestIds.LandingContinueButton).ClickAsync();
+		var shell = page.GetByTestId(ModeratorUiTestIds.DashboardShell);
+		var hold = page.GetByTestId(ModeratorUiTestIds.HoldButton);
+		var options = page.GetByRole(AriaRole.Option);
+		var commit = new LocatorClickOptions { Delay = HoldButtonTimingContract.HoldDurationMs + 50 };
+		await hold.ClickAsync(commit);
+		await Expect(options).ToHaveCountAsync(5);
+
+		// Record the last two seats as the waking wolves.
+		var fourth = options.Nth(3);
+		await fourth.EvaluateAsync("seat => seat.scrollIntoView({ block: 'center' })");
+		var scrolled = await BrowserQaPage.ReadScrollTopAsync(shell);
+		scrolled.Should().BeGreaterThan(0);
+		await fourth.ClickAsync();
+		await options.Last.ClickAsync();
+		await Expect(hold).ToBeEnabledAsync();
+		await fourth.ClickAsync();
+		await Expect(hold).ToBeDisabledAsync();
+		(await BrowserQaPage.ReadScrollTopAsync(shell)).Should().Be(scrolled);
+
+		await fourth.ClickAsync();
+		await Expect(hold).ToBeEnabledAsync();
+		await hold.ClickAsync();
+		await Expect(fourth).ToHaveAttributeAsync(BrowserQaAttributes.AriaSelected, BrowserQaAttributes.AriaTrue);
+		(await BrowserQaPage.ReadScrollTopAsync(shell)).Should().Be(scrolled);
+
+		await hold.ClickAsync(commit);
+		await Expect(options).ToHaveCountAsync(3);
+		var status = await BrowserQaPage.ReadLayoutAsync(page.GetByTestId(ModeratorUiTestIds.DashboardStatusBar));
+		var prompt = await BrowserQaPage.ReadLayoutAsync(page.GetByTestId(ModeratorUiTestIds.InstructionBlock).First);
+		prompt.Y.Should().BeGreaterThan(status.Bottom);
+		(await BrowserQaPage.ReadScrollTopAsync(shell)).Should().Be(0);
+	}
+
+	[Fact]
 	public async Task DashboardScenario_HoldButtonProgressUsesRenderedProductionTiming()
 	{
 		await using var browser = await Playwright.Chromium.LaunchAsync();
