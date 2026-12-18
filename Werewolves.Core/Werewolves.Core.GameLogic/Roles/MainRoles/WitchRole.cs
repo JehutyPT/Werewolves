@@ -92,9 +92,11 @@ internal sealed class WitchRole
 				static (_, _) => { },
 				CreateWakeInstruction,
 				(session, instruction) =>
-					instruction.Semantic ==
-					ModeratorInstructionSemantic.WakeRole &&
-					HasExpectedAffectedActingPlayer(session, instruction),
+					instruction.Semantic == ModeratorInstructionSemantic.WakeRole &&
+					(HasExpectedAffectedActingPlayer(session, instruction) ||
+					 instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(PublicName) ||
+					 instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName) &&
+					 TryResolveBorrowedExecution(session, out _)),
 				ValidateWakeInstruction,
 				(_, _, cursor) => ValidateCallHandoff(cursor),
 				static _ => WitchRoleState.Awake);

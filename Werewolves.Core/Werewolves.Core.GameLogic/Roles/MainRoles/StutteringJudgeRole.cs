@@ -491,10 +491,21 @@ internal sealed class StutteringJudgeRole
 			return false;
 		}
 
-		return TryResolveBorrowedExecution(session, out var borrowedExecution)
-			? instruction.AffectedPlayerIds is { Count: 1 } affectedPlayerIds &&
-			  affectedPlayerIds.Single() == borrowedExecution.Actor.Id
-			: instruction.AffectedPlayerIds == null;
+		if (instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(PublicName))
+		{
+			return true;
+		}
+
+		if (!TryResolveBorrowedExecution(session, out var borrowedExecution))
+		{
+			return instruction.AffectedPlayerIds == null &&
+			       session.TurnNumber == 1 &&
+			       GetLivingHolderIds(session).Count > 0 &&
+			       !HasEstablishedSignal(session);
+		}
+
+		return instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName) ||
+		       instruction.AffectedPlayerIds is [var actorId] && actorId == borrowedExecution.Actor.Id;
 	}
 
 	private bool ClaimsSignalSetup(
@@ -530,8 +541,9 @@ internal sealed class StutteringJudgeRole
 				    instruction.PublicAnnouncement,
 				    GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName)) ||
 			    instruction.PrivateInstruction != null ||
+			    instruction.SoundEffects.Count != 0 ||
 			    instruction.AffectedPlayerIds is not [var borrowedAffectedId] ||
-		    borrowedAffectedId != borrowedExecution.Actor.Id)
+			    borrowedAffectedId != borrowedExecution.Actor.Id)
 			{
 				throw new RoleWorkflowInputRejectionException(
 					GameStrings.ActorBorrowedRolePowerInvalidResponse);
@@ -544,8 +556,11 @@ internal sealed class StutteringJudgeRole
 			    instruction.PublicAnnouncement,
 			    GameStrings.RoleWakesUp.Format(PublicName)) ||
 		    instruction.PrivateInstruction != null ||
+		    instruction.SoundEffects.Count != 0 ||
 		    instruction.AffectedPlayerIds != null ||
-		    GetLivingHolderIds(session).Count == 0)
+		    GetLivingHolderIds(session).Count == 0 ||
+		    session.TurnNumber != 1 ||
+		    HasEstablishedSignal(session))
 		{
 			throw new InvalidOperationException(
 				"The Stuttering Judge wake instruction has invalid workflow context.");

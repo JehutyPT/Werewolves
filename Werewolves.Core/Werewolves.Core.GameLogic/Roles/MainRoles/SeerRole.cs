@@ -559,10 +559,18 @@ internal sealed class SeerRole
 			return false;
 		}
 
-		return TryResolveBorrowedExecution(session, out var borrowedExecution)
-			? instruction.AffectedPlayerIds is { Count: 1 } affectedPlayerIds &&
-			  affectedPlayerIds.Single() == borrowedExecution.ActingPlayer.Id
-			: instruction.AffectedPlayerIds == null;
+		if (instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(PublicName))
+		{
+			return true;
+		}
+
+		if (!TryResolveBorrowedExecution(session, out var borrowedExecution))
+		{
+			return instruction.AffectedPlayerIds == null && GetLivingHolderIds(session).Count > 0;
+		}
+
+		return instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName) ||
+		       instruction.AffectedPlayerIds is [var actorId] && actorId == borrowedExecution.ActingPlayer.Id;
 	}
 
 	private void ValidateWakeInstruction(
@@ -586,7 +594,8 @@ internal sealed class SeerRole
 		    instruction.PrivateInstruction != null ||
 		    instruction.SoundEffects.Count != 0 ||
 		    instruction.AffectedPlayerIds != null ||
-		    GetLivingHolderIds(session).Count == 0)
+		    GetLivingHolderIds(session).Count == 0 ||
+		    CountCheckCommitsThisNight(session, 1) != 0)
 		{
 			throw new InvalidOperationException(
 				"The Seer wake instruction has invalid workflow context.");
