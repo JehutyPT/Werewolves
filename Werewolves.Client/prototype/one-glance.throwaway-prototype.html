@@ -1,0 +1,446 @@
+<!doctype html>
+<!-- Disposable #338. Which screen lets the Moderator look up after one glance?
+     One offline document. ?variant=A list, B story, C village. No game, save, or network. -->
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Um olhar · Protótipo de mesa</title>
+<style>
+* { box-sizing:border-box }
+:root {
+  --bg:#070c12; --panel:#101926; --hi:#172335; --ink:#eaf4fb; --dim:#a4bace;
+  --line:#283849; --mint:#3fe0c8; --wash:#0e3437; --warm:#ffd293;
+  --bottom:calc(68px + env(safe-area-inset-bottom)); --top:env(safe-area-inset-top,0px);
+  font-family:system-ui,sans-serif; color:var(--ink); background:var(--bg)
+}
+body { margin:0; height:100vh; height:100dvh; display:grid; overflow:hidden; place-items:center;
+  padding:var(--top) 0 var(--bottom); background:radial-gradient(ellipse at 38% 36%,#1d3341,#080e16 72%) }
+[hidden] { display:none !important }
+button,select { color:inherit; font:inherit; border:0; cursor:pointer; padding:0; background:none;
+  min-height:44px; font-weight:650; border-radius:10px; -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+button:focus-visible,select:focus-visible { outline:3px solid var(--warm); outline-offset:-3px }
+button:disabled { opacity:.48; cursor:default }
+button:not(:disabled):active { filter:brightness(1.3) }
+svg { flex-shrink:0; vertical-align:middle }
+h1,h2,p { margin:0 }
+p { line-height:1.45 }
+h1,h2 { text-wrap:balance }
+small,.kicker { font-weight:750; font-size:.73em; letter-spacing:.09em; text-transform:uppercase; color:var(--dim) }
+#desk { width:100%; height:100%; min-height:0; display:flex; align-items:center; justify-content:center; gap:clamp(34px,6vw,104px) }
+#device { width:min(100%,390px); height:min(100%,844px); font-size:16px; background:var(--bg);
+  display:flex; flex-direction:column; position:relative; isolation:isolate; overflow:hidden; overflow-wrap:anywhere; container-type:inline-size }
+#device.large { font-size:20px }
+#device.compact { width:min(100%,320px); height:min(100%,568px) }
+@media (min-width:720px) {
+  #device { border-radius:25px; box-shadow:0 0 0 1px #465360,0 20px 50px #01040777 }
+  #options { flex:0 1 304px; min-width:0; max-height:100%; overflow:auto; padding:6px }
+  #settings,#close { display:none }
+}
+@media (max-width:719px) {
+  #device { width:min(100%,470px); height:100% }
+  #options { display:none }
+  #options.open { display:block; position:fixed; z-index:4; inset:0; background:var(--panel);
+    padding:max(24px,var(--top)) 22px 18px; overflow:auto }
+}
+#options h1 { font:normal 2.2rem/1.05 Georgia,serif; margin:9px 0 16px }
+#options p { color:var(--dim); font-size:.95rem; margin:10px 0 }
+#options .kicker { color:var(--mint) }
+#options label { display:block; margin:16px 0 6px; font-size:.9rem; font-weight:bold }
+#options select,#options button { background:var(--hi); border:1px solid #3b5064; padding:8px 10px }
+#options select { width:100%; font-size:.91rem }
+#options .row { display:flex; gap:6px; margin:8px 0 }
+#options .row button { flex:auto; font-size:.88rem }
+#options button[aria-pressed=true] { border-color:var(--mint); background:var(--wash); color:var(--mint) }
+#options #reset { background:none; font-size:.92rem; color:var(--ink); margin:4px 0 }
+#close { width:100%; margin-top:12px }
+#switch { position:fixed; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:2; left:50%; transform:translateX(-50%);
+  display:flex; gap:3px; padding:4px; background:#f7ecd9; color:#152432; align-items:center; border-radius:28px;
+  max-width:calc(100% - 10px); white-space:nowrap; box-shadow:0 4px 22px #0007 }
+#switch button { min-width:44px; border-radius:24px; font-size:22px; background:#13233310 }
+#switch #settings { padding:0 12px; font-size:14px; background:#142335; color:white }
+#variant { text-align:center; min-width:118px; font-size:14px; font-weight:800 }
+.top { display:flex; align-items:center; min-height:49px; gap:4px; padding:2px 10px; border-bottom:1px solid var(--line) }
+.status { display:flex; flex-wrap:wrap; gap:0 7px; flex:auto; align-items:center; padding-left:5px;
+  font-size:.83em; font-weight:700; font-variant-numeric:tabular-nums }
+.status span { font-weight:500; color:var(--dim) }
+.top button { display:flex; align-items:center; justify-content:center; gap:5px; font-size:.83em; min-width:44px }
+#veil { padding:0 9px; color:var(--ink); background:var(--hi) }
+#sound[aria-pressed=true] { color:var(--warm) }
+.tabs { display:flex; gap:5px; margin:5px 10px }
+.tabs button { flex:1 1 0; font-size:.78em; color:var(--dim); background:var(--panel); padding:0 4px; min-width:0 }
+.tabs button[aria-current] { color:var(--mint); background:var(--wash) }
+.scroll { min-height:0; flex:1; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--line) transparent; padding:0 13px 10px }
+.public { padding:11px 1px; border-bottom:1px solid var(--line) }
+.public small,.guide strong,.signal strong { color:var(--mint) }
+.public h2 { font-size:1.34em; line-height:1.15; margin-top:4px; letter-spacing:-.03em }
+.guide { font-size:.94em; margin:11px 0 9px; color:var(--dim) }
+.guide strong { display:block; margin-bottom:2px; font-size:.75em; letter-spacing:.08em; text-transform:uppercase }
+.list { display:grid; gap:4px }
+.person,.reference { display:flex; align-items:center; gap:9px; border-radius:9px; border:1px solid var(--line);
+  padding:8px 10px; background:var(--panel); text-align:left; line-height:1.17; min-height:46px }
+.person .n,.reference .n { color:var(--dim); font:600 .85em ui-monospace,monospace }
+.person .mark { margin-left:auto; color:var(--mint); min-width:15px; text-align:center }
+.person[aria-pressed=true] { border-color:var(--mint); background:var(--wash); color:var(--mint) }
+.person[aria-pressed=true] .n { color:inherit }
+.person.out { opacity:.62; border-style:dashed }
+.person.out .name { text-decoration:line-through }
+.tie { width:100%; margin:0 0 8px; justify-content:center; border-style:dashed }
+.tie .mark:empty { display:none }
+.tie .mark { margin-left:0 }
+.dock { padding:8px 12px 12px; background:var(--bg); border-top:1px solid var(--line); box-shadow:0 -8px 20px #0003; position:relative }
+.summary { display:flex; gap:8px; align-items:center; font-weight:650; margin-bottom:8px; font-size:.91em }
+.summary strong { color:var(--mint); flex:none; font-variant-numeric:tabular-nums }
+.summary span { max-height:4.8em; overflow:auto }
+.primary { display:block; width:100%; background:var(--mint); color:var(--bg); min-height:52px; padding:8px; line-height:1.18 }
+#hold { position:relative; isolation:isolate; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+#hold::before { content:""; position:absolute; inset:0; border-radius:inherit; background:#f9f4e3; z-index:-1;
+  transform-origin:left; transform:scaleX(0) }
+#hold.holding::before { transform:scaleX(1); transition:transform .4s linear }
+#hold:disabled { color:var(--dim); opacity:1; background:var(--hi) }
+.signal { display:grid; gap:12px; padding:17px 13px; margin-top:15px; border:1px solid var(--line); border-radius:14px; background:var(--panel) }
+.signal strong { font-size:1.6em; line-height:1.12 }
+.signal p { color:var(--dim) }
+.signal b { font-size:1.14em }
+.reference { margin:4px 0; min-height:46px; font-weight:600 }
+.reference small { margin-left:auto; text-align:right; font-size:.66em; color:var(--warm) }
+.ref-title { margin:12px 0; font-size:1.4em }
+.back { text-align:left; font-size:.92em; color:var(--mint); padding:0 8px }
+.center { display:flex; flex-direction:column; justify-content:safe center; align-items:center; text-align:center; gap:16px; padding:20px }
+.center p { color:var(--dim) }
+/* B separates the spoken scene and the private controls. */
+.B .tabs button { background:none; border-radius:0; border-bottom:2px solid transparent }
+.B .tabs button[aria-current] { border-color:var(--warm); color:var(--warm) }
+.story { background:linear-gradient(180deg,#0d2232,#1b3146 54%,var(--bg)); padding:12px 18px; position:relative }
+.story svg { width:100%; max-height:35%; min-height:84px }
+.story h2 { font:normal 2em/1.14 Georgia,serif }
+.story small,.B .guide strong,.B .signal strong,.B .summary strong { color:var(--warm) }
+.B .primary { background:var(--warm) }
+.B .list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+.B .list .person { display:grid; grid-template-columns:1fr auto; align-items:start; gap:4px; padding:9px }
+.B .list .name { grid-column:1 / -1; grid-row:2 }
+.B .signal { text-align:center; border:0; background:none; padding:22px 0 }
+.B .signal b { font:normal 1.7em/1.18 Georgia,serif }
+.B .signal strong { font:normal 2em/1.1 Georgia,serif }
+.B .person[aria-pressed=true] { color:var(--warm); border-color:var(--warm); background:#342920 }
+.B .person .mark { color:var(--warm) }
+/* C maps successive seats clockwise from the head of the table. */
+.C .tabs { margin:0 10px; gap:0; order:3; border-top:1px solid var(--line) }
+.C .tabs button { background:none }
+.C .tabs button[aria-current] { background:var(--panel) }
+.C .public { border:0; text-align:center }
+.C .public h2 { font-size:1.2em }
+.C .guide { text-align:center; margin:6px auto 10px }
+.village { position:relative; display:grid; grid-template-columns:1fr 32px 1fr; gap:5px 0; isolation:isolate }
+.village::before { content:""; position:absolute; inset:22px 12% 22px; border:1px solid #3d746d;
+  border-radius:80px; background:linear-gradient(#0e3639,#12202e); z-index:-1 }
+.village::after { content:"↻"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:var(--mint); font-size:1.4em; z-index:-1 }
+.village .person { min-width:0; flex-direction:column; justify-content:center; position:relative; gap:3px; text-align:center; padding:6px 5px;
+  border-radius:17px; min-height:54px }
+.village .person .mark { position:absolute; right:8px; top:5px }
+.village .person.out .mark { position:static; font-size:.75em }
+.C .signal { align-items:center; text-align:center; border:0; background:none; padding:0 }
+.C .signal b { padding:12px; background:var(--wash); border:1px solid var(--mint); border-radius:40px; justify-self:center }
+.C .signal strong { display:flex; flex-direction:column; align-items:center }
+.C .signal strong svg { width:54px; height:54px }
+@container (max-width:340px) {
+  .signal { gap:7px; padding:10px 8px; margin-top:5px }
+  .signal strong { font-size:1.28em }
+  .C .signal strong { flex-direction:row; gap:5px; font-size:1.15em }
+  .C .signal strong svg { width:22px; height:22px }
+  .C .signal b { padding:7px }
+  .B .signal { padding:10px 0 }
+  .B .signal b,.B .signal strong { font-size:1.4em }
+  .tabs button { font-size:.74em }
+  .primary { font-size:.91em }
+}
+#cover { position:fixed; z-index:5; inset:0; display:grid; background:#070c12; place-items:center; align-content:center; gap:20px }
+#cover button { padding:8px 22px; border:1px solid var(--line); background:var(--panel); color:var(--ink); min-height:58px }
+@media (max-height:690px) {
+  .tabs { margin:1px 6px }
+  .dock { padding:6px 10px 8px }
+  .summary { font-size:.85em; margin-bottom:5px }
+  .public { padding:6px 1px }
+}
+</style>
+<body>
+<div id="desk">
+  <aside id="options" aria-label="Opções do ensaio">
+    <div class="kicker">Protótipo · 338</div>
+    <h1>Um olhar e de volta à mesa</h1>
+    <p>Compara os três ecrãs com as mesmas pessoas. Lê a fala, regista o que viste e experimenta ocultar o ecrã.</p>
+    <label for="scene">Situação</label>
+    <select id="scene">
+      <option value="wolves">Primeira chamada dos lobisomens</option>
+      <option value="seer">Sinal à Vidente</option>
+      <option value="vote">Resultado da votação</option>
+    </select>
+    <div class="row">
+      <button id="eight">8 lugares</button><button id="sixteen">16 lugares</button>
+    </div>
+    <div class="row">
+      <button id="large">Texto maior</button><button id="compact">320 × 568</button>
+    </div>
+    <button id="reset">↺ Repetir situação</button>
+    <p id="hint"></p>
+    <p>Ensaios independentes com nomes fictícios. Sem som nem gravação.</p>
+    <button id="close">Voltar ao ensaio</button>
+  </aside>
+  <main id="device" aria-label="Ecrã do moderador"></main>
+</div>
+<nav id="switch" aria-label="Comparar ecrãs">
+  <button id="previous" aria-label="Versão anterior">←</button>
+  <span id="variant" aria-live="polite"></span>
+  <button id="next" aria-label="Versão seguinte">→</button>
+  <button id="settings" aria-controls="options">Ensaio</button>
+</nav>
+<div id="cover" hidden>
+  <small>Ecrã oculto</small>
+  <button id="reveal">Mostrar ecrã</button>
+</div>
+<script>
+const $ = id => document.getElementById(id)
+const names = ['Ana','Bruno','Catarina','Diana Maria dos Santos','Eduardo','Filipe','Gonçalo','Helena de Almeida',
+  'Inês','João','Maria Francisca Rodrigues','Miguel','Nuno Alexandre','Olívia','Pedro','Vasco']
+const variants = { A:'Lista', B:'História', C:'Aldeia' }
+const situations = {
+  wolves: {
+    line:'Lobisomens, acordem e reconheçam-se.',
+    guide:'Quem acordou? Seleciona as duas pessoas.',
+    hint:'Toca em dois nomes e confirma com uma pressão longa. Consegues verificar a escolha sem voltar a percorrer os nomes?'
+  },
+  seer: {
+    line:'Vidente, aguarda o meu sinal.',
+    guide:'Dá o sinal em silêncio, só à Vidente.',
+    hint:'A Vidente já apontou. Verifica o gesto e oculta o ecrã. Quanto tempo precisaste de olhar?'
+  },
+  vote: {
+    line:'Está na hora de votar. À conta de três, apontem.',
+    guide:'Regista quem teve mais votos ou marca o empate.',
+    hint:'Já há um nome escolhido. Experimenta 16 lugares, texto maior e ecrã pequeno. Confere o nome, consulta os jogadores e volta à ação.'
+  }
+}
+let variant = new URL(location.href).searchParams.get('variant')?.toUpperCase()
+if (!Object.hasOwn(variants,variant)) variant='A'
+let scene=$('scene').value, seats=8, muted=false, tab='action', selected=[], tie=false, backstage=false, committed=false
+let position=0, holdTimer, source
+const number = n => String(n).padStart(2,'0')
+const label = n => number(n)+' · '+names[n-1]
+const alive = n => scene!=='vote'||n!==5
+const participants = () => Array.from({length:seats},(_,i)=>i+1)
+const icon = path => '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+const eye = icon('M3 3l18 18M10 5q6-1 12 7l-3 4M5 8l-3 4q6 8 14 6M10 10a3 3 0 004 4')
+const up = icon('M3 11h4v10H3zM7 11c5-4 5-9 5-9s5-1 3 7h5q2 0 1 4l-2 7q0 1-3 1H7')
+function controls(){
+  const audio = muted ? 'M15 9l6 6m0-6l-6 6' : 'M15 9q3 3 0 6M18 5q7 7 0 14'
+  return `<header class="top">
+    <div class="status">${scene==='vote'?'Dia 1':'Noite 1'}<span>${seats-(scene==='vote'?1:0)} vivos</span></div>
+    <button id="sound" aria-label="${muted?'Ativar áudio':'Silenciar áudio'}" aria-pressed="${muted}">
+      ${icon('M2 9h4l5-4v14l-5-4H2z'+audio)}</button>
+    <button id="veil">${eye} Ocultar</button></header>
+    <nav class="tabs" aria-label="Consultar">${[['players','Jogadores'],['action','Ação'],['stats','Estatísticas']].map(([key,title])=>
+      `<button data-tab="${key}" ${tab===key?'aria-current="page"':''}>${title}</button>`).join('')}</nav>`
+}
+function reference(){
+  const content = tab==='players'
+    ? participants().map(n=>`<div class="reference"><span class="n">${number(n)}</span>${names[n-1]}
+        ${!alive(n)?'<small>Eliminado · Aldeão</small>':''}</div>`).join('')
+    : `<div class="reference">${seats} jogadores</div><div class="reference">${scene==='vote'?'1 eliminação ao amanhecer · Eduardo':'Sem eliminações'}</div>`
+  return `<section class="scroll"><h2 class="ref-title">${tab==='players'?'Ordem dos lugares':'Estatísticas'}</h2>${content}</section>
+    <div class="dock"><button class="primary" data-tab="action">Voltar à ação</button></div>`
+}
+const publicLine = () => `<div class="public"><small>Em voz alta</small><h2>${situations[scene].line}</h2></div>`
+const guide = () => `<div class="guide"><strong>Só para ti</strong>${situations[scene].guide}</div>`
+const signal = () => `<div class="signal"><b>${label(2)}</b><strong>${up} Polegar para cima</strong><p>A pessoa indicada pela Vidente acordou com os lobisomens.</p></div>`
+function person(n,placement=''){
+  const blocked=scene==='wolves'&&selected.length===2&&!selected.includes(n)
+  return `<button data-seat="${n}" class="person${alive(n)?'':' out'}" ${placement} aria-pressed="${selected.includes(n)}" ${alive(n)&&!blocked?'':'disabled'}>
+    <span class="n">${number(n)}</span><span class="name">${names[n-1]}</span>
+    <span class="mark">${alive(n)?(selected.includes(n)?'✓':''):'Fora'}</span></button>`
+}
+function choices(spatial=false){
+  if(scene==='seer') return signal()
+  const draw = scene==='vote' ? `<button class="person tie" id="tie" aria-pressed="${tie}">Empate<span class="mark">${tie?'✓':''}</span></button>` : ''
+  if(!spatial) return draw+'<div class="list">'+participants().map(n=>person(n)).join('')+'</div>'
+  const table=participants().map(n=>{
+    const row=Math.min(n,seats+2-n)
+    const col=n===1||n===seats/2+1?'1/-1':n<=seats/2?3:1
+    return person(n,`style="grid-row:${row};grid-column:${col};${col==='1/-1'?'width:53%;justify-self:center':''}"`)
+  })
+  return draw+'<div class="village">'+table.join('')+'</div>'
+}
+function recap(){
+  if(scene==='seer') return ''
+  const count=scene==='wolves'?2:1
+  const draft=tie?'Empate':selected.map(label).join(' · ')||'Sem seleção'
+  return `<div class="summary" aria-live="polite"><strong>${tie?'✓':selected.length+' de '+count}</strong><span>${draft}</span></div>`
+}
+function commitButton(){
+  const ready=scene==='seer'||tie||selected.length===(scene==='wolves'?2:1)
+  return `<button class="primary" id="hold" ${ready?'':'disabled'}>Mantém premido para confirmar</button>`
+}
+function VariantA(){
+  return `<section class="scroll">${publicLine()}${guide()}${choices()}</section><div class="dock">${recap()}${commitButton()}</div>`
+}
+function VariantB(){
+  if(!backstage) return `<section class="scroll center story">
+    <svg aria-hidden="true" viewBox="0 0 300 160" fill="#ffd293">
+      ${scene==='vote'?'<circle cx="158" cy="68" r="44"/>':'<path d="M167 21a44 44 0 1 0 31 66 44 44 0 0 1-31-66"/><path d="M49 44l2-7 2 7 7 2-7 2-2 7-2-7-7-2zM232 18l1-5 2 5 5 2-5 1-2 6-1-6-6-1z"/>'}
+      <path fill="#355266" d="M0 113L64 66l47 38 14-8 43 23 68-55 64 43v49H0Z"/>
+      <path fill="#101926" d="M0 112l55 8 22-21 17 18 18 4V85l9-29 9 29v39l16-4 16-17 16 17 12-1 13-16 13 13 84-10v54H0Z"/>
+      <path d="M119 92h4v12h-4zM76 117h4v5h-4zM159 120h6v5h-6zM203 118h4v5h-4z"/>
+      <path fill="#070c12" d="M0 121l109 17 75-8 116-6v36H0Z"/>
+    </svg>
+    <small>Em voz alta</small><h2>${situations[scene].line}</h2></section>
+    <div class="dock"><button class="primary" id="stage">Abrir em privado →</button></div>`
+  return `<section class="scroll"><button class="back" id="stage">← Voltar à fala</button>
+    ${guide()}${choices()}</section><div class="dock">${recap()}${commitButton()}</div>`
+}
+function VariantC(){
+  return `<section class="scroll">${publicLine()}${guide()}${choices(true)}</section><div class="dock">${recap()}${commitButton()}</div>`
+}
+function receipt(){
+  return `<section class="scroll center"><small>Só para ti · Ensaio</small><h2>✓ Resposta registada</h2>
+    <p>${scene==='seer'?'Sinal confirmado':tie?'Empate':selected.map(label).join(' · ')}</p>
+    <button class="primary" id="again">Repetir situação</button></section>`
+}
+function render(scroll=0){
+  cancelHold()
+  const focus=document.activeElement
+  const device=$('device')
+  device.classList.remove('A','B','C')
+  device.classList.add(variant)
+  $('variant').textContent=variant+' · '+variants[variant]
+  $('hint').textContent=situations[scene].hint
+  $('device').innerHTML=controls()+(tab!=='action'?reference():committed?receipt():({A:VariantA,B:VariantB,C:VariantC})[variant]())
+  for(const [key,value] of Object.entries({eight: seats===8,sixteen: seats===16,large:device.classList.contains('large'),compact:device.classList.contains('compact')})){
+    $(key).setAttribute('aria-pressed',String(value))
+  }
+  if($('hold')) bindHold($('hold'))
+  device.querySelector('.scroll').scrollTop=scroll
+  if(!focus.isConnected){
+    const same=focus.dataset.seat ? device.querySelector('[data-seat="'+focus.dataset.seat+'"]') : $(focus.id)
+    ;(same||device.querySelector('[aria-current]')).focus({preventScroll:true})
+  }
+}
+function cancelHold(){
+  clearTimeout(holdTimer)
+  $('hold')?.classList.remove('holding')
+  source=null
+}
+function bindHold(button){
+  function begin(id){
+    if(source!=null || button.disabled) return
+    source=id
+    button.classList.add('holding')
+    holdTimer=setTimeout(()=>{
+      committed=true
+      render()
+    },400)
+  }
+  button.oncontextmenu=e=>e.preventDefault()
+  button.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary||button.disabled) return
+    e.preventDefault()
+    button.setPointerCapture(e.pointerId)
+    begin(e.pointerId)
+  }
+  button.onpointermove=e=>{
+    if(e.pointerId!==source) return
+    const box=button.getBoundingClientRect()
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom) cancelHold()
+  }
+  button.onpointerup=button.onpointercancel=button.onlostpointercapture=cancelHold
+  button.onblur=cancelHold
+  button.onkeydown=e=>{
+    if(e.key===' '||e.key==='Enter'){
+      e.preventDefault()
+      if(!e.repeat) begin('key')
+    }
+  }
+  button.onkeyup=e=>{if(e.key===' '||e.key==='Enter') cancelHold()}
+}
+function reset(){
+  scene=$('scene').value
+  tab='action'
+  selected=scene==='vote'?[seats===8?8:11]:[]
+  tie=backstage=committed=false
+  position=0
+  render()
+}
+function cycle(change){
+  variant='ABC'[('ABC'.indexOf(variant)+change+3)%3]
+  const url=new URL(location.href)
+  url.searchParams.set('variant',variant)
+  history.replaceState(null,'',url)
+  position=0
+  render()
+}
+function conceal(on){
+  cancelHold()
+  $('desk').hidden=$('switch').hidden=on
+  $('cover').hidden=!on
+  if(on) $('reveal').focus()
+  else $('veil').focus({preventScroll:true})
+}
+$('device').onclick=e=>{
+  const button=e.target.closest('button')
+  if(!button||button.disabled) return
+  const scroll=$('device').querySelector('.scroll').scrollTop
+  const {seat,tab:nextTab}=button.dataset
+  if(nextTab){
+    if(tab==='action') position=scroll
+    tab=nextTab
+    render(tab==='action'?position:0)
+  } else if(seat){
+    const n=Number(seat)
+    if(selected.includes(n)) selected=selected.filter(x=>x!==n)
+    else if(scene==='vote') selected=[n]
+    else if(selected.length<2) selected=[...selected,n].sort((a,b)=>a-b)
+    tie=false
+    render(scroll)
+  } else if(button.id==='tie'){
+    tie=!tie
+    selected=[]
+    render(scroll)
+  } else if(button.id==='stage'){
+    backstage=!backstage
+    render()
+  } else if(button.id==='sound'){
+    muted=!muted
+    render(scroll)
+  } else if(button.id==='veil') conceal(true)
+  else if(button.id==='again') reset()
+}
+$('scene').onchange=reset
+$('reset').onclick=reset
+$('eight').onclick=()=>{if(seats!==8){seats=8;reset()}}
+$('sixteen').onclick=()=>{if(seats!==16){seats=16;reset()}}
+for(const size of ['large','compact']) $(size).onclick=()=>{$('device').classList.toggle(size);render()}
+$('previous').onclick=()=>cycle(-1)
+$('next').onclick=()=>cycle(1)
+$('reveal').onclick=()=>conceal(false)
+function options(open){
+  cancelHold()
+  $('options').classList.toggle('open',open)
+  $('device').inert=$('switch').inert=open
+  $(open?'scene':'settings').focus()
+}
+$('settings').onclick=()=>options(true)
+$('close').onclick=()=>options(false)
+matchMedia('(min-width:720px)').onchange=()=>options(false)
+document.onkeydown=e=>{
+  if(!$('cover').hidden||e.altKey||e.ctrlKey||e.metaKey) return
+  if(e.target.matches('input,textarea,select')||e.target.isContentEditable) return
+  if($('options').classList.contains('open')){
+    if(e.key==='Escape') options(false)
+  } else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    cycle(e.key==='ArrowLeft'?-1:1)
+  } else if(e.key==='Escape') conceal(true)
+}
+window.onblur=cancelHold
+document.onvisibilitychange=()=>{if(document.hidden) conceal(true)}
+reset()
+</script>
+</body></html>
