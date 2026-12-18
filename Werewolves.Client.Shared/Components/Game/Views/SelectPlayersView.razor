@@ -35,7 +35,8 @@
 </ul>
 
 <footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
-	<HoldButton Label="@ClientStrings.SelectPlayers_SubmitButton"
+	<HoldButton @key="_holdVersion"
+				Label="@ClientStrings.SelectPlayers_SubmitButton"
 				Disabled="@(!_state.CanSubmit)"
 				OnHoldComplete="HandleSubmit" />
 </footer>
@@ -43,6 +44,7 @@
 @code {
 	private SelectPlayersInputState _state = null!;
 	private Guid? _instructionId;
+	private int _holdVersion;
 
 	[Parameter, EditorRequired]
 	public SelectPlayersInstruction Instruction { get; set; } = default!;
@@ -76,7 +78,7 @@
 	{
 		if (_state.ToggleSelection(playerId))
 		{
-			StateHasChanged();
+			_holdVersion++;
 		}
 	}
 
@@ -84,7 +86,7 @@
 	{
 		if (_state.SelectEmptySelection())
 		{
-			StateHasChanged();
+			_holdVersion++;
 		}
 	}
 

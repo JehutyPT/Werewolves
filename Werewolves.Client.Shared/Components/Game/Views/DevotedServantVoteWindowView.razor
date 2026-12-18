@@ -22,12 +22,15 @@
 </ul>
 
 <footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
-	<HoldButton Label="@SubmitLabel"
+	<HoldButton @key="_holdVersion"
+				Label="@SubmitLabel"
 				OnHoldComplete="HandleSubmit" />
 </footer>
 
 @code {
 	private SelectPlayersInputState _state = null!;
+	private Guid? _instructionId;
+	private int _holdVersion;
 
 	[Parameter, EditorRequired]
 	public DevotedServantVoteWindowInstruction Instruction { get; set; } = default!;
@@ -40,6 +43,12 @@
 
 	protected override void OnParametersSet()
 	{
+		if (_instructionId == Instruction.InstructionId)
+		{
+			return;
+		}
+
+		_instructionId = Instruction.InstructionId;
 		_state = new SelectPlayersInputState(
 			Roster,
 			Instruction.SelectablePlayerIds,
@@ -50,7 +59,7 @@
 	{
 		if (_state.ToggleSelection(playerId))
 		{
-			StateHasChanged();
+			_holdVersion++;
 		}
 	}
 

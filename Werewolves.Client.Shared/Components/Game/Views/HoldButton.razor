@@ -8,7 +8,7 @@
 	<button type="button"
 			class="ww-btn-hold"
 			data-testid="@ModeratorUiTestIds.HoldButton"
-			disabled="@Disabled"
+			disabled="@IsDisabled"
 			aria-label="@ClientStrings.Common_HoldToConfirm"
 			@onpointerdown="HandlePointerDown"
 			@onpointerup="HandlePointerUp"
@@ -48,11 +48,15 @@
 	[CascadingParameter(Name = nameof(ResponseAccepted))]
 	public bool? ResponseAccepted { get; set; }
 
+	[CascadingParameter(Name = nameof(ActionHidden))]
+	internal bool ActionHidden { get; set; }
+
+	private bool IsDisabled => Disabled || ActionHidden;
 	private bool IsComplete => ResponseAccepted ?? _isComplete;
 
 	protected override void OnParametersSet()
 	{
-		if (Disabled && _isHolding)
+		if (IsDisabled && _isHolding)
 		{
 			HandlePointerCancel();
 		}
@@ -60,7 +64,7 @@
 
 	private string HoldClass =>
 		IsComplete ? "is-complete" :
-		Disabled ? "" :
+		IsDisabled ? "" :
 		_isHolding ? "is-holding" : "";
 
 	private string DisplayLabel =>
@@ -68,7 +72,7 @@
 
 	private async Task HandlePointerDown()
 	{
-		if (Disabled || ResponseAccepted == true) return;
+		if (IsDisabled || ResponseAccepted == true) return;
 
 		CancelPendingHold();
 		var holdSequence = ++_holdSequence;
@@ -100,7 +104,7 @@
 
 	private async Task HandlePointerUp()
 	{
-		if (_isDisposed || Disabled) return;
+		if (_isDisposed || IsDisabled) return;
 
 		var elapsed = Timing.GetElapsedTime(_holdStartedAtTimestamp);
 		await ApplyHoldResultAsync(_holdGate.ReleaseAfter(elapsed));

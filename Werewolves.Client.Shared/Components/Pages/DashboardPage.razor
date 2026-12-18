@@ -77,7 +77,9 @@
 			</div>
 		}
 		<CascadingValue Name="@nameof(HoldButton.ResponseAccepted)" Value="@((bool?)_responseAccepted)">
-			<InstructionRenderer Instruction="DisplayedInstruction" Roster="RosterEntries" OnResponse="ProcessResponse" />
+			<CascadingValue Name="@nameof(HoldButton.ActionHidden)" Value="@ActionHidden">
+				<InstructionRenderer Instruction="DisplayedInstruction" Roster="RosterEntries" OnResponse="ProcessResponse" />
+			</CascadingValue>
 		</CascadingValue>
 	</section>
 
@@ -250,10 +252,11 @@ else if (_showAbandonConfirmation)
 		_activeTab = tab;
 	}
 
+	private bool ActionHidden => _activeTab != DashboardTab.Action || _showAbandonConfirmation || Game.SavePaused;
+
 	private async Task ProcessResponse(ModeratorResponse response)
 	{
-		if (_activeTab != DashboardTab.Action || _showAbandonConfirmation || Game.SavePaused ||
-			_submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
+		if (ActionHidden || _submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
 		{
 			return;
 		}
