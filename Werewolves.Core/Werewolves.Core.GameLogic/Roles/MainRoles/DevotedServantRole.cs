@@ -60,12 +60,6 @@ internal sealed class DevotedServantRole
 			return EliminationCascadeReactionResult.Complete();
 		}
 
-		var selectablePlayerIds = GetSelectablePlayerIds(session, target.Id);
-		if (selectablePlayerIds.Count == 0)
-		{
-			return EliminationCascadeReactionResult.Complete();
-		}
-
 		var committedSelfReveal = GameSessionQueries
 			.GetCommittedDevotedServantPublicSelfRevealForTarget(
 				session,
@@ -79,6 +73,7 @@ internal sealed class DevotedServantRole
 				input);
 		}
 
+		var selectablePlayerIds = GetSelectablePlayerIds(session, target.Id);
 		if (session.Execution.PendingInstruction is
 			DevotedServantVoteWindowInstruction pending)
 		{
@@ -107,6 +102,13 @@ internal sealed class DevotedServantRole
 				throw new InvalidOperationException(
 					"The Devoted Servant actor is not eligible for this Vote.");
 			}
+			// The self-reveal will reserve the Servant card before the private exchange.
+			if (!GetPossiblePrintedRoles(session, target)
+				.Any(role => role != MainRoleType.DevotedServant))
+			{
+				throw new InvalidOperationException(
+					"The Vote Target has no possible Character Card for the Devoted Servant.");
+			}
 			var actor = session.GetPlayer(actorId);
 			var resourceIdentity = CreateResourceIdentity(session, actor);
 			if (!IsUseAvailable(session, actor, resourceIdentity) ||
@@ -126,6 +128,11 @@ internal sealed class DevotedServantRole
 					target.Id);
 			return EliminationCascadeReactionResult.NeedInput(
 				CreateAcquiredCardInstruction(session, committed));
+		}
+
+		if (selectablePlayerIds.Count == 0)
+		{
+			return EliminationCascadeReactionResult.Complete();
 		}
 
 		return EliminationCascadeReactionResult.NeedInput(
@@ -174,6 +181,8 @@ internal sealed class DevotedServantRole
 			input.AssignedPlayerRoles is not { Count: 1 } assignments ||
 			!assignments.TryGetValue(target.Id, out var observedPrintedRole) ||
 			!pending.SelectableRolesForPlayers[target.Id]
+				.Contains(observedPrintedRole) ||
+			!GetPossiblePrintedRoles(session, target)
 				.Contains(observedPrintedRole))
 		{
 			throw new InvalidOperationException(
@@ -200,20 +209,22 @@ internal sealed class DevotedServantRole
 		return EliminationCascadeReactionResult.Complete();
 	}
 
+	private static IReadOnlyList<MainRoleType> GetPossiblePrintedRoles(
+		GameSession session,
+		IPlayer player) =>
+		RoleFactionKnowledge.GetEstablishedRole(player) is { } known
+			? [known]
+			: RoleFactionKnowledge.GetPossibleRoles(session, player.Id);
+
 	private static AssignRolesInstruction CreateAcquiredCardInstruction(
 		GameSession session,
 		DevotedServantPublicSelfRevealCommittedLogEntry committed)
 	{
 		var target = session.GetPlayer(committed.VoteTargetId);
-		var knownPrintedRole = RoleFactionKnowledge.GetEstablishedRole(target);
-		IReadOnlyList<MainRoleType> roles =
-			knownPrintedRole is { } knownRole
-			? new[] { knownRole }
-			: GameSessionQueries.GetUnassignedRoles(session);
 		return new AssignRolesInstruction(
 			ModeratorInstructionSemantic.RecordDevotedServantAcquiredCard,
 			playersForAssignment: ImmutableHashSet.Create(target.Id),
-			rolesForAssignment: roles,
+			rolesForAssignment: GetPossiblePrintedRoles(session, target),
 			privateInstruction:
 				GameStrings.DevotedServantAcquiredCardInstruction,
 			affectedPlayerIds: [committed.ActingPlayerId, target.Id]);
@@ -299,7 +310,10 @@ internal sealed class DevotedServantRole
 			.Where(player =>
 				player.Id != voteTargetId &&
 				player.State.Health == PlayerHealth.Alive &&
+				player.State.PubliclyRevealedRole is null &&
 				!player.State.HasStatusEffect(StatusEffectTypes.Lovers))
+			.Where(player => GetPossiblePrintedRoles(session, player)
+				.Contains(MainRoleType.DevotedServant))
 			.Select(player => player.Id)
 			.ToHashSet();
 
