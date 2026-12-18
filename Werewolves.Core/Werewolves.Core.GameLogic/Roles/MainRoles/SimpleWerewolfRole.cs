@@ -86,7 +86,7 @@ internal class SimpleWerewolfRole
 				static (session, instruction) =>
 					instruction.Semantic ==
 					ModeratorInstructionSemantic.WakeRole &&
-					HasExpectedAffectedWerewolfAgents(session, instruction),
+					HasExpectedWakeShape(session, instruction),
 				ValidateWakeInstruction,
 				ValidateAcceptedObservationHandoff,
 				static _ =>
@@ -501,11 +501,20 @@ internal class SimpleWerewolfRole
 		}
 	}
 
+	private static bool HasExpectedWakeShape(GameSession session, ModeratorInstruction instruction) =>
+		instruction.PublicAnnouncement ==
+			GameStrings.RoleHoldersWakeUp.Format(GameStrings.WerewolvesGroupName) &&
+		HasExpectedAffectedWerewolfAgents(session, instruction);
+
 	private static void ValidateWakeInstruction(
 		GameSession session,
 		ConfirmationInstruction instruction)
 	{
-		if (!HasExpectedAffectedWerewolfAgents(session, instruction))
+		if (!HasExpectedWakeShape(session, instruction) ||
+		    instruction.SoundEffects.Count != 0 ||
+		    instruction.PrivateInstruction != null &&
+		    (instruction.PrivateInstruction != GameStrings.LittleGirlOpeningGuidance ||
+		     !LittleGirlRole.TryCreateSpyingAttempt(session, out _)))
 		{
 			throw new InvalidOperationException(
 				"The Werewolf collective wake has invalid workflow context.");
@@ -531,7 +540,9 @@ internal class SimpleWerewolfRole
 		GameSession session,
 		ConfirmationInstruction instruction)
 	{
-		if (!HasExpectedAffectedWerewolfAgents(session, instruction))
+		if (!HasExpectedAffectedWerewolfAgents(session, instruction) ||
+		    GetLivingKnownNonAgents(session).Count > 0 &&
+		    HasExpectedVictimBoundary(session, expected: false))
 		{
 			throw new InvalidOperationException(
 				"The Werewolf collective sleep has invalid workflow context.");
@@ -615,7 +626,7 @@ internal class SimpleWerewolfRole
 		return hasAcceptedGroup && acceptedAgentIds.SetEquals(knownAgentIds);
 	}
 
-	private static bool HasExpectedVictimBoundary(
+	internal static bool HasExpectedVictimBoundary(
 		GameSession session,
 		bool expected)
 	{
@@ -666,7 +677,7 @@ internal class SimpleWerewolfRole
 			.WithHealth(PlayerHealth.Alive)
 			.ToArray();
 
-	private static bool TryGetKnownLivingWerewolfAgents(
+	internal static bool TryGetKnownLivingWerewolfAgents(
 		GameSession session,
 		out IReadOnlyList<IPlayer> agents)
 	{
@@ -702,7 +713,7 @@ internal class SimpleWerewolfRole
 		return agents;
 	}
 
-	private static bool HasExpectedAffectedWerewolfAgents(
+	internal static bool HasExpectedAffectedWerewolfAgents(
 		GameSession session,
 		ModeratorInstruction pendingInstruction) =>
 		TryGetKnownLivingWerewolfAgents(session, out var agents) &&

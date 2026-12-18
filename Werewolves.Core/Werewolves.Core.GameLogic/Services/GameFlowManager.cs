@@ -2652,6 +2652,34 @@ internal static class GameFlowManager
         }
 
         var role = (MainRoleType)listener;
+        if (role == SimpleWerewolf)
+        {
+            // The collective belongs to the Agents, even without a printed Simple Werewolf.
+            return !SimpleWerewolfRole.TryGetKnownLivingWerewolfAgents(session, out var agents) ||
+                   agents.Count > 0;
+        }
+
+        // Earlier calls still take precedence over a later Night's wake.
+        if (session.TurnNumber > 1)
+        {
+            if (role is WildChild or WolfHound or BearTamer)
+            {
+                return false;
+            }
+
+            if (role is TwoSisters or ThreeBrothers &&
+                admissions.TryGetListenerFactory(listener, out var siblingFactory) &&
+                session.GetOrCreateListener(listener, siblingFactory) is CardinalityRoleHolderNightHookListener siblings)
+            {
+                return siblings.IsSleepCadence(session);
+            }
+
+            if (role is Cupid or StutteringJudge)
+            {
+                return session.GetModeratorActiveActorBorrowedRolePowerActivation()?.SourceRole == role;
+            }
+        }
+
         if (GameSessionQueries.GetExpectedLivingRoleHolderCount(session, role) == 0 &&
             session.GetModeratorActiveActorBorrowedRolePowerActivation()?.SourceRole != role)
         {
@@ -2811,19 +2839,73 @@ internal static class GameFlowManager
 			    }
 		    }
 
-		    continuation ??= pendingInstruction is ConfirmationInstruction
+		    if (continuation == null)
+		    {
+			    // An Actor spend or protection can leave a stable wake for the same
+			    // Player's collective or individual call. Whatever Role call is
+			    // pending, even without its audience, only the next call in Night
+			    // order may own it.
+			    var previous = IsNightStartSubPhase(execution) &&
+			                   session.TurnNumber > 1 &&
+			                   pendingInstruction is not StartGameConfirmationInstruction &&
+			                   SimpleWerewolfRole.TryGetKnownLivingWerewolfAgents(session, out var agents) &&
+			                   agents.Count > 0
+				    ? session.GameHistoryLog.LastOrDefault() switch
+				    {
+					    ActorSetupCardSpendCommittedLogEntry spend
+						    when spend.TurnNumber == session.TurnNumber && spend.CurrentPhase == GamePhase.Night => Actor,
+					    _ when DefenderRole.HasLatestCommittedProtection(session) => Defender,
+					    _ => (MainRoleType?)null
+				    }
+				    : null;
+			    if (previous is { } source)
 			    {
-				    Semantic: ModeratorInstructionSemantic.PutRoleToSleep
-			    } &&
-			    session.GetModeratorActiveActorBorrowedRolePowerActivation() is
-				    { } actorActivation
-				    ? ResolvePendingInstructionContinuation(
+				    if (source == Actor && !ActorRole.TryResolveCommittedSetupCardSpend(session, out _))
+				    {
+					    throw new InvalidOperationException(GameStrings.ActorBorrowedRolePowerInvalidResponse);
+				    }
+
+				    // Refuse a malformed cue here, before its owner can name it.
+				    var next = pendingInstruction is not ConfirmationInstruction &&
+				               pendingInstruction.Semantic is ModeratorInstructionSemantic.WakeRole or
+					               ModeratorInstructionSemantic.PutRoleToSleep
+					    ? null
+					    : NextNightCall(session, Listener(source), admissions);
+				    continuation = next == null ? null : ResolvePendingInstructionContinuation(
+					    next, NightMainActionLoop, session, pendingInstruction, admissions);
+				    if (continuation == null)
+				    {
+					    throw new InvalidOperationException(
+						    session.GetModeratorActiveActorBorrowedRolePowerActivation() != null
+							    ? GameStrings.ActorBorrowedRolePowerInvalidResponse
+							    : "The pending instruction does not belong to the next Night call.");
+				    }
+
+				    // A Defender sleep after the spend must not skip a possible protection.
+				    if (next is { } call && call == Listener(Defender) &&
+				        pendingInstruction.Semantic == ModeratorInstructionSemantic.PutRoleToSleep &&
+				        admissions.TryGetListenerFactory(call, out var defenderFactory) &&
+				        session.GetOrCreateListener(call, defenderFactory) is DefenderRole defender)
+				    {
+					    defender.ValidateRecoveredSleepHasNoChoice(session);
+				    }
+			    }
+			    else if (pendingInstruction is ConfirmationInstruction
+			             {
+				             Semantic: ModeratorInstructionSemantic.PutRoleToSleep
+			             } &&
+			             session.GetModeratorActiveActorBorrowedRolePowerActivation() is
+				             { } actorActivation)
+			    {
+				    continuation = ResolvePendingInstructionContinuation(
 					    Listener(actorActivation.SourceRole),
 					    NightMainActionLoop,
 					    session,
 					    pendingInstruction,
-					    admissions)
-				    : null;
+					    admissions);
+			    }
+		    }
+
 		    continuation ??= ResolvePendingInstructionContinuation(
 			    session,
 			    pendingInstruction,
@@ -2836,6 +2918,18 @@ internal static class GameFlowManager
 		    if (continuation == null)
 		    {
 			    return;
+		    }
+
+		    var listeners = HookListeners[NightMainActionLoop];
+		    if (continuation.Value.ActiveSubPhaseStage == NightMainActionLoop.ToString() &&
+		        pendingInstruction.Semantic is (ModeratorInstructionSemantic.WakeRole or
+		            ModeratorInstructionSemantic.SelectWerewolfVictim) &&
+		        listeners.IndexOf(continuation.Value.Listener) <= listeners.IndexOf(Listener(SimpleWerewolf)) &&
+		        SimpleWerewolfRole.HasExpectedAffectedWerewolfAgents(session, pendingInstruction) &&
+		        !SimpleWerewolfRole.HasExpectedVictimBoundary(session, expected: false))
+		    {
+			    throw new InvalidOperationException(
+				    "An earlier Night call cannot reopen after the collective chooses a victim.");
 		    }
 
 		    session.RestoreTransientContinuation(

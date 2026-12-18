@@ -239,6 +239,38 @@ internal sealed class DefenderRole
 			input,
 			session.Execution.GetCurrentListenerState<DefenderRoleState>(Id));
 
+	internal static bool HasLatestCommittedProtection(GameSession session)
+	{
+		if (GameSessionQueries.IsLatestNightCheck(session, NightActionType.DefenderProtect))
+		{
+			if (GameSessionQueries.GetOrderedNightActionsThisNight(session, [NightActionType.DefenderProtect])
+			    is not [RecurringRolePowerCommittedLogEntry protection])
+			{
+				throw new InvalidOperationException(
+					"The wake after protection requires one owned Defender action.");
+			}
+
+			ValidateCommittedProtection(session, protection);
+			return true;
+		}
+
+		if (!GameSessionQueries.IsLatestBorrowedNightCheck(
+			    session, session.GetActorBorrowedDefenderProtectionCommits()))
+		{
+			return false;
+		}
+
+		if (!TryResolveBorrowedExecution(session, out var execution) ||
+		    GetBorrowedProtectionCommitsThisNight(session, execution).ToArray() is not [var borrowed])
+		{
+			throw new InvalidOperationException(
+				GameStrings.ActorBorrowedRolePowerInvalidResponse);
+		}
+
+		ValidateCommittedBorrowedProtection(session, execution, borrowed);
+		return true;
+	}
+
 	internal static bool TryValidateCommittedRecoveryBoundary(
 		GameSession session,
 		ModeratorInstruction? startingInstruction,
@@ -431,7 +463,13 @@ internal sealed class DefenderRole
 					"Defender identification requires a Player selection."));
 		}
 
-		var execution = ResolveExecution(session);
+		return CanProtect(session, ResolveExecution(session))
+			? targetSelectionWait.Execute(session, input)
+			: sleepWait.Execute(session, input);
+	}
+
+	private bool CanProtect(GameSession session, ExecutionContext execution)
+	{
 		var attempt = execution.BorrowedUse?.CreateAttempt() ??
 			new RolePowerAttempt(
 				session,
@@ -443,9 +481,7 @@ internal sealed class DefenderRole
 		return availability.AvailabilityResult.IsAvailable &&
 		       GetEligibleTargets(
 			       session,
-			       CreatePowerIdentity(execution)).Count > 0
-			? targetSelectionWait.Execute(session, input)
-			: sleepWait.Execute(session, input);
+			       CreatePowerIdentity(execution)).Count > 0;
 	}
 
 	private HookListenerActionResult CommitTargetSelection(
@@ -600,6 +636,14 @@ internal sealed class DefenderRole
 		GameSession session,
 		ConfirmationInstruction instruction)
 	{
+		if (CountProtectionCommitsThisNight(session, 1) != 0)
+		{
+			throw new RoleWorkflowInputRejectionException(
+				TryResolveBorrowedExecution(session, out _)
+					? GameStrings.ActorBorrowedRolePowerInvalidResponse
+					: "The Defender cannot wake again after protecting a Player this Night.");
+		}
+
 		if (TryResolveBorrowedExecution(session, out var borrowedExecution))
 		{
 			ValidateBorrowedWake(borrowedExecution, instruction);
@@ -621,6 +665,14 @@ internal sealed class DefenderRole
 		SelectPlayersInstruction instruction)
 	{
 		var execution = ResolveExecution(session);
+		if (CountProtectionCommitsThisNight(session, 1) != 0)
+		{
+			throw new RoleWorkflowInputRejectionException(
+				execution.IsBorrowed
+					? GameStrings.ActorBorrowedRolePowerInvalidResponse
+					: "Only one Defender protection may be committed per Night.");
+		}
+
 		if (execution.IsBorrowed)
 		{
 			ValidateBorrowedSelectionInstruction(
@@ -657,6 +709,20 @@ internal sealed class DefenderRole
 		{
 			throw new InvalidOperationException(
 				"The Defender replayable sleep has invalid workflow context.");
+		}
+	}
+
+	// Recovery only: live dispatch evaluates availability once, before the sleep.
+	internal void ValidateRecoveredSleepHasNoChoice(GameSession session)
+	{
+		var execution = ResolveExecution(session);
+		if (CountProtectionCommitsThisNight(session, 1) == 0 &&
+		    CanProtect(session, execution))
+		{
+			throw new InvalidOperationException(
+				execution.IsBorrowed
+					? GameStrings.ActorBorrowedRolePowerInvalidResponse
+					: "The Defender must choose a protection before sleeping.");
 		}
 	}
 
@@ -983,7 +1049,7 @@ internal sealed class DefenderRole
 	{
 		var borrowedUse = execution.BorrowedUse ??
 			throw new InvalidOperationException(
-				"No active Actor borrowed Defender Role Power is available.");
+				GameStrings.ActorBorrowedRolePowerInvalidResponse);
 		var expectedPowerIdentity = borrowedUse.PowerIdentity;
 		var publicMarker = committedProtection.PublicMarkerLogIndex >= 0
 			? session.GameHistoryLog.ElementAtOrDefault(
@@ -997,7 +1063,7 @@ internal sealed class DefenderRole
 		    marker.CurrentPhase != committedProtection.CurrentPhase)
 		{
 			throw new InvalidOperationException(
-				"The Actor borrowed Defender recovery boundary requires one correlated private protection commit and sanitized public marker.");
+				GameStrings.ActorBorrowedRolePowerInvalidResponse);
 		}
 
 		var actor = session.GetPlayer(expectedPowerIdentity.ActingPlayerId);
@@ -1007,7 +1073,7 @@ internal sealed class DefenderRole
 			    committedProtection.TargetPlayerId))
 		{
 			throw new InvalidOperationException(
-				"The Actor borrowed Defender protection does not belong to the living Actor or a legal target.");
+				GameStrings.ActorBorrowedRolePowerInvalidResponse);
 		}
 	}
 

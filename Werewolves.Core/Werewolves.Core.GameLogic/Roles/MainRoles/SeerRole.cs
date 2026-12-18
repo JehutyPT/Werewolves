@@ -571,6 +571,12 @@ internal sealed class SeerRole
 	{
 		if (TryResolveBorrowedExecution(session, out var borrowedExecution))
 		{
+			if (GetBorrowedCommitsThisNight(session, borrowedExecution).Any())
+			{
+				throw new RoleWorkflowInputRejectionException(
+					GameStrings.ActorBorrowedRolePowerInvalidResponse);
+			}
+
 			ValidateBorrowedWake(borrowedExecution, instruction);
 			return;
 		}

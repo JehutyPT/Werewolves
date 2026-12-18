@@ -438,6 +438,12 @@ internal sealed class BigBadWolfRole
         GameSession session,
         ConfirmationInstruction instruction)
     {
+        if (HasAdditionalVictimIntentThisNight(session) || !CanStartCall(session))
+        {
+            throw new InvalidOperationException(
+                "The Big Bad Wolf cannot begin another call this Night.");
+        }
+
         if (instruction.PublicAnnouncement != GameStrings.RoleWakesUp.Format(PublicName) ||
             instruction.PrivateInstruction != null ||
             instruction.SoundEffects.Count != 0 ||

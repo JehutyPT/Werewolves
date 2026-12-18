@@ -805,12 +805,23 @@ internal sealed class WitchRole
 	{
 		if (TryResolveBorrowedExecution(session, out var borrowedExecution))
 		{
+			if (HasBorrowedPotionDecision(
+				    session, borrowedExecution, HealingResourceId, PoisonResourceId))
+			{
+				throw new RoleWorkflowInputRejectionException(
+					GameStrings.ActorBorrowedRolePowerInvalidResponse);
+			}
+
 			ValidateBorrowedWake(borrowedExecution, instruction);
 			return;
 		}
 
-		if (instruction.PublicAnnouncement !=
-			    GameStrings.RoleWakesUp.Format(PublicName) ||
+		var latest = GameSessionQueries.GetOrderedNightActionsThisNight(session,
+			[NightActionType.WerewolfVictimSelection, NightActionType.WitchSave, NightActionType.WitchKill])
+			.LastOrDefault();
+		if (latest?.ActionType is NightActionType.WitchSave or NightActionType.WitchKill ||
+		    HasSpentBothPotions(session) ||
+		    instruction.PublicAnnouncement != GameStrings.RoleWakesUp.Format(PublicName) ||
 		    instruction.PrivateInstruction != null ||
 		    instruction.SoundEffects.Count != 0 ||
 		    !HasExpectedAffectedActingPlayer(session, instruction))

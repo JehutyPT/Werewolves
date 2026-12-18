@@ -429,7 +429,10 @@ internal sealed class WhiteWerewolfRole
 		GameSession session,
 		ConfirmationInstruction instruction)
 	{
-		if (session.TurnNumber == 1 ||
+		if (!IsSoloAttackNight(session.TurnNumber) ||
+		    instruction.PublicAnnouncement != GameStrings.RoleWakesUp.Format(PublicName) ||
+		    instruction.PrivateInstruction != null ||
+		    instruction.SoundEffects.Count != 0 ||
 		    !HasExpectedAffectedHolder(session, instruction))
 		{
 			throw new InvalidOperationException(

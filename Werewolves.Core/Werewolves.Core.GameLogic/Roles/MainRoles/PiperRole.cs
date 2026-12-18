@@ -443,6 +443,12 @@ internal sealed class PiperRole
 		GameSession session,
 		ConfirmationInstruction instruction)
 	{
+		if (GetCharmCommitsThisNight(session).Any())
+		{
+			throw new InvalidOperationException(
+				"The Piper cannot wake again after charming Players this Night.");
+		}
+
 		if (instruction.PublicAnnouncement != GameStrings.RoleWakesUp.Format(PublicName) ||
 		    instruction.PrivateInstruction != null ||
 		    instruction.SoundEffects.Count != 0 ||

@@ -521,7 +521,10 @@ internal sealed class AccursedWolfFatherRole
 		if (instruction.PublicAnnouncement !=
 			    GameStrings.RoleWakesUp.Format(PublicName) ||
 		    instruction.PrivateInstruction != null ||
-		    !HasExpectedAffectedRoleHolders(session, instruction))
+		    instruction.SoundEffects.Count != 0 ||
+		    !HasExpectedAffectedRoleHolders(session, instruction) ||
+		    GetRetainedVictimId(session) == null ||
+		    IsSpent(session, CreateResourceIdentity(session, GetHolder(session))))
 		{
 			throw new InvalidOperationException(
 				"The Accursed Wolf-Father wake instruction has invalid workflow context.");
