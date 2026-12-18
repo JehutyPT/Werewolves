@@ -1335,7 +1335,7 @@ public class LobbyEvaluationCoordinatorTests
 
 		coordinator.State.Probability.Should().BeNull();
 		coordinator.State.Identity!.Profile.Should().Be(
-			new SimulatorProfileIdentity("safety-screening", "32"));
+			new SimulatorProfileIdentity("safety-screening", "33"));
 		coordinator.State.Identity.Scenario.ActorSetupCards.Should().Equal(
 			MainRoleType.Cupid,
 			MainRoleType.Defender,
@@ -1823,7 +1823,12 @@ public class LobbyEvaluationCoordinatorTests
 			SimulatorCapability.SafetyScreening.Identity);
 		var exactLocal = new DegenerateTerminalCacheRecord(
 			identity,
-			AggregateRows(1_000, 750, 250),
+			[
+				new(new SingleFactionGameResult(Faction.Villager), 750, 1_000),
+				new(new SingleFactionGameResult(Faction.Werewolf), 250, 1_000),
+				new(new SingleFactionGameResult(Faction.CrossFactionLovers), 0, 1_000),
+				new(new NoWinnerGameResult(), 0, 1_000)
+			],
 			AggregateCells(1_000, 750, 250, turnOneOnly: true),
 			SimulatorCapability.SafetyScreening);
 		var manager = new GameClientManager();
@@ -1956,6 +1961,7 @@ public class LobbyEvaluationCoordinatorTests
 	}
 
 	[Theory]
+	[InlineData("safety-screening@32")]
 	[InlineData("safety-screening@31")]
 	[InlineData("safety-screening@30")]
 	[InlineData("safety-screening@29")]

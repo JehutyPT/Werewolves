@@ -100,19 +100,19 @@ public sealed class ActorBorrowedSemanticTraceTests
 	}
 
 	[Theory]
-	[InlineData(MainRoleType.Seer, 4L)]
+	[InlineData(MainRoleType.Seer, 0L)]
 	[InlineData(MainRoleType.Cupid, 2L)]
-	[InlineData(MainRoleType.Witch, 0L)]
-	[InlineData(MainRoleType.LittleGirl, 4L)]
-	[InlineData(MainRoleType.Defender, 0L)]
-	[InlineData(MainRoleType.Fox, 3L)]
-	[InlineData(MainRoleType.StutteringJudge, 3L)]
-	[InlineData(MainRoleType.Hunter, 45L)]
-	[InlineData(MainRoleType.Elder, 89L)]
-	[InlineData(MainRoleType.Scapegoat, 10L)]
-	[InlineData(MainRoleType.VillageIdiot, 40L)]
-	[InlineData(MainRoleType.BearTamer, 52L)]
-	[InlineData(MainRoleType.KnightWithRustySword, 6L)]
+	[InlineData(MainRoleType.Witch, 5L)]
+	[InlineData(MainRoleType.LittleGirl, 0L)]
+	[InlineData(MainRoleType.Defender, 3L)]
+	[InlineData(MainRoleType.Fox, 5L)]
+	[InlineData(MainRoleType.StutteringJudge, 0L)]
+	[InlineData(MainRoleType.Hunter, 5L)]
+	[InlineData(MainRoleType.Elder, 91L)]
+	[InlineData(MainRoleType.Scapegoat, 143L)]
+	[InlineData(MainRoleType.VillageIdiot, 4L)]
+	[InlineData(MainRoleType.BearTamer, 24L)]
+	[InlineData(MainRoleType.KnightWithRustySword, 81L)]
 	public void ProductionSafetyDriver_ExactThreeSetup_GenuinelySelectsAndExecutesEveryActorSource(
 		MainRoleType sourceRole,
 		long runNumber)
@@ -149,7 +149,7 @@ public sealed class ActorBorrowedSemanticTraceTests
 	{
 		var execution = ExecuteDirectProductionActorTrace(
 			CreateProductionActorSourceSetup(MainRoleType.Hunter),
-			runNumber: 2);
+			runNumber: 8);
 
 		execution.Run.Should().BeOfType<CompletedSimulationRun>();
 		execution.Trace.SelectedSources.Should().StartWith(MainRoleType.Hunter);

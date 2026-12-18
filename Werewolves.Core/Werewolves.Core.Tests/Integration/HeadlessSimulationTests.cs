@@ -105,7 +105,7 @@ public class HeadlessSimulationTests : DiagnosticTestBase
 
 	[Theory]
 	[InlineData(1, ExpectedInputType.PlayerSelection)]
-	[InlineData(0, ExpectedInputType.Continue)]
+	[InlineData(4, ExpectedInputType.Continue)]
 	public void BaselineRandomDecisionStrategy_WithDevotedServantVoteWindow_DeterministicallyCoversContinueAndPublicUse(
 		long runNumber,
 		ExpectedInputType expectedResponseType)
@@ -874,7 +874,7 @@ public class HeadlessSimulationTests : DiagnosticTestBase
 	}
 
 	[Theory]
-	[InlineData(1L, "wolf-hound-werewolves")]
+	[InlineData(0L, "wolf-hound-werewolves")]
 	[InlineData(2L, "wolf-hound-villagers")]
 	public void BaselineRandomDecisionStrategy_WithWolfHoundAlignment_UsesGlobalDeterministicStreamWithoutHiddenTruth(
 		long runNumber,

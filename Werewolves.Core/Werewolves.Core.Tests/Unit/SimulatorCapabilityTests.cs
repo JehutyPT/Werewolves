@@ -3,6 +3,7 @@ using FluentAssertions.Execution;
 using Werewolves.Core.GameLogic.Roles;
 using Werewolves.Core.GameLogic.Simulation;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Simulation;
 using Xunit;
 
@@ -14,7 +15,7 @@ public class SimulatorCapabilityTests
 	public void SafetyScreeningCapability_UsesThiefBranchEvidenceIdentity()
 	{
 		SimulatorCapability.SafetyScreening.Identity.Should().Be(
-			new SimulatorProfileIdentity("safety-screening", "32"));
+			new SimulatorProfileIdentity("safety-screening", "33"));
 	}
 
 	[Fact]
@@ -123,7 +124,7 @@ public class SimulatorCapabilityTests
 			out var probability).Should().BeTrue();
 		probability.Should().BeSameAs(SimulatorCapability.FullProbability);
 		registry.TryGet(
-			new SimulatorProfileIdentity("safety-screening", "31"),
+			new SimulatorProfileIdentity("safety-screening", "32"),
 			out _).Should().BeFalse();
 	}
 
@@ -190,7 +191,7 @@ public class SimulatorCapabilityTests
 		var safety = SimulatorCapability.SafetyScreening;
 		var probability = SimulatorCapability.FullProbability;
 
-			safety.Identity.Should().Be(new SimulatorProfileIdentity("safety-screening", "32"));
+			safety.Identity.Should().Be(new SimulatorProfileIdentity("safety-screening", "33"));
 		probability.Identity.Should().Be(new SimulatorProfileIdentity("full-probability", "4"));
 		BaselineRandomDecisionStrategy.Identity.Should()
 			.Be(new DecisionStrategyIdentity("baseline-random", "3-splitmix64"));
@@ -518,6 +519,39 @@ public class SimulatorCapabilityTests
 			Faction.CrossFactionLovers);
 		inventory.GameResults.Should().Contain(
 			new SingleFactionGameResult(Faction.CrossFactionLovers));
+	}
+
+	[Fact]
+	public void PossibleGameResultInventory_WithBorrowableCupidAndAngel_IncludesOnlyApplicableOutcomes()
+	{
+		var scenario = new SimulationScenario(
+			5,
+			[
+				MainRoleType.Actor,
+				MainRoleType.Angel,
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager
+			],
+			new ActorSetupCards([MainRoleType.Cupid, MainRoleType.Defender, MainRoleType.Witch]));
+
+		PossibleGameResultInventory.TryCreate(
+				scenario,
+				SimulatorCapability.SafetyScreening,
+				out var inventory)
+			.Should().BeTrue();
+
+		inventory.Factions.Should().Equal(
+			Faction.Villager, Faction.Werewolf, Faction.CrossFactionLovers, Faction.Angel);
+		inventory.GameResults.Should().Equal(
+			new SingleFactionGameResult(Faction.Villager),
+			new SingleFactionGameResult(Faction.Werewolf),
+			new SingleFactionGameResult(Faction.CrossFactionLovers),
+			new SingleFactionGameResult(Faction.Angel),
+			new SharedVictoryGameResult([Faction.Angel, Faction.CrossFactionLovers]),
+			new SharedVictoryGameResult([Faction.Angel, Faction.Villager]),
+			new SharedVictoryGameResult([Faction.Angel, Faction.Werewolf]),
+			new NoWinnerGameResult());
 	}
 
 	[Fact]

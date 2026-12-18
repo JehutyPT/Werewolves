@@ -12,10 +12,10 @@ namespace Werewolves.Core.Tests.Unit;
 public class TerminalLobbyCacheTests
 {
 	private const string AlreadyGolden =
-		"{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"record\":{\"identity\":\"profile=safety-screening@32|players=5|roles=[Actor=1,SimpleVillager=1,SimpleWerewolf=3]|actor=[Cupid,Defender,Elder]|rules=[]\",\"kind\":\"alreadyDecided\",\"result\":{\"kind\":0,\"factions\":[1]},\"reason\":2}}";
+		"{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"record\":{\"identity\":\"profile=safety-screening@33|players=5|roles=[Actor=1,SimpleVillager=1,SimpleWerewolf=3]|actor=[Cupid,Defender,Elder]|rules=[]\",\"kind\":\"alreadyDecided\",\"result\":{\"kind\":0,\"factions\":[1]},\"reason\":2}}";
 
 	private const string DegenerateGolden =
-		"{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"record\":{\"identity\":\"profile=safety-screening@32|players=5|roles=[Actor=1,SimpleVillager=3,SimpleWerewolf=1]|actor=[Cupid,Defender,Elder]|rules=[]\",\"kind\":\"degenerate\",\"attempted\":1000,\"completed\":1000,\"incomplete\":0,\"results\":[{\"result\":{\"kind\":0,\"factions\":[0]},\"numerator\":750,\"denominator\":1000},{\"result\":{\"kind\":0,\"factions\":[1]},\"numerator\":250,\"denominator\":1000},{\"result\":{\"kind\":2,\"factions\":[]},\"numerator\":0,\"denominator\":1000}],\"cells\":[{\"result\":{\"kind\":0,\"factions\":[0]},\"turn\":1,\"window\":0,\"numerator\":750,\"denominator\":1000},{\"result\":{\"kind\":0,\"factions\":[1]},\"turn\":1,\"window\":1,\"numerator\":250,\"denominator\":1000}],\"inclusiveEndingTurnCutoff\":1}}";
+		"{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"record\":{\"identity\":\"profile=safety-screening@33|players=5|roles=[Actor=1,SimpleVillager=3,SimpleWerewolf=1]|actor=[Cupid,Defender,Elder]|rules=[]\",\"kind\":\"degenerate\",\"attempted\":1000,\"completed\":1000,\"incomplete\":0,\"results\":[{\"result\":{\"kind\":0,\"factions\":[0]},\"numerator\":750,\"denominator\":1000},{\"result\":{\"kind\":0,\"factions\":[1]},\"numerator\":250,\"denominator\":1000},{\"result\":{\"kind\":0,\"factions\":[4]},\"numerator\":0,\"denominator\":1000},{\"result\":{\"kind\":2,\"factions\":[]},\"numerator\":0,\"denominator\":1000}],\"cells\":[{\"result\":{\"kind\":0,\"factions\":[0]},\"turn\":1,\"window\":0,\"numerator\":750,\"denominator\":1000},{\"result\":{\"kind\":0,\"factions\":[1]},\"turn\":1,\"window\":1,\"numerator\":250,\"denominator\":1000}],\"inclusiveEndingTurnCutoff\":1}}";
 
 	private const string ProbabilityGolden =
 		"{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"record\":{\"identity\":\"profile=full-probability@4|players=6|roles=[SimpleVillager=5,SimpleWerewolf=1]|actor=[]|rules=[]\",\"kind\":\"probability\",\"attempted\":10000,\"completed\":10000,\"incomplete\":0,\"results\":[{\"result\":{\"kind\":0,\"factions\":[0]},\"numerator\":7000,\"denominator\":10000},{\"result\":{\"kind\":0,\"factions\":[1]},\"numerator\":3000,\"denominator\":10000},{\"result\":{\"kind\":2,\"factions\":[]},\"numerator\":0,\"denominator\":10000}],\"cells\":[{\"result\":{\"kind\":0,\"factions\":[0]},\"turn\":1,\"window\":0,\"numerator\":7000,\"denominator\":10000},{\"result\":{\"kind\":0,\"factions\":[1]},\"turn\":2,\"window\":1,\"numerator\":3000,\"denominator\":10000}]}}";
@@ -206,7 +206,7 @@ public class TerminalLobbyCacheTests
 		aggregate.CompletedRunCount.Should().Be(1_000);
 		aggregate.IncompleteRunCount.Should().Be(0);
 		aggregate.InclusiveEndingTurnCutoff.Should().Be(1);
-		aggregate.GameResultFrequencies.Select(x => x.Numerator).Should().Equal(750, 250, 0);
+		aggregate.GameResultFrequencies.Select(x => x.Numerator).Should().Equal(750, 250, 0, 0);
 		aggregate.GameResultFrequencyByTurn.Select(x => x.Numerator).Should().Equal(750, 250);
 	}
 
@@ -325,7 +325,7 @@ public class TerminalLobbyCacheTests
 		var cells = DegenerateCells().ToList();
 		switch (mutation)
 		{
-			case "missing-zero-row": rows.RemoveAt(2); break;
+			case "missing-zero-row": rows.RemoveAt(3); break;
 			case "extra-row": rows.Add(new(new SharedVictoryGameResult([Faction.Villager, Faction.Werewolf]), 0, 1000)); break;
 			case "wrong-denominator": rows[0] = new(rows[0].GameResult, 750, 999); break;
 			case "wrong-row-sum": rows[0] = new(rows[0].GameResult, 749, 1000); break;
@@ -393,8 +393,8 @@ public class TerminalLobbyCacheTests
 		yield return [AlreadyGolden.Replace("\"reason\":2", "\"reason\":99", StringComparison.Ordinal)];
 		yield return [AlreadyGolden.Replace("alreadyDecided", "unknownKind", StringComparison.Ordinal)];
 		yield return [AlreadyGolden.Replace("players=5", "players=05", StringComparison.Ordinal)];
-		yield return [AlreadyGolden.Replace("safety-screening@32", "safety screening@32", StringComparison.Ordinal)];
-		yield return [AlreadyGolden.Replace("safety-screening@32", "safety-screening@31", StringComparison.Ordinal)];
+		yield return [AlreadyGolden.Replace("safety-screening@33", "safety screening@33", StringComparison.Ordinal)];
+		yield return [AlreadyGolden.Replace("safety-screening@33", "safety-screening@32", StringComparison.Ordinal)];
 		yield return [AlreadyGolden.Replace("\"schema\":\"terminal-lobby-cache\",\"version\":1", "\"version\":1,\"schema\":\"terminal-lobby-cache\"", StringComparison.Ordinal)];
 	}
 
@@ -410,6 +410,7 @@ public class TerminalLobbyCacheTests
 
 	public static IEnumerable<object[]> InvalidAggregatePayloads()
 	{
+		yield return [DegenerateGolden.Replace(",{\"result\":{\"kind\":0,\"factions\":[4]},\"numerator\":0,\"denominator\":1000}", "", StringComparison.Ordinal)];
 		yield return [DegenerateGolden.Replace(",{\"result\":{\"kind\":2,\"factions\":[]},\"numerator\":0,\"denominator\":1000}", "", StringComparison.Ordinal)];
 		yield return [DegenerateGolden.Replace(
 			"],\"cells\"",
@@ -529,8 +530,8 @@ public class TerminalLobbyCacheTests
 		var reversed = "{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"records\":["
 			+ RecordJson(DegenerateGolden) + "," + RecordJson(ProbabilityGolden) + "]}";
 		var stale = canonical.Replace(
+			"safety-screening@33",
 			"safety-screening@32",
-			"safety-screening@31",
 			StringComparison.Ordinal);
 		Action duplicateConstructor = () => TerminalLobbyCache.CreateDocument(
 			[DegenerateRecord(), DegenerateRecord()]);
@@ -560,7 +561,7 @@ public class TerminalLobbyCacheTests
 
 		read.Rejection.Should().BeNull();
 		read.Document!.Records.Select(record => record.CompatibilityIdentity.Profile.ToString())
-			.Should().Equal("full-probability@4", "safety-screening@32", "safety-screening@32");
+			.Should().Equal("full-probability@4", "safety-screening@33", "safety-screening@33");
 	}
 
 	[Fact]
@@ -572,14 +573,20 @@ public class TerminalLobbyCacheTests
 			.CreateCompatibilityIdentity(scenario);
 		var fullIdentity = SimulatorCapability.FullProbability
 			.CreateCompatibilityIdentity(scenario);
+		TerminalCacheGameResultFrequency[] rows =
+		[
+			new(new SingleFactionGameResult(Faction.Villager), 750, 1000),
+			new(new SingleFactionGameResult(Faction.Werewolf), 250, 1000),
+			new(new NoWinnerGameResult(), 0, 1000)
+		];
 		var safety = new DegenerateTerminalCacheRecord(
 			safetyIdentity,
-			DegenerateRows(),
+			rows,
 			DegenerateCells(),
 			SimulatorCapability.SafetyScreening);
 		var full = new DegenerateTerminalCacheRecord(
 			fullIdentity,
-			DegenerateRows(),
+			rows,
 			DegenerateCells(),
 			SimulatorCapability.FullProbability);
 		var document = TerminalLobbyCache.CreateDocument([full, safety]);
@@ -603,7 +610,7 @@ public class TerminalLobbyCacheTests
 	{
 		var record = RecordJson(ProbabilityGolden.Replace(
 			"full-probability@4",
-			"safety-screening@32",
+			"safety-screening@33",
 			StringComparison.Ordinal));
 		var payload = "{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"records\":["
 			+ record + "]}";
@@ -614,10 +621,10 @@ public class TerminalLobbyCacheTests
 	}
 
 	[Theory]
-	[InlineData(false, "safety-screening@32", "safety-screening@31")]
+	[InlineData(false, "safety-screening@33", "safety-screening@32")]
 	[InlineData(true, "full-probability@4", "full-probability@3")]
-	[InlineData(false, "safety-screening@32", "foreign-simulator@1")]
-	[InlineData(false, "safety-screening@32", "core-simulator@1")]
+	[InlineData(false, "safety-screening@33", "foreign-simulator@1")]
+	[InlineData(false, "safety-screening@33", "core-simulator@1")]
 	public void ReadDocument_RejectsSchemaOneRecordsFromNonCurrentProducersAtomically(
 		bool probabilityRecord,
 		string currentProducer,
@@ -643,7 +650,7 @@ public class TerminalLobbyCacheTests
 	public void Read_RejectsObsoleteCoreSimulatorProducer()
 	{
 		var obsolete = AlreadyGolden.Replace(
-			"safety-screening@32",
+			"safety-screening@33",
 			"core-simulator@1",
 			StringComparison.Ordinal);
 		var document = "{\"schema\":\"terminal-lobby-cache\",\"version\":1,\"records\":["
@@ -811,7 +818,7 @@ public class TerminalLobbyCacheTests
 
 		var captured = record.Should().BeOfType<DegenerateTerminalCacheRecord>().Subject;
 		captured.CompatibilityIdentity.Should().Be(identity);
-		captured.GameResultFrequencies.Select(row => row.Numerator).Should().Equal(750, 250, 0);
+		captured.GameResultFrequencies.Select(row => row.Numerator).Should().Equal(750, 250, 0, 0);
 		captured.GameResultFrequencyByTurn.Select(cell => cell.Numerator).Should().Equal(750, 250);
 		using var json = JsonDocument.Parse(encoded);
 		json.RootElement.GetProperty("schema").GetString().Should().Be(TerminalLobbyCache.SchemaIdentifier);
@@ -911,6 +918,7 @@ public class TerminalLobbyCacheTests
 			.Should().Equal(
 				expectedVillagerCount,
 				TerminalLobbyEvaluator.ScreeningAttemptCount - expectedVillagerCount,
+				0,
 				0);
 		aggregate.GameResultFrequencyByTurn.Should().OnlyContain(cell => cell.EndingTurn == 1);
 		aggregate.Should().BeEquivalentTo(record);
@@ -1176,6 +1184,7 @@ public class TerminalLobbyCacheTests
 	[
 		new(new SingleFactionGameResult(Faction.Villager), 750, 1000),
 		new(new SingleFactionGameResult(Faction.Werewolf), 250, 1000),
+		new(new SingleFactionGameResult(Faction.CrossFactionLovers), 0, 1000),
 		new(new NoWinnerGameResult(), 0, 1000)
 	];
 

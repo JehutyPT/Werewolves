@@ -1,7 +1,10 @@
 using FluentAssertions;
+using Werewolves.Core.GameLogic.Services;
 using Werewolves.Core.GameLogic.Simulation;
+using Werewolves.Core.StateModels.Core;
 using Werewolves.Core.StateModels.Enums;
 using Werewolves.Core.StateModels.Models;
+using Werewolves.Core.StateModels.Models.Instructions;
 using Werewolves.Core.StateModels.Models.Simulation;
 using Werewolves.Core.Tests.Helpers;
 using Xunit;
@@ -242,6 +245,65 @@ public class TerminalLobbyEvaluatorTests : DiagnosticTestBase
 		MarkTestCompleted();
 	}
 
+	[Theory]
+	[InlineData(MainRoleType.Cupid)]
+	[InlineData(MainRoleType.Seer)]
+	public void Evaluate_ActorWithOrWithoutBorrowedCupid_PassesProductionScreening(
+		MainRoleType setupCard)
+	{
+		var scenario = ActorWithWildChildScenario(setupCard);
+
+		var result = new TerminalLobbyEvaluator().Evaluate(
+			scenario,
+			SimulatorCapability.SafetyScreening,
+			LobbyEvaluationDepth.DegenerateScreeningOnly);
+
+		result.Should().BeOfType<ScreeningPassedLobbyEvaluation>();
+		MarkTestCompleted();
+	}
+
+	[Fact]
+	public void HeadlessSafety_BorrowedCupidCreatesAnOtherwiseUndeclaredLoversVictory()
+	{
+		var scenario = ActorWithWildChildScenario(MainRoleType.Cupid);
+		var capability = SimulatorCapability.SafetyScreening;
+		var material = new RunSeedMaterial(
+			capability.CreateCompatibilityIdentity(scenario),
+			capability.HeadlessResponsePolicy.StrategyIdentity,
+			runNumber: 104);
+		var random = new DeterministicRandomSource(material);
+		var start = SimulationStartStateDeriver.Derive(material, capability, random);
+		var strategy = new BaselineRandomDecisionStrategy(
+			material, start, capability.HeadlessResponsePolicy, random);
+
+		var execution = new HeadlessGameDriver(strategy).CompleteGameSession(
+			start, CancellationToken.None);
+
+		start.RoleAssignments.Should().NotContain(role => role.Role == MainRoleType.Cupid);
+		((GameSession)execution.Session).GetActorBorrowedCupidLoversCommits()
+			.Should().ContainSingle();
+
+		var victory = execution.FinalInstruction.Should()
+			.BeOfType<FinishedGameConfirmationInstruction>().Subject.GameResult;
+		victory.Should().Be(new SingleFactionGameResult(Faction.CrossFactionLovers));
+
+		PossibleGameResultInventory.TryCreate(scenario, capability, out var withCupid)
+			.Should().BeTrue();
+		withCupid.GameResults.Should().Equal(
+			new SingleFactionGameResult(Faction.Villager),
+			new SingleFactionGameResult(Faction.Werewolf),
+			victory,
+			new NoWinnerGameResult());
+		PossibleGameResultInventory.TryCreate(
+				ActorWithWildChildScenario(MainRoleType.Seer), capability, out var withoutCupid)
+			.Should().BeTrue();
+		withoutCupid.GameResults.Should().Equal(
+			new SingleFactionGameResult(Faction.Villager),
+			new SingleFactionGameResult(Faction.Werewolf),
+			new NoWinnerGameResult());
+		MarkTestCompleted();
+	}
+
 	[Fact]
 	public void Evaluate_ThiefBranchPolicy_WhenOneWholeBranchIsTurnOne_ReturnsDegenerate()
 	{
@@ -377,8 +439,18 @@ public class TerminalLobbyEvaluatorTests : DiagnosticTestBase
 		var aggregate = evaluation.SupportingAggregate;
 		aggregate.GameResultFrequencies.Select(row => row.GameResult)
 			.Should().Equal(evidence.PossibleGameResults);
+		var expectedRows = new List<TerminalCacheGameResultFrequency>
+		{
+			new(villager, expectedVillagerCount, 1_000),
+			new(werewolf, 1_000 - expectedVillagerCount, 1_000)
+		};
+		if (actorReachable)
+		{
+			expectedRows.Add(new(new SingleFactionGameResult(Faction.CrossFactionLovers), 0, 1_000));
+		}
+		expectedRows.Add(new(noWinner, 0, 1_000));
 		aggregate.GameResultFrequencies.Select(row => row.Numerator)
-			.Should().Equal(expectedVillagerCount, 1_000 - expectedVillagerCount, 0);
+			.Should().Equal(expectedRows.Select(row => row.Numerator));
 		aggregate.GameResultFrequencies.Should().OnlyContain(row => row.Denominator == 1_000);
 		var expectedCells = new List<TerminalCacheTurnWindowFrequency>();
 		if (expectedVillagerCount > 0)
@@ -388,11 +460,7 @@ public class TerminalLobbyEvaluatorTests : DiagnosticTestBase
 		expectedCells.Add(new(werewolf, 1, VictoryCheckWindow.PreNight, 1_000 - expectedVillagerCount, 1_000));
 		var expected = new DegenerateTerminalCacheRecord(
 			identity,
-			[
-				new(villager, expectedVillagerCount, 1_000),
-				new(werewolf, 1_000 - expectedVillagerCount, 1_000),
-				new(noWinner, 0, 1_000)
-			],
+			expectedRows,
 			expectedCells,
 			capability);
 		var encoded = TerminalLobbyCache.Write(TerminalLobbyCache.Capture(scenario, capability, evaluation));
@@ -863,7 +931,7 @@ public class TerminalLobbyEvaluatorTests : DiagnosticTestBase
 	[Fact]
 	public void Evaluate_DevotedServantPolicyMissingVoteWindow_UsesFixedIncompleteRunAndReturnsCouldNotEvaluate()
 	{
-		const long runNumber = 1;
+		const long runNumber = 0;
 		var scenario = new SimulationScenario(
 			7,
 			[
@@ -1041,6 +1109,18 @@ public class TerminalLobbyEvaluatorTests : DiagnosticTestBase
 			offer1,
 			offer2);
 	}
+
+	private static SimulationScenario ActorWithWildChildScenario(MainRoleType setupCard) =>
+		new(
+			8,
+			[
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.Actor,
+				MainRoleType.WildChild,
+				.. Enumerable.Repeat(MainRoleType.SimpleVillager, 4)
+			],
+			new ActorSetupCards([setupCard, MainRoleType.Defender, MainRoleType.Witch]));
 
 	private static SimulationScenario ActorScenario(
 		ActorReachability reachability)

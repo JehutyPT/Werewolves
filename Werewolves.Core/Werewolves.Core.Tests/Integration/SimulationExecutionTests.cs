@@ -2579,7 +2579,7 @@ public class SimulationExecutionTests : DiagnosticTestBase
 			MainRoleType.Elder);
 		batch.CanonicalScenario.Should().Be(identity.Scenario);
 		batch.SimulatorProfile.Should().Be(
-			new SimulatorProfileIdentity("safety-screening", "32"));
+			new SimulatorProfileIdentity("safety-screening", "33"));
 		batch.DecisionStrategy.Should().Be(
 			new DecisionStrategyIdentity("baseline-random", "14-splitmix64"));
 		batch.Records.Should().HaveCount(runCount);

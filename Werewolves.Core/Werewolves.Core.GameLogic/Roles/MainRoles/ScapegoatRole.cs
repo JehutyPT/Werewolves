@@ -306,6 +306,15 @@ internal sealed class ScapegoatRole
 			return ExecuteCore(session, input);
 		}
 
+		if (!session.GetPlayers().Any(player =>
+			    player.State.Health == PlayerHealth.Alive &&
+			    player.State.CurrentRole == MainRoleType.Actor &&
+			    !GameSessionQueries.IsDevotedServantAcquiredRoleDormantForCurrentDay(
+				    session, player.Id, session.Execution.CurrentPhase)))
+		{
+			return base.Execute(session, input);
+		}
+
 		var borrowedUse = ActorBorrowedRolePowers.ResolveActive(
 			session,
 			BorrowedPowerSpec);
@@ -504,8 +513,14 @@ internal sealed class ScapegoatRole
 		!GameSessionQueries.IsEliminationCascadeComplete(session, scopeId);
 
 	private static HashSet<Guid> GetScapegoatHolderCandidates(
-		GameSession session) =>
-		session.GetPlayers()
+		GameSession session)
+	{
+		if (GameSessionQueries.IsVillagerRolePowerSuppressionActive(session))
+		{
+			return [];
+		}
+
+		return session.GetPlayers()
 			.WithHealth(PlayerHealth.Alive)
 			.Where(player =>
 				IsNonContradictoryScapegoatCandidate(player) &&
@@ -515,6 +530,7 @@ internal sealed class ScapegoatRole
 					 .Contains(MainRoleType.Scapegoat)))
 			.Select(player => player.Id)
 			.ToHashSet();
+	}
 
 	private static SelectPlayersInstruction CreateHolderObservation(
 		GameSession session) =>
