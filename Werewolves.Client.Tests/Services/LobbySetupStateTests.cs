@@ -510,7 +510,8 @@ public class LobbySetupStateTests
 	public void AddPlayer_WhenRosterAtSupportedMaximum_RejectsWithoutEffects()
 	{
 		var state = LobbySetupMetadataFixture.DefaultState();
-		for (var index = 0; index < GameSessionConfig.MaximumPlayerCount; index++)
+		state.AddPlayer("João").Should().Be(AddPlayerResult.Success);
+		for (var index = 1; index < GameSessionConfig.MaximumPlayerCount; index++)
 		{
 			state.AddPlayer(PlayerNames.GeneratedPlayer(index))
 				.Should().Be(AddPlayerResult.Success);
@@ -525,6 +526,7 @@ public class LobbySetupStateTests
 			PlayerNames.GeneratedPlayer(GameSessionConfig.MaximumPlayerCount));
 
 		result.Should().Be(AddPlayerResult.PlayerLimitReached);
+		state.AddPlayer("Joa\u0303o").Should().Be(AddPlayerResult.DuplicateName);
 		state.PlayerRoster
 			.Select(player => (player.Id, player.Name))
 			.Should().Equal(originalRoster);
@@ -1132,6 +1134,38 @@ public class LobbySetupStateTests
 
 		state.HasPlayerConfigIssues(out var issues).Should().BeTrue();
 		issues.Should().ContainSingle(e => e.Type == GameConfigValidationErrorType.TooFewPlayers);
+	}
+
+	[Theory]
+	[InlineData("João", "JOA\u0303O")]
+	[InlineData("Joa\u0303o", "João")]
+	[InlineData("Ana  Rita", "Ana Rita")]
+	[InlineData("Ana Rita", "Ana \t\t Rita")]
+	[InlineData("T\u0308om", "t\u0308om")]
+	[InlineData("t\u0308om", "T\u0308om")]
+	[InlineData("MARI\u0307A", "Mari\u0307a")]
+	[InlineData("Mari\u0307a", "MARI\u0307A")]
+	[InlineData("\u0391\u0345\u0301", "\u0391\u0399\u0301")]
+	[InlineData("\u0391\u0399\u0301", "\u0391\u0345\u0301")]
+	[InlineData("\u0391\u0345\u0301 Luis", "\u0391\u0399\u0301  LUIS")]
+	[InlineData("\u0391\u0399\u0301  LUIS", "\u0391\u0345\u0301 Luis")]
+	[InlineData("\u0391\u0399\u0301 Luis", "\u0391\u0345\u0301 \t Luis")]
+	public void AddPlayer_EquivalentNameRequiresRemovingTheOriginalSeat(
+		string first, string duplicate)
+	{
+		var state = LobbySetupMetadataFixture.DefaultState();
+		state.AddPlayer($"  {first}  ").Should().Be(AddPlayerResult.Success);
+		var seat = state.PlayerRoster.Single();
+
+		state.AddPlayer(duplicate).Should().Be(AddPlayerResult.DuplicateName);
+		state.AddPlayer(duplicate).Should().Be(AddPlayerResult.DuplicateName);
+		state.PlayerRoster.Single().Should().BeSameAs(seat);
+		seat.Name.Should().Be(first);
+
+		state.RemovePlayerAt(0).Should().BeTrue();
+		state.AddPlayer(duplicate).Should().Be(AddPlayerResult.Success);
+		state.PlayerRoster.Single().Id.Should().NotBe(seat.Id);
+		state.PlayerNames.Should().Equal(duplicate);
 	}
 
 	[Fact]

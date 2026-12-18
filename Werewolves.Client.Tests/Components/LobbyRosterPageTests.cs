@@ -58,6 +58,33 @@ public class LobbyRosterPageTests
 		context.JSInterop.VerifyFocusAsyncInvoke(calledTimes: 1);
 	}
 
+	[Theory]
+	[InlineData("João", "Joa\u0303o", "Joao")]
+	[InlineData("Ana Rita", "Ana  Rita", "Ana Rita P.")]
+	public void Submit_EquivalentNameRetainsDraftUntilCorrection(
+		string first, string duplicate, string correction)
+	{
+		using var context = new ModeratorComponentTestContext();
+		var cut = context.RenderModeratorComponent<LobbyRosterPage>();
+		var form = cut.Find(".ww-roster-form");
+		cut.Find("#player-name").Input(first);
+		form.Submit();
+
+		cut.Find("#player-name").Input(duplicate);
+		form.Submit();
+
+		cut.Find("[role='alert']").TextContent.Should().Be(ClientStrings.Validation_DuplicatePlayerName);
+		cut.Find("#player-name").GetAttribute("value").Should().Be(duplicate);
+		cut.FindAll(".ww-player-name").Single().TextContent.Should().Be(first);
+
+		cut.Find("#player-name").Input(correction);
+		form.Submit();
+
+		cut.FindAll("[role='alert']").Should().BeEmpty();
+		cut.Find("#player-name").GetAttribute("value").Should().BeEmpty();
+		cut.FindAll(".ww-player-name").Select(row => row.TextContent).Should().Equal(first, correction);
+	}
+
 	[Fact]
 	public void PlayerLimit_DisablesAddAndDescribesWhy()
 	{
