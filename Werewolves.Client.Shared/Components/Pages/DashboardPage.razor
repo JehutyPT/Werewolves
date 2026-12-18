@@ -4,7 +4,7 @@
 @inject IServiceProvider Services
 @inject IHapticFeedbackService Haptic
 
-<main class="ww-dashboard-shell" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
+<main class="ww-dashboard-shell" inert="@(_showAbandonConfirmation || Game.SavePaused)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
 		<button type="button"
 				class="@TabButtonClass(DashboardTab.Roster)"
@@ -21,7 +21,16 @@
 	</nav>
 
 	<header class="ww-labs-status-bar ww-dashboard-status-bar" data-testid="@ModeratorUiTestIds.DashboardStatusBar" aria-label="@DashboardStatusLabel">
-		<span class="ww-labs-status-bar__dot" aria-hidden="true"></span>
+		@if (Game.SaveFailure is { Acknowledged: true } failure)
+		{
+			<button type="button" class="ww-unsaved" @onclick="() => Game.ShowSaveWarning(failure)">
+				@ClientStrings.SessionSave_Unsaved
+			</button>
+		}
+		else
+		{
+			<span class="ww-labs-status-bar__dot" aria-hidden="true"></span>
+		}
 		<span class="ww-labs-status-bar__turn">@PhaseTurnLabel</span>
 		<span class="ww-labs-status-bar__phase">@Format(ClientStrings.Dashboard_AliveCountFormat, AliveCount)</span>
 		<button type="button"
@@ -165,10 +174,20 @@
 			<button type="button"
 					class="ww-secondary-button"
 					data-testid="@ModeratorUiTestIds.AbandonGameButton"
-					@onclick="AbandonGame">@ClientStrings.Dashboard_AbandonGameButton</button>
+					@onclick="() => _showAbandonConfirmation = true">@ClientStrings.Dashboard_AbandonGameButton</button>
 		</footer>
 	</section>
 </main>
+
+@if (Game.SavePaused)
+{
+	<SessionSaveWarning />
+}
+else if (_showAbandonConfirmation)
+{
+	<SessionAbandonConfirmation OnCancel="() => _showAbandonConfirmation = false"
+								OnConfirmed="OnAbandonGame" />
+}
 
 @using Werewolves.Client.Services
 @using Werewolves.Core.StateModels.Core
@@ -184,6 +203,7 @@
 	private Timer? _debateTickTimer;
 	private ModeratorInstruction? _submittedInstruction;
 	private bool _responseAccepted;
+	private bool _showAbandonConfirmation;
 
 	protected override void OnInitialized()
 	{
@@ -228,7 +248,8 @@
 
 	private async Task ProcessResponse(ModeratorResponse response)
 	{
-		if (_submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
+		if (_activeTab != DashboardTab.Action || _showAbandonConfirmation || Game.SavePaused ||
+			_submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
 		{
 			return;
 		}
@@ -255,8 +276,6 @@
 	}
 
 	private Task ToggleAudioMute() => Game.ToggleAudioMuteAsync();
-
-	private Task AbandonGame() => OnAbandonGame.InvokeAsync();
 
 	private string TabButtonClass(DashboardTab tab) =>
 		_activeTab == tab ? "ww-dashboard-tab ww-dashboard-tab--active" : "ww-dashboard-tab";

@@ -14,9 +14,13 @@
 @if (_currentStep == LobbyStep.Landing)
 {
 	<LandingPage CanContinue="Game.HasActiveSession"
+				 RecoveryReadFailed="Game.RecoveryReadFailed"
+				 OnRetryRecovery="Game.RetryRecovery"
+				 HasUnsavedProgress="@(Game.SaveFailure is not null)"
+				 SavedPoint="@SavedPoint"
 				 RecentSetups="_recentSetups"
 				 OnContinue="MoveToInitialStep"
-				 OnNewGame="HandleNewGame"
+				 OnNewGame="ShowRoster"
 				 OnRecentSetup="HandleRecentSetup"
 				 OnDeleteRecentSetup="HandleDeleteRecentSetup" />
 }
@@ -50,11 +54,11 @@ else if (_currentStep == LobbyStep.Labs)
 }
 else if (_currentStep == LobbyStep.Victory)
 {
-	<VictoryPage GameResult="_gameResult" VictoryCheckWindow="_victoryCheckWindow.GetValueOrDefault()" OnReturnToLobby="HandleReturnToLobby" />
+	<VictoryPage GameResult="_gameResult" VictoryCheckWindow="_victoryCheckWindow.GetValueOrDefault()" OnReturnToLobby="ShowRoster" />
 }
 else
 {
-	<DashboardPage OnAbandonGame="HandleReturnToLobby" />
+	<DashboardPage OnAbandonGame="ShowRoster" />
 }
 
 @using Werewolves.Client.Services
@@ -64,6 +68,25 @@ else
 	private GameResult? _gameResult;
 	private VictoryCheckWindow? _victoryCheckWindow;
 	private IReadOnlyList<RecentSetupRowPresentation> _recentSetups = [];
+
+	private string? SavedPoint
+	{
+		get
+		{
+			if (Game.SaveFailure is not null || Game.CurrentInstruction is null or FinishedGameConfirmationInstruction ||
+				Game.CurrentPhase is not { } phase || Game.TurnNumber is not { } turn)
+			{
+				return null;
+			}
+
+			// Even a public announcement may name a Player. Only add an explicitly safe detail.
+			var phaseTurn = string.Format(ClientStrings.Dashboard_PhaseTurnFormat,
+				DashboardStatsSnapshot.PhaseLabel(phase), turn);
+			return Game.CurrentInstruction.Semantic == ModeratorInstructionSemantic.StartDayDebate
+				? string.Format(ClientStrings.Landing_SavedDebateFormat, phaseTurn)
+				: phaseTurn;
+		}
+	}
 
 	protected override void OnInitialized()
 	{
@@ -101,19 +124,9 @@ else
 		MoveTo(LobbyStep.Landing);
 	}
 
-	private void HandleNewGame()
-	{
-		if (Game.HasActiveSession)
-		{
-			Game.ClearSession();
-		}
-
-		MoveTo(LobbyStep.Roster);
-	}
-
 	private void HandleRecentSetup(RecentSetup setup)
 	{
-		if (Game.TryAbandonSessionAndApplyRecentSetup(Lobby, setup))
+		if (Game.TryApplyRecentSetup(Lobby, setup))
 		{
 			MoveTo(LobbyStep.Roster);
 		}
@@ -193,14 +206,14 @@ else
 		}
 	}
 
-	private void HandleReturnToLobby()
-	{
-		Game.ClearSession();
-		MoveTo(LobbyStep.Roster);
-	}
-
 	private void HandleGameStateChanged(object? sender, EventArgs args)
 	{
+		if (_currentStep == LobbyStep.Victory)
+		{
+			_ = InvokeAsync(StateHasChanged);
+			return;
+		}
+
 		if (_currentStep == LobbyStep.Dashboard &&
 			Game.CurrentInstruction is FinishedGameConfirmationInstruction finished)
 		{

@@ -23,12 +23,34 @@ public sealed class PostGameLobbyPrefillBunitTests
 	{
 		using var context = new ModeratorComponentTestContext();
 		var lobby = SeedLobby(context, DashboardRoleCounts);
-		context.Services.GetRequiredService<GameClientManager>().StartPreparedGame(new GameSessionConfig(
+		var manager = context.Services.GetRequiredService<GameClientManager>();
+		var pending = manager.StartPreparedGame(new GameSessionConfig(
 			lobby.PlayerRoster, lobby.GetSelectedRoles().ToList()));
+		var store = context.Services.GetRequiredService<IGameSessionSaveStore>();
+		var recovery = store.Load();
 		var cut = context.RenderModeratorComponent<Routes>();
 
 		cut.Find(TestId(ModeratorUiTestIds.LandingContinueButton)).Click();
+		FindButtonByRenderedAccessibleName(cut, ClientStrings.Dashboard_TabStats).Click();
+		cut.Find(TestId(ModeratorUiTestIds.AbandonGameButton)).TextContent.Trim()
+			.Should().Be(ClientStrings.Dashboard_AbandonGameButton);
 		cut.Find(TestId(ModeratorUiTestIds.AbandonGameButton)).Click();
+		cut.FindAll("[role='dialog']").Should().ContainSingle();
+		cut.Find("[role='dialog']").TextContent.Should().Contain(ClientStrings.Dashboard_AbandonGameDialogTitle)
+			.And.Contain(ClientStrings.Landing_NewGameDialogDescription);
+		FindButtonByRenderedAccessibleName(cut, ClientStrings.Landing_NewGameCancelButton).Click();
+
+		cut.FindAll("[role='dialog']").Should().BeEmpty();
+		manager.ActiveGameId.Should().Be(pending.GameGuid);
+		manager.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		store.Load().Should().Be(recovery);
+
+		cut.Find(TestId(ModeratorUiTestIds.AbandonGameButton)).Click();
+		cut.FindAll("[role='dialog'] button")
+			.Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_AbandonGameButton)
+			.Click();
+
+		store.Load().Should().BeNull();
 
 		cut.FindAll(TestId(ModeratorUiTestIds.LandingShell)).Should().BeEmpty();
 		AssertPrefilledLobby(cut, DashboardRoleCounts);

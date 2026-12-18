@@ -2542,6 +2542,22 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
+	public void Load_DistinguishesMissingRecoveryFromAnUnreadablePath()
+	{
+		using var saveDirectory = TemporaryDirectory.Create();
+		var dataPath = Path.Combine(saveDirectory.Path, "data");
+		var store = new FileGameSessionSaveStore(dataPath);
+		store.Load().Should().BeNull();
+		Directory.CreateDirectory(dataPath);
+		store.Load().Should().BeNull();
+
+		Directory.CreateDirectory(Path.Combine(dataPath, FileGameSessionSaveStore.SaveFileName));
+		Action read = () => store.Load();
+		read.Should().Throw<Exception>().Where(error =>
+			error is IOException || error is UnauthorizedAccessException);
+	}
+
+	[Fact]
 	public void Save_OverwritesExistingSaveFileAndRemovesTemporaryWriteArtifacts()
 	{
 		using var saveDirectory = TemporaryDirectory.Create();
@@ -2601,6 +2617,48 @@ public class GameClientManagerTests
 		}
 
 		File.ReadAllText(saveFilePath).Should().Be("committed save data");
+	}
+
+	[Fact]
+	public void ClearSession_WhenSavePathIsBlocked_KeepsPendingInstructionUntilRetry()
+	{
+		using var saveDirectory = TemporaryDirectory.Create();
+		var saveStore = new FileGameSessionSaveStore(saveDirectory.Path);
+		var manager = new GameClientManager(new GameService(), saveStore: saveStore);
+		var pending = StartSimpleGame(manager);
+		var path = Path.Combine(saveDirectory.Path, FileGameSessionSaveStore.SaveFileName);
+
+		// A directory at the slot path makes File.Exists return false on every platform.
+		File.Move(path, path + ".saved");
+		Directory.CreateDirectory(path);
+		manager.ClearSession();
+
+		manager.ActiveGameId.Should().Be(pending.GameGuid);
+		manager.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		Directory.Delete(path);
+		File.Move(path + ".saved", path);
+		new GameClientManager(new GameService(), saveStore: saveStore)
+			.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+
+		manager.ClearSession();
+
+		manager.HasActiveSession.Should().BeFalse();
+		saveStore.Load().Should().BeNull();
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void Clear_WhenSaveIsAlreadyMissing_IsIdempotent(bool directoryExists)
+	{
+		using var saveDirectory = TemporaryDirectory.Create();
+		var path = directoryExists ? saveDirectory.Path : Path.Combine(saveDirectory.Path, "absent");
+		var saveStore = new FileGameSessionSaveStore(path);
+
+		saveStore.Clear();
+
+		Directory.Exists(path).Should().Be(directoryExists);
+		saveStore.Load().Should().BeNull();
 	}
 
 	[Fact]
@@ -2770,6 +2828,62 @@ public class GameClientManagerTests
 		resumed.CurrentInstruction.Should().Be(result.ModeratorInstruction);
 		resumed.CurrentInstruction.Should().NotBe(restoredInstruction);
 		resumed.HasActiveSession.Should().BeTrue();
+	}
+
+	[Fact]
+	public void StartupReadFailure_PreservesActiveGameForRelaunch()
+	{
+		var store = new RecordingSaveStore();
+		var original = new GameClientManager(new GameService(), saveStore: store);
+		var start = StartSimpleGame(original);
+		original.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var pending = original.CurrentInstruction!;
+		var saved = store.Load();
+
+		store.ReadFailure = new IOException();
+		var blocked = new GameClientManager(new GameService(), saveStore: store);
+		blocked.HasActiveSession.Should().BeFalse();
+		store.ReadFailure = null;
+		store.Load().Should().Be(saved);
+
+		var relaunched = new GameClientManager(new GameService(), saveStore: store);
+		relaunched.ActiveGameId.Should().Be(start.GameGuid);
+		var restored = relaunched.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		restored.InstructionId.Should().Be(pending.InstructionId);
+		restored.Semantic.Should().Be(pending.Semantic);
+		relaunched.ProcessInput(restored.CreateResponse()).IsSuccess.Should().BeTrue();
+		relaunched.CurrentInstruction!.InstructionId.Should().NotBe(pending.InstructionId);
+	}
+
+	[Fact]
+	public void StartupReadFailure_BlocksStagedReplacementAndClearUntilReadSucceeds()
+	{
+		var store = new RecordingSaveStore();
+		var original = new GameClientManager(new GameService(), saveStore: store);
+		var staged = CreateSupportedLobby();
+		original.TryEnsureStagedRoleLockIn(staged).Should().BeTrue();
+		var saved = store.Load();
+
+		store.ReadFailure = new UnauthorizedAccessException();
+		var other = CreateSupportedLobby();
+		using var evaluation = CreatePersistenceEvaluation(other);
+		var blocked = new GameClientManager(
+			new GameService(), saveStore: store, lobbySetupState: other, lobbyEvaluation: evaluation);
+		blocked.TryEnsureStagedRoleLockIn(other).Should().BeFalse();
+		var replacement = RoleLockIn.CreateFromPrintedRoles(1, other.PlayerRoster.Count, other.GetSelectedRoles());
+		blocked.TryReplaceStagedRoleLockIn(other, expectedCurrentVersion: 0, replacement).Should().BeFalse();
+		blocked.AttemptLobbyExit().Should().BeOfType<LobbyExitOutcome.SetupAcceptanceFailed>();
+		Action startPreparedGame = () => StartSimpleGame(blocked);
+		startPreparedGame.Should().Throw<InvalidOperationException>();
+		blocked.ClearSession();
+		store.ReadFailure = null;
+		store.Load().Should().Be(saved);
+
+		var lobby = CreateSupportedLobby(withPlayers: false);
+		var relaunched = new GameClientManager(new GameService(), saveStore: store, lobbySetupState: lobby);
+		relaunched.HasActiveSession.Should().BeFalse();
+		lobby.PlayerRoster.Should().Equal(staged.PlayerRoster);
+		lobby.AcceptedRoleLockIn!.RoleComposition.Should().Equal(staged.AcceptedRoleLockIn!.RoleComposition);
 	}
 
 	[Fact]
@@ -3031,6 +3145,141 @@ public class GameClientManagerTests
 		victimEntry.Name.Should().Be(players[2].Name);
 		victimEntry.RoleLabel.Should().Be(MainRoleType.SimpleVillager.GetPublicName());
 		victimEntry.RoleVisibility.Should().Be(DashboardRoleVisibility.Public);
+	}
+
+	[Fact]
+	public void DisabledStorage_AllowsPlayWithoutWarningOrPause()
+	{
+		var manager = new GameClientManager(new GameService(), saveStore: DisabledGameSessionSaveStore.Instance);
+		var start = StartSimpleGame(manager);
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		ConfirmCurrentInstruction(manager);
+		manager.SaveFailure.Should().BeNull();
+		manager.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+	}
+
+	[Fact]
+	public void FailedSave_AcceptsOneResponseThenPausesAtTheSameInstruction()
+	{
+		var store = new ToggleThrowSaveStore();
+		var manager = new GameClientManager(new GameService(), saveStore: store);
+		var start = StartSimpleGame(manager);
+		store.ThrowOnSave = true;
+
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var night = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		night.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+		manager.ProcessInput(night.CreateResponse()).IsSuccess.Should().BeFalse();
+		manager.CurrentInstruction.Should().BeSameAs(night);
+
+		var restarted = new GameClientManager(new GameService(), saveStore: store);
+		restarted.CurrentInstruction!.InstructionId.Should().Be(start.InstructionId);
+	}
+
+	[Fact]
+	public void FailedSave_ThiefRetryPersistsTheExchangeAndSleepWithoutAnotherResponse()
+	{
+		var store = new ToggleThrowSaveStore();
+		var audio = new FakeInstructionAudioPlayback();
+		var manager = new GameClientManager(new GameService(), audio, store);
+		var roles = RoleLockIn.CreateFromPrintedRoles(1, PlayerNames.DefaultFive.Length,
+			[
+				MainRoleType.Thief,
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.Seer,
+				MainRoleType.Cupid
+			], MainRoleType.Seer, MainRoleType.Cupid);
+		var start = manager.StartPreparedGame(new GameSessionConfig(PlayerNames.DefaultFive.ToList(), roles));
+		manager.ProcessInput(start.CreateResponse());
+		ConfirmCurrentInstruction(manager);
+		var holder = manager.CurrentSession!.GetPlayers().First();
+		SelectCurrentPlayers(manager, [holder.Id]);
+		var choice = manager.CurrentInstruction.Should().BeOfType<SelectOptionsInstruction>().Subject;
+		store.ThrowOnSave = true;
+
+		manager.ProcessInput(choice.CreateResponse(ThiefOfferOptionIds.Offer1)).IsSuccess.Should().BeTrue();
+		var sleep = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		sleep.Semantic.Should().Be(ModeratorInstructionSemantic.PutRoleToSleep);
+		holder.State.CurrentRole.Should().Be(MainRoleType.Seer);
+		var audioAtAcceptance = audio.ReconciledInstructions.ToArray();
+		manager.RetrySave(manager.SaveFailure!);
+		manager.SavePaused.Should().BeTrue();
+		var earlier = new GameClientManager(new GameService(), saveStore: store);
+		earlier.CurrentInstruction!.InstructionId.Should().Be(choice.InstructionId);
+		earlier.CurrentSession!.GameHistoryLog.OfType<PermanentRoleSwapCommittedLogEntry>().Should().BeEmpty();
+
+		store.ThrowOnSave = false;
+		manager.RetrySave(manager.SaveFailure!);
+		manager.SaveFailure.Should().BeNull();
+		manager.CurrentInstruction.Should().BeSameAs(sleep);
+		audio.ReconciledInstructions.Should().Equal(audioAtAcceptance);
+		var restored = new GameClientManager(new GameService(), saveStore: store);
+		var session = restored.CurrentSession!;
+		session.GetPlayers().Single(player => player.Id == holder.Id).State.CurrentRole.Should().Be(MainRoleType.Seer);
+		session.GameHistoryLog.OfType<PermanentRoleSwapCommittedLogEntry>().Should().ContainSingle();
+		var cards = session.GetModeratorPhysicalCharacterCards();
+		cards.Single(card => card.Card.Id == roles.Offer1!.Id).OwnerPlayerId.Should().Be(holder.Id);
+		cards.Where(card => card.Zone == PhysicalCharacterCardZone.SetAside)
+			.Select(card => card.Card.PrintedRole).Should().BeEquivalentTo([MainRoleType.Thief, MainRoleType.Cupid]);
+		var pending = restored.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		pending.InstructionId.Should().Be(sleep.InstructionId);
+		pending.Semantic.Should().Be(ModeratorInstructionSemantic.PutRoleToSleep);
+		restored.ProcessInput(pending.CreateResponse()).IsSuccess.Should().BeTrue();
+		restored.CurrentInstruction!.Semantic.Should().NotBe(ModeratorInstructionSemantic.ChooseThiefOffer);
+	}
+
+	[Fact]
+	public async Task FailedSave_ContinueSurvivesResumeAndIgnoresObsoleteChoicesUntilSuccessfulStorage()
+	{
+		var store = new ToggleThrowSaveStore();
+		var manager = new GameClientManager(new GameService(), saveStore: store);
+		var start = StartSimpleGame(manager);
+		store.ThrowOnSave = true;
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var first = manager.SaveFailure!;
+		manager.ContinueWithoutSaving(first);
+		await manager.ReconcileAudioAfterResumeAsync();
+		var night = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		manager.ProcessInput(night.CreateResponse()).IsSuccess.Should().BeTrue();
+		var second = manager.SaveFailure!;
+		second.Acknowledged.Should().BeTrue();
+		var observation = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+		store.ThrowOnSave = false;
+		manager.RetrySave(first);
+		manager.SaveFailure.Should().BeSameAs(second);
+		new GameClientManager(new GameService(), saveStore: store)
+			.CurrentInstruction!.InstructionId.Should().Be(start.InstructionId);
+
+		manager.ProcessInput(observation.CreateResponse([observation.SelectablePlayerIds.First()]))
+			.IsSuccess.Should().BeTrue();
+		manager.SaveFailure.Should().BeNull();
+		var saved = store.Load();
+		new GameClientManager(new GameService(), saveStore: store)
+			.CurrentInstruction!.InstructionId.Should().Be(manager.CurrentInstruction!.InstructionId);
+
+		store.ThrowOnSave = true;
+		var next = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+		manager.ProcessInput(next.CreateResponse([next.SelectablePlayerIds.First()])).IsSuccess.Should().BeTrue();
+		store.ThrowOnSave = false;
+		manager.RetrySave(second);
+		manager.ContinueWithoutSaving(first);
+		manager.SavePaused.Should().BeTrue();
+		store.Load().Should().Be(saved);
+
+		var obsolete = manager.SaveFailure!;
+		manager.ClearSession();
+		var replacement = StartSimpleGame(manager);
+		store.ThrowOnSave = true;
+		manager.ProcessInput(replacement.CreateResponse()).IsSuccess.Should().BeTrue();
+		store.ThrowOnSave = false;
+		manager.RetrySave(obsolete);
+		manager.ContinueWithoutSaving(obsolete);
+		manager.SavePaused.Should().BeTrue();
+		new GameClientManager(new GameService(), saveStore: store)
+			.CurrentInstruction!.InstructionId.Should().Be(replacement.InstructionId);
 	}
 
 	[Fact]
@@ -4103,8 +4352,9 @@ public class GameClientManagerTests
 
 		public List<string> SavedPayloads { get; } = new();
 		public int ClearCount { get; private set; }
+		public Exception? ReadFailure { get; set; }
 
-		public string? Load() => _payload;
+		public string? Load() => ReadFailure is null ? _payload : throw ReadFailure;
 
 		public void Save(string serializedSession)
 		{
@@ -4444,7 +4694,7 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
-	public void ClearSession_WhenClearPersistenceThrows_AttemptsClearOnceAndLeavesWipedLobbyWithoutSave()
+	public void ClearSession_WhenClearFails_PreservesSessionAndRecoveryUntilRetryPrefillsLobby()
 	{
 		var sourceLobby = CreateActorAndPrejudicedManipulatorLobby();
 		var recoveryTarget = CreateActorAndPrejudicedManipulatorLobby();
@@ -4484,60 +4734,44 @@ public class GameClientManagerTests
 				1, sourceLobby.PlayerRoster.Count, sourceLobby.GetSelectedRoles()),
 			sourceLobby.AcceptedActorSetupCards,
 			sourceLobby.AcceptedPublicGroupPartition));
-		var saveCountBeforeClear = store.SaveCount;
-		var expectedWipedRoleCounts = recoveryTarget.AvailableRoles.ToDictionary(
-			role => role,
-			_ => 0);
+		var recoveryBefore = store.Load();
+		var rosterBefore = recoveryTarget.PlayerRoster.ToArray();
+		var pending = manager.CurrentInstruction!;
+		var sessionId = manager.ActiveGameId;
 		var managerNotifications = 0;
 		var lobbyNotifications = 0;
-		Guid[]? notifiedPlayerIds = null;
-		string[]? notifiedPlayerNames = null;
-		Dictionary<MainRoleType, int>? notifiedRoleCounts = null;
-		RoleLockIn? notifiedRoleLockIn = recoveryTarget.AcceptedRoleLockIn;
-		ActorSetupCards? notifiedActorSetupCards =
-			recoveryTarget.AcceptedActorSetupCards;
-		PublicGroupPartition? notifiedPartition =
-			recoveryTarget.AcceptedPublicGroupPartition;
 		manager.StateChanged += (_, _) => managerNotifications++;
-		recoveryTarget.SimulationScenarioChanged += (_, _) =>
-		{
-			lobbyNotifications++;
-			notifiedPlayerIds = recoveryTarget.PlayerRoster
-				.Select(player => player.Id)
-				.ToArray();
-			notifiedPlayerNames = recoveryTarget.PlayerRoster
-				.Select(player => player.Name)
-				.ToArray();
-			notifiedRoleCounts = recoveryTarget.AvailableRoles.ToDictionary(
-				role => role,
-				recoveryTarget.GetRoleCount);
-			notifiedRoleLockIn = recoveryTarget.AcceptedRoleLockIn;
-			notifiedActorSetupCards = recoveryTarget.AcceptedActorSetupCards;
-			notifiedPartition = recoveryTarget.AcceptedPublicGroupPartition;
-		};
+		recoveryTarget.SimulationScenarioChanged += (_, _) => lobbyNotifications++;
 		store.ThrowOnClear = true;
 
 		manager.ClearSession();
 
-		manager.HasActiveSession.Should().BeFalse();
-		recoveryTarget.PlayerRoster.Should().BeEmpty();
-		recoveryTarget.GetSelectedRoles().Should().BeEmpty();
-		recoveryTarget.AvailableRoles.ToDictionary(
-			role => role,
-			recoveryTarget.GetRoleCount).Should().Equal(expectedWipedRoleCounts);
-		recoveryTarget.AcceptedRoleLockIn.Should().BeNull();
-		recoveryTarget.AcceptedActorSetupCards.Should().BeSameAs(ActorSetupCards.None);
-		recoveryTarget.AcceptedPublicGroupPartition.Should().BeNull();
+		manager.HasActiveSession.Should().BeTrue();
+		manager.ActiveGameId.Should().Be(sessionId);
+		manager.CurrentInstruction.Should().BeSameAs(pending);
+		recoveryTarget.PlayerRoster.Should().Equal(rosterBefore);
+		recoveryTarget.AcceptedPublicGroupPartition.Should().BeSameAs(recoveryTargetPartition);
+		managerNotifications.Should().Be(0);
+		lobbyNotifications.Should().Be(0);
 		store.ClearCount.Should().Be(1);
-		store.SaveCount.Should().Be(saveCountBeforeClear);
+		store.Load().Should().Be(recoveryBefore);
+		var recovered = new GameClientManager(new GameService(), saveStore: store);
+		recovered.ActiveGameId.Should().Be(sessionId);
+		recovered.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		recovered.CurrentInstruction.Semantic.Should().Be(pending.Semantic);
+
+		store.ThrowOnClear = false;
+		manager.ClearSession();
+
+		manager.HasActiveSession.Should().BeFalse();
+		store.Load().Should().BeNull();
+		new GameClientManager(new GameService(), saveStore: store).HasActiveSession.Should().BeFalse();
+		recoveryTarget.PlayerRoster.Should().Equal(sourceLobby.PlayerRoster);
+		recoveryTarget.AcceptedRoleLockIn.Should().BeSameAs(sourceLobby.AcceptedRoleLockIn);
+		recoveryTarget.AcceptedActorSetupCards.Should().BeSameAs(sourceLobby.AcceptedActorSetupCards);
+		recoveryTarget.AcceptedPublicGroupPartition.Should().BeSameAs(sourcePartition);
 		managerNotifications.Should().Be(1);
 		lobbyNotifications.Should().Be(1);
-		notifiedPlayerIds.Should().BeEmpty();
-		notifiedPlayerNames.Should().BeEmpty();
-		notifiedRoleCounts.Should().Equal(expectedWipedRoleCounts);
-		notifiedRoleLockIn.Should().BeNull();
-		notifiedActorSetupCards.Should().BeSameAs(ActorSetupCards.None);
-		notifiedPartition.Should().BeNull();
 	}
 
 	[Fact]

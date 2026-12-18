@@ -1,0 +1,63 @@
+@inject GameClientManager Game
+@inject LobbySetupState Lobby
+
+<div class="ww-dialog-backdrop">
+	<section class="ww-dialog"
+			 role="dialog"
+			 aria-modal="true"
+			 aria-labelledby="abandon-session-dialog-title"
+			 aria-describedby="abandon-session-dialog-description">
+		<h2 id="abandon-session-dialog-title">
+			@(StartingNewGame ? ClientStrings.Landing_NewGameDialogTitle : ClientStrings.Dashboard_AbandonGameDialogTitle)
+		</h2>
+		<p id="abandon-session-dialog-description">@ClientStrings.Landing_NewGameDialogDescription</p>
+		@if (_abandonFailed)
+		{
+			<p class="ww-validation" role="alert">@ClientStrings.Session_AbandonFailed</p>
+		}
+		<div class="ww-action-pair">
+			<button type="button"
+					class="ww-secondary-button"
+					data-testid="@(StartingNewGame ? ModeratorUiTestIds.LandingNewGameCancel : null)"
+					@onclick="OnCancel">
+				@ClientStrings.Landing_NewGameCancelButton
+			</button>
+			<button type="button"
+					class="ww-btn-primary"
+					data-testid="@(StartingNewGame ? ModeratorUiTestIds.LandingNewGameConfirm : null)"
+					@onclick="Confirm">
+				@(StartingNewGame ? ClientStrings.Landing_NewGameConfirmButton : ClientStrings.Dashboard_AbandonGameButton)
+			</button>
+		</div>
+	</section>
+</div>
+
+@code {
+	[Parameter]
+	public bool StartingNewGame { get; set; }
+
+	[Parameter]
+	public RecentSetup? PendingRecentSetup { get; set; }
+
+	[Parameter]
+	public EventCallback OnCancel { get; set; }
+
+	[Parameter]
+	public EventCallback OnConfirmed { get; set; }
+
+	private bool _abandonFailed;
+
+	private async Task Confirm()
+	{
+		var accepted = PendingRecentSetup is { } setup
+			? Game.TryAbandonSessionAndApplyRecentSetup(Lobby, setup)
+			: Game.TryClearSession();
+		if (!accepted)
+		{
+			_abandonFailed = true;
+			return;
+		}
+
+		await OnConfirmed.InvokeAsync();
+	}
+}

@@ -1,17 +1,35 @@
-<main class="ww-app-shell" aria-labelledby="victory-title">
+@inject GameClientManager Game
+
+<main class="ww-app-shell" aria-labelledby="victory-title" inert="@Game.SavePaused">
 	<section class="ww-lobby-header">
 		<div>
 			<p class="ww-step-label">@ClientStrings.Victory_StepLabel</p>
 			<h1 id="victory-title">@ClientStrings.Victory_Title</h1>
 			<p class="ww-page-copy">@LobbyEvaluationPresentation.GameResultName(GameResult)</p>
 			<p class="ww-page-copy">@WindowLabel</p>
+			@if (Game.SaveFailure is { Acknowledged: true } failure)
+			{
+				<button type="button" class="ww-unsaved" @onclick="() => Game.ShowSaveWarning(failure)">
+					@ClientStrings.SessionSave_Unsaved
+				</button>
+			}
 		</div>
 	</section>
+
+	@if (_clearFailed)
+	{
+		<p class="ww-validation" role="alert">@ClientStrings.Session_AbandonFailed</p>
+	}
 
 	<footer class="ww-action-bar">
 		<button type="button" class="ww-btn-primary" @onclick="ReturnToLobby">@ClientStrings.Victory_ReturnToLobbyButton</button>
 	</footer>
 </main>
+
+@if (Game.SavePaused)
+{
+	<SessionSaveWarning />
+}
 
 @using Werewolves.Client.Resources
 @using Werewolves.Core.StateModels.Enums
@@ -27,7 +45,18 @@
 	[Parameter]
 	public EventCallback OnReturnToLobby { get; set; }
 
-	private Task ReturnToLobby() => OnReturnToLobby.InvokeAsync();
+	private bool _clearFailed;
+
+	private async Task ReturnToLobby()
+	{
+		if (Game.HasActiveSession && !Game.TryClearSession())
+		{
+			_clearFailed = true;
+			return;
+		}
+
+		await OnReturnToLobby.InvokeAsync();
+	}
 
 	private string WindowLabel => VictoryCheckWindow switch
 	{

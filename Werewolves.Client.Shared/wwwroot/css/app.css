@@ -31,6 +31,16 @@ button {
   background: var(--ww-bg);
 }
 
+/* Keep scroll on the departing screen so recovery opens at the first instruction or seat. */
+.ww-landing,
+.ww-dashboard-shell[data-production-dashboard] {
+  min-height: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .ww-landing {
   display: grid;
   align-content: start;
@@ -942,6 +952,27 @@ button {
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
+}
+
+.ww-save-warning {
+  overflow-y: auto;
+}
+
+.ww-save-warning .ww-secondary-button {
+  margin-top: 10px;
+}
+
+.ww-unsaved {
+  min-height: 34px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-surface-hi);
+  color: var(--ww-faction-ambiguous);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .ww-dashboard-status-bar {
