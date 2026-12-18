@@ -575,6 +575,15 @@ button {
   background: var(--ww-surface);
 }
 
+.ww-role-row--public-group {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ww-role-row--public-group .ww-role-label {
+  overflow-wrap: anywhere;
+}
+
 .ww-role-row--active {
   border-color: var(--ww-border-strong);
   background: var(--ww-surface-hi);

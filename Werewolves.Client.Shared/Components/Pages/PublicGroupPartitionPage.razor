@@ -18,7 +18,7 @@
 		<div class="ww-role-list">
 			@foreach (var player in Lobby.PlayerRoster)
 			{
-				<div class="ww-role-row"
+				<div class="ww-role-row ww-role-row--public-group"
 					 data-testid="@ModeratorUiTestIds.PublicGroupPartitionPlayer"
 					 @key="player.Id">
 					<span class="ww-role-label">@player.Name</span>
