@@ -504,8 +504,14 @@ internal sealed class ScapegoatRole
 		!GameSessionQueries.IsEliminationCascadeComplete(session, scopeId);
 
 	private static HashSet<Guid> GetScapegoatHolderCandidates(
-		GameSession session) =>
-		session.GetPlayers()
+		GameSession session)
+	{
+		if (GameSessionQueries.IsVillagerRolePowerSuppressionActive(session))
+		{
+			return [];
+		}
+
+		return session.GetPlayers()
 			.WithHealth(PlayerHealth.Alive)
 			.Where(player =>
 				IsNonContradictoryScapegoatCandidate(player) &&
@@ -515,6 +521,7 @@ internal sealed class ScapegoatRole
 					 .Contains(MainRoleType.Scapegoat)))
 			.Select(player => player.Id)
 			.ToHashSet();
+	}
 
 	private static SelectPlayersInstruction CreateHolderObservation(
 		GameSession session) =>
