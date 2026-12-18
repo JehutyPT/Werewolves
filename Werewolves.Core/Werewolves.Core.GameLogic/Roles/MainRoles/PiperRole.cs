@@ -531,17 +531,21 @@ internal sealed class PiperRole
 		ConfirmationInstruction instruction,
 		AcceptedObservationRecoveryCursor cursor)
 	{
+		var identifiesPiper =
+			cursor.AcceptedObservationSemantic == ModeratorInstructionSemantic.IdentifyRoleHolders &&
+			cursor.ObservedRole == MainRoleType.Piper;
 		if (cursor.Version != AcceptedObservationRecoveryCursor.CurrentVersion ||
 		    cursor.ContinuationRole != MainRoleType.Piper ||
-		    cursor.RetainedLittleGirlGuidanceDecision != null)
+		    cursor.RetainedLittleGirlGuidanceDecision != null ||
+		    identifiesPiper != RoleFactionKnowledge.HasAcceptedRoleIdentification(
+			    session,
+			    MainRoleType.Piper))
 		{
 			throw new InvalidOperationException(
 				"The Piper wake has invalid accepted-observation handoff context.");
 		}
 
-		if (cursor.AcceptedObservationSemantic ==
-		    ModeratorInstructionSemantic.IdentifyRoleHolders &&
-		    cursor.ObservedRole == MainRoleType.Piper)
+		if (identifiesPiper)
 		{
 			ValidateIdentificationRecoveryBoundary(session);
 		}
@@ -550,19 +554,14 @@ internal sealed class PiperRole
 	private static void ValidateIdentificationRecoveryBoundary(
 		GameSession session)
 	{
-		var livingHolderIds = session.GetPlayers()
-			.WithHealth(PlayerHealth.Alive)
-			.Where(player => player.State.CurrentRole == MainRoleType.Piper)
-			.Select(player => player.Id)
-			.ToHashSet();
-		if (livingHolderIds is not { Count: 1 } ||
-		    !RoleFactionKnowledge.HasAcceptedRoleIdentification(
-			    session,
-			    MainRoleType.Piper) ||
+		if (TryGetHolder(session) is not { } holder ||
 		    !InitialBeneficiaryClosureRules
 			    .HasConsistentInitialBeneficiaryClosure(session) ||
-		    session.RequireKnownFactionBeneficiary(livingHolderIds.Single()) !=
-		    Faction.Piper)
+		    session.RequireKnownFactionBeneficiary(holder.Id) !=
+		    (GameSessionQueries.GetCommittedLoversPlayerIds(session)
+			    ?.Contains(holder.Id) == true
+			    ? Faction.CrossFactionLovers
+			    : Faction.Piper))
 		{
 			throw new InvalidOperationException(
 				"The Piper identification continuation has invalid durable context.");
