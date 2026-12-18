@@ -159,7 +159,7 @@ public class TerminalLobbyCacheAdapterTests
 				SimulatorCapabilityRegistry.Production);
 
 			SimulatorCapability.SafetyScreening.Identity.ToString()
-				.Should().Be("safety-screening@30");
+				.Should().Be("safety-screening@31");
 			persisted.Value.ToArray().Should().Equal(bytes);
 			read.IsUsable.Should().BeTrue();
 			TerminalLobbyCache.TryGet(

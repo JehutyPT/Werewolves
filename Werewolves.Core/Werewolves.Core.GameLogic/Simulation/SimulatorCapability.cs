@@ -165,7 +165,7 @@ public sealed class SimulatorCapability
 		BaselineRandomDecisionStrategy.Policy.AdmittedSemantics);
 
 	internal static SimulatorCapability CreateSafetyScreening() => new(
-			new SimulatorProfileIdentity("safety-screening", "30"),
+			new SimulatorProfileIdentity("safety-screening", "31"),
 		SafetyScreeningRoleFacts,
 		sharedVictoryCapabilities: SafetyScreeningSharedVictoryCapabilities,
 		headlessResponsePolicy: new HeadlessResponsePolicy(

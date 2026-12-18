@@ -276,9 +276,7 @@ public class SimulationExecutionTests : DiagnosticTestBase
 	{
 		var scenario = CreateDealPoolActorThiefScenario();
 
-		var batch = ExecuteAndAssertActorSafetyBatch(
-			scenario,
-			expectedIncompleteRunNumbers: [1_110, 1_266, 2_823]);
+		var batch = ExecuteAndAssertActorSafetyBatch(scenario);
 
 		scenario.DealPoolCards.Should().Contain(MainRoleType.Actor)
 			.And.Contain(MainRoleType.Thief);
@@ -2557,10 +2555,8 @@ public class SimulationExecutionTests : DiagnosticTestBase
 		new([MainRoleType.Cupid, MainRoleType.Defender, MainRoleType.Elder]);
 
 	private static SimulationBatchSourceEvidence ExecuteAndAssertActorSafetyBatch(
-		SimulationScenario scenario,
-		IReadOnlyList<long>? expectedIncompleteRunNumbers = null)
+		SimulationScenario scenario)
 	{
-		expectedIncompleteRunNumbers ??= [];
 		SimulationScenarioClassifier.Classify(
 				scenario,
 				SimulatorCapability.SafetyScreening)
@@ -2583,7 +2579,7 @@ public class SimulationExecutionTests : DiagnosticTestBase
 			MainRoleType.Elder);
 		batch.CanonicalScenario.Should().Be(identity.Scenario);
 		batch.SimulatorProfile.Should().Be(
-			new SimulatorProfileIdentity("safety-screening", "30"));
+			new SimulatorProfileIdentity("safety-screening", "31"));
 		batch.DecisionStrategy.Should().Be(
 			new DecisionStrategyIdentity("baseline-random", "14-splitmix64"));
 		batch.Records.Should().HaveCount(runCount);
@@ -2596,10 +2592,9 @@ public class SimulationExecutionTests : DiagnosticTestBase
 		batch.Records
 			.OfType<IncompleteSimulationRun>()
 			.Select(run => run.RunSeedMaterial.RunNumber)
-			.Should().Equal(expectedIncompleteRunNumbers);
-		batch.CompletedRunCount.Should().Be(
-			runCount - expectedIncompleteRunNumbers.Count);
-		batch.IncompleteRunCount.Should().Be(expectedIncompleteRunNumbers.Count);
+			.Should().BeEmpty();
+		batch.CompletedRunCount.Should().Be(runCount);
+		batch.IncompleteRunCount.Should().Be(0);
 		if (scenario.ThiefOfferBranchPolicy is { } branchPolicy)
 		{
 			batch.Records

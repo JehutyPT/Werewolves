@@ -100,19 +100,19 @@ public sealed class ActorBorrowedSemanticTraceTests
 	}
 
 	[Theory]
-	[InlineData(MainRoleType.Seer, 7L)]
-	[InlineData(MainRoleType.Cupid, 1L)]
-	[InlineData(MainRoleType.Witch, 0L)]
-	[InlineData(MainRoleType.LittleGirl, 1L)]
-	[InlineData(MainRoleType.Defender, 0L)]
+	[InlineData(MainRoleType.Seer, 0L)]
+	[InlineData(MainRoleType.Cupid, 4L)]
+	[InlineData(MainRoleType.Witch, 2L)]
+	[InlineData(MainRoleType.LittleGirl, 4L)]
+	[InlineData(MainRoleType.Defender, 3L)]
 	[InlineData(MainRoleType.Fox, 4L)]
-	[InlineData(MainRoleType.StutteringJudge, 0L)]
-	[InlineData(MainRoleType.Hunter, 171L)]
-	[InlineData(MainRoleType.Elder, 6L)]
-	[InlineData(MainRoleType.Scapegoat, 14L)]
-	[InlineData(MainRoleType.VillageIdiot, 46L)]
-	[InlineData(MainRoleType.BearTamer, 90L)]
-	[InlineData(MainRoleType.KnightWithRustySword, 24L)]
+	[InlineData(MainRoleType.StutteringJudge, 3L)]
+	[InlineData(MainRoleType.Hunter, 131L)]
+	[InlineData(MainRoleType.Elder, 44L)]
+	[InlineData(MainRoleType.Scapegoat, 42L)]
+	[InlineData(MainRoleType.VillageIdiot, 63L)]
+	[InlineData(MainRoleType.BearTamer, 9L)]
+	[InlineData(MainRoleType.KnightWithRustySword, 43L)]
 	public void ProductionSafetyDriver_ExactThreeSetup_GenuinelySelectsAndExecutesEveryActorSource(
 		MainRoleType sourceRole,
 		long runNumber)
