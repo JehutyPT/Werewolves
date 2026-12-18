@@ -125,21 +125,14 @@ public sealed class LobbyExitFailureBunitTests
 	}
 
 	[Fact]
-	public void ActiveRecoveryWriteFailure_EvaluationCompletionDoesNotClearErrorOrRetryPersistence()
+	public async Task ActiveRecoveryWriteFailure_EvaluationCompletionDoesNotClearErrorOrRetryPersistence()
 	{
 		var store = new FailingSaveStore { FailActive = true };
 		var evaluator = new RetryCompletionEvaluator();
 		using var context = CreateContext(store, evaluator);
 		var cut = OpenRoleSelection(context);
-		Start(cut);
-		cut.WaitForElement(TestId(ModeratorUiTestIds.LobbyEvaluationRetry));
-		Start(cut);
-		AssertSaveError(cut);
+		await RetryEvaluationAfterSaveFailureAsync(cut);
 
-		// The dormant FullProbability retry exercises another completion for the
-		// same accepted identity. Production screening exposes no retry control.
-		cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationRetry)).Click();
-		AssertSaveError(cut);
 		evaluator.CompleteRetry();
 		cut.WaitForElement(TestId(ModeratorUiTestIds.LobbyEvaluationRetry));
 
@@ -149,25 +142,37 @@ public sealed class LobbyExitFailureBunitTests
 	}
 
 	[Fact]
-	public void ActiveRecoveryWriteFailure_LaterPendingAttemptReplacesErrorWithCurrentStatus()
+	public async Task ActiveRecoveryWriteFailure_LaterPendingAttemptReplacesErrorWithCurrentStatus()
 	{
 		var store = new FailingSaveStore { FailActive = true };
 		var evaluator = new RetryCompletionEvaluator();
 		using var context = CreateContext(store, evaluator);
 		var cut = OpenRoleSelection(context);
-		Start(cut);
-		cut.WaitForElement(TestId(ModeratorUiTestIds.LobbyEvaluationRetry));
-		Start(cut);
-		AssertSaveError(cut);
-		cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationRetry)).Click();
+		await RetryEvaluationAfterSaveFailureAsync(cut);
 
-		Start(cut);
+		await cut.Find(TestId(ModeratorUiTestIds.RoleSelectionStartGame)).ClickAsync();
 
 		cut.FindAll("[role='alert']").Should().BeEmpty();
 		cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationStatus)).TextContent
 			.Should().Contain(ClientStrings.LobbyEvaluation_PendingBlock);
 		store.ActiveWriteAttempts.Should().Be(1);
 		cut.FindAll(TestId(ModeratorUiTestIds.DashboardShell)).Should().BeEmpty();
+	}
+
+	private static async Task RetryEvaluationAfterSaveFailureAsync(IRenderedComponent<Routes> cut)
+	{
+		await cut.Find(TestId(ModeratorUiTestIds.RoleSelectionStartGame)).ClickAsync();
+		cut.WaitForElement(TestId(ModeratorUiTestIds.LobbyEvaluationRetry));
+		await cut.Find(TestId(ModeratorUiTestIds.RoleSelectionStartGame)).ClickAsync();
+		AssertSaveError(cut);
+
+		// The dormant FullProbability retry exercises another completion for the
+		// same accepted identity. Production screening exposes no retry control.
+		await cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationRetry)).ClickAsync();
+		cut.Find(TestId(ModeratorUiTestIds.LobbyEvaluationSummary)).TextContent
+			.Should().Contain(ClientStrings.LobbyEvaluation_Pending);
+		cut.FindAll(TestId(ModeratorUiTestIds.LobbyEvaluationRetry)).Should().BeEmpty();
+		AssertSaveError(cut);
 	}
 
 	private static void AssertSaveError(IRenderedComponent<Routes> cut)
