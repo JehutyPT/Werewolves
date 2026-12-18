@@ -8,6 +8,8 @@ using Werewolves.Core.StateModels.Resources;
 
 namespace Werewolves.Client.Services;
 
+internal sealed record SessionSaveFailure(bool Acknowledged);
+
 public sealed class GameClientManager
 {
 	private readonly GameService _gameService;
@@ -52,6 +54,8 @@ public sealed class GameClientManager
 	public ModeratorInstruction? CurrentInstruction { get; private set; }
 	public bool HasActiveSession => ActiveGameId.HasValue && CurrentSession is not null;
 	internal bool RecoveryReadFailed { get; private set; }
+	internal SessionSaveFailure? SaveFailure { get; private set; }
+	internal bool SavePaused => SaveFailure is { Acknowledged: false };
 	public GamePhase? CurrentPhase => CurrentSession?.GetCurrentPhase();
 	public int? TurnNumber => CurrentSession?.TurnNumber;
 	public IReadOnlyList<DashboardRosterEntry> CurrentRoster => DashboardRoster.FromSession(CurrentSession);
@@ -476,12 +480,13 @@ public sealed class GameClientManager
 		}
 
 		ActiveGameId = instruction.GameGuid;
+		SaveFailure = null;
 		CurrentSession = startedSession;
 		CurrentInstruction = _gameService.GetCurrentInstruction(instruction.GameGuid)
 			?? instruction;
 		if (lobby is null)
 		{
-			SaveCurrentSession(instruction.GameGuid);
+			TrySaveCurrentSession(instruction.GameGuid);
 		}
 		_activeSessionLobbyPayload = new StagedLobbyRecoveryPayload(
 			config.PlayerRoster,
@@ -546,6 +551,7 @@ public sealed class GameClientManager
 
 	private void DiscardCurrentSession()
 	{
+		SaveFailure = null;
 		if (ActiveGameId is { } gameId)
 		{
 			_gameService.DiscardSession(gameId);
@@ -565,6 +571,11 @@ public sealed class GameClientManager
 			throw new InvalidOperationException("Cannot process moderator response without an active game session.");
 		}
 
+		if (SavePaused)
+		{
+			return ProcessResult.Failure(CurrentInstruction!);
+		}
+
 		var result = _gameService.ProcessInstruction(gameId, response);
 		if (result.IsSuccess)
 		{
@@ -580,7 +591,10 @@ public sealed class GameClientManager
 			}
 			else
 			{
-				SaveCurrentSession(gameId);
+				// Each failed automatic attempt supersedes the previous buttons, even within one streak.
+				SaveFailure = TrySaveCurrentSession(gameId)
+					? null
+					: new SessionSaveFailure(SaveFailure?.Acknowledged == true);
 			}
 
 			QueueAudioReconciliation();
@@ -622,20 +636,54 @@ public sealed class GameClientManager
 		instruction is ConfirmationInstruction &&
 		instruction.PublicAnnouncement == GameStrings.DebateStartsPrompt;
 
-	private void SaveCurrentSession(Guid gameId)
+	internal void ShowSaveWarning(SessionSaveFailure failure)
 	{
-		if (CurrentSession is null)
+		if (failure.Acknowledged && ReferenceEquals(SaveFailure, failure))
+		{
+			SaveFailure = failure with { Acknowledged = false };
+			OnStateChanged();
+		}
+	}
+
+	internal void ContinueWithoutSaving(SessionSaveFailure failure)
+	{
+		if (SavePaused && ReferenceEquals(SaveFailure, failure))
+		{
+			SaveFailure = failure with { Acknowledged = true };
+			OnStateChanged();
+		}
+	}
+
+	internal void RetrySave(SessionSaveFailure failure)
+	{
+		if (ActiveGameId is not { } gameId || SaveFailure is null || !ReferenceEquals(SaveFailure, failure))
 		{
 			return;
+		}
+
+		if (TrySaveCurrentSession(gameId))
+		{
+			SaveFailure = null;
+			OnStateChanged();
+		}
+	}
+
+	private bool TrySaveCurrentSession(Guid gameId)
+	{
+		if (_saveStore is DisabledGameSessionSaveStore)
+		{
+			return true;
 		}
 
 		try
 		{
 			_saveStore.Save(LocalRecoveryPayloadCodec.SerializeActiveGame(
 				_gameService.SerializeSession(gameId)));
+			return true;
 		}
 		catch (Exception)
 		{
+			return false;
 		}
 	}
 

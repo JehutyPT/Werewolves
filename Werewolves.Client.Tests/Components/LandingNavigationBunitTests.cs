@@ -712,6 +712,7 @@ public sealed class LandingNavigationBunitTests
 		var recoveredManager = recoveredContext.Services.GetRequiredService<GameClientManager>();
 
 		recoveredManager.CurrentInstruction.Should().BeOfType<FinishedGameConfirmationInstruction>();
+		cut.Find("main").TextContent.Should().NotContain(ClientStrings.Landing_RecoveryWarning);
 		cut.Find(TestId(ModeratorUiTestIds.LandingContinueButton)).Click();
 
 		cut.FindAll("h1").Should().ContainSingle()

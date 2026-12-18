@@ -16,6 +16,8 @@
 	<LandingPage CanContinue="Game.HasActiveSession"
 				 RecoveryReadFailed="Game.RecoveryReadFailed"
 				 OnRetryRecovery="Game.RetryRecovery"
+				 HasUnsavedProgress="@(Game.SaveFailure is not null)"
+				 SavedPoint="@SavedPoint"
 				 RecentSetups="_recentSetups"
 				 OnContinue="MoveToInitialStep"
 				 OnNewGame="ShowRoster"
@@ -66,6 +68,25 @@ else
 	private GameResult? _gameResult;
 	private VictoryCheckWindow? _victoryCheckWindow;
 	private IReadOnlyList<RecentSetupRowPresentation> _recentSetups = [];
+
+	private string? SavedPoint
+	{
+		get
+		{
+			if (Game.SaveFailure is not null || Game.CurrentInstruction is null or FinishedGameConfirmationInstruction ||
+				Game.CurrentPhase is not { } phase || Game.TurnNumber is not { } turn)
+			{
+				return null;
+			}
+
+			// Even a public announcement may name a Player. Only add an explicitly safe detail.
+			var phaseTurn = string.Format(ClientStrings.Dashboard_PhaseTurnFormat,
+				DashboardStatsSnapshot.PhaseLabel(phase), turn);
+			return Game.CurrentInstruction.Semantic == ModeratorInstructionSemantic.StartDayDebate
+				? string.Format(ClientStrings.Landing_SavedDebateFormat, phaseTurn)
+				: phaseTurn;
+		}
+	}
 
 	protected override void OnInitialized()
 	{
@@ -187,6 +208,12 @@ else
 
 	private void HandleGameStateChanged(object? sender, EventArgs args)
 	{
+		if (_currentStep == LobbyStep.Victory)
+		{
+			_ = InvokeAsync(StateHasChanged);
+			return;
+		}
+
 		if (_currentStep == LobbyStep.Dashboard &&
 			Game.CurrentInstruction is FinishedGameConfirmationInstruction finished)
 		{

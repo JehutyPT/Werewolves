@@ -1,0 +1,18 @@
+@inject GameClientManager Game
+
+@if (Game.SaveFailure is { Acknowledged: false } failure)
+{
+	<div class="ww-dialog-backdrop ww-save-warning">
+		<section class="ww-dialog" role="alertdialog" aria-modal="true"
+				 aria-labelledby="save-warning-title" aria-describedby="save-warning-description">
+			<h2 id="save-warning-title">@ClientStrings.SessionSave_Unsaved</h2>
+			<p id="save-warning-description">@ClientStrings.SessionSave_Warning</p>
+			<button type="button" class="ww-btn-primary" autofocus @onclick="() => Game.RetrySave(failure)">
+				@ClientStrings.SessionSave_Retry
+			</button>
+			<button type="button" class="ww-secondary-button" @onclick="() => Game.ContinueWithoutSaving(failure)">
+				@ClientStrings.SessionSave_Continue
+			</button>
+		</section>
+	</div>
+}

@@ -4,7 +4,7 @@
 @inject IServiceProvider Services
 @inject IHapticFeedbackService Haptic
 
-<main class="ww-dashboard-shell" inert="@_showAbandonConfirmation" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
+<main class="ww-dashboard-shell" inert="@(_showAbandonConfirmation || Game.SavePaused)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
 		<button type="button"
 				class="@TabButtonClass(DashboardTab.Roster)"
@@ -21,7 +21,16 @@
 	</nav>
 
 	<header class="ww-labs-status-bar ww-dashboard-status-bar" data-testid="@ModeratorUiTestIds.DashboardStatusBar" aria-label="@DashboardStatusLabel">
-		<span class="ww-labs-status-bar__dot" aria-hidden="true"></span>
+		@if (Game.SaveFailure is { Acknowledged: true } failure)
+		{
+			<button type="button" class="ww-unsaved" @onclick="() => Game.ShowSaveWarning(failure)">
+				@ClientStrings.SessionSave_Unsaved
+			</button>
+		}
+		else
+		{
+			<span class="ww-labs-status-bar__dot" aria-hidden="true"></span>
+		}
 		<span class="ww-labs-status-bar__turn">@PhaseTurnLabel</span>
 		<span class="ww-labs-status-bar__phase">@Format(ClientStrings.Dashboard_AliveCountFormat, AliveCount)</span>
 		<button type="button"
@@ -170,7 +179,11 @@
 	</section>
 </main>
 
-@if (_showAbandonConfirmation)
+@if (Game.SavePaused)
+{
+	<SessionSaveWarning />
+}
+else if (_showAbandonConfirmation)
 {
 	<SessionAbandonConfirmation OnCancel="() => _showAbandonConfirmation = false"
 								OnConfirmed="OnAbandonGame" />
@@ -235,7 +248,7 @@
 
 	private async Task ProcessResponse(ModeratorResponse response)
 	{
-		if (_submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
+		if (Game.SavePaused || _submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
 		{
 			return;
 		}

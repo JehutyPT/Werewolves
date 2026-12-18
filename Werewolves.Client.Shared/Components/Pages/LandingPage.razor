@@ -29,7 +29,15 @@
 			<article class="ww-landing-card">
 				<div>
 					<h2>@ClientStrings.Landing_ContinueButton</h2>
-					<p>@ClientStrings.Landing_ContinueDescription</p>
+					@if (SavedPoint is not null)
+					{
+						<p><strong>@SavedPoint</strong></p>
+						<p>@ClientStrings.Landing_RecoveryWarning</p>
+					}
+					else
+					{
+						<p>@(HasUnsavedProgress ? ClientStrings.SessionSave_Unsaved : ClientStrings.Landing_ContinueDescription)</p>
+					}
 				</div>
 				<button type="button"
 						class="ww-btn-primary"
@@ -147,6 +155,12 @@
 
 	[Parameter]
 	public bool CanContinue { get; set; }
+
+	[Parameter]
+	public bool HasUnsavedProgress { get; set; }
+
+	[Parameter]
+	public string? SavedPoint { get; set; }
 
 	[Parameter]
 	public EventCallback OnContinue { get; set; }

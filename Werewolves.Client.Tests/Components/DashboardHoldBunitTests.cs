@@ -188,6 +188,8 @@ public sealed class DashboardHoldBunitTests
 		await hold;
 
 		game.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
+		dashboard.FindAll("[role=alertdialog]").Should().BeEmpty();
+		game.SaveFailure.Should().BeNull();
 		game.CurrentSession!.GameHistoryLog.OfType<FactionFactsCommittedLogEntry>().Should().BeEmpty();
 	}
 
@@ -233,7 +235,7 @@ public sealed class DashboardHoldBunitTests
 		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
 	}
 
-	private static void AdvanceToVote(GameClientManager game)
+	internal static void AdvanceToVote(GameClientManager game)
 	{
 		AdvanceToObservation(game);
 		var players = game.CurrentSession!.GetPlayers().ToArray();

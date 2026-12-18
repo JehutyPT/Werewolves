@@ -1,12 +1,18 @@
 @inject GameClientManager Game
 
-<main class="ww-app-shell" aria-labelledby="victory-title">
+<main class="ww-app-shell" aria-labelledby="victory-title" inert="@Game.SavePaused">
 	<section class="ww-lobby-header">
 		<div>
 			<p class="ww-step-label">@ClientStrings.Victory_StepLabel</p>
 			<h1 id="victory-title">@ClientStrings.Victory_Title</h1>
 			<p class="ww-page-copy">@LobbyEvaluationPresentation.GameResultName(GameResult)</p>
 			<p class="ww-page-copy">@WindowLabel</p>
+			@if (Game.SaveFailure is { Acknowledged: true } failure)
+			{
+				<button type="button" class="ww-unsaved" @onclick="() => Game.ShowSaveWarning(failure)">
+					@ClientStrings.SessionSave_Unsaved
+				</button>
+			}
 		</div>
 	</section>
 
@@ -19,6 +25,11 @@
 		<button type="button" class="ww-btn-primary" @onclick="ReturnToLobby">@ClientStrings.Victory_ReturnToLobbyButton</button>
 	</footer>
 </main>
+
+@if (Game.SavePaused)
+{
+	<SessionSaveWarning />
+}
 
 @using Werewolves.Client.Resources
 @using Werewolves.Core.StateModels.Enums

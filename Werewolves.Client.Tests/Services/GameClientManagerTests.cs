@@ -3148,6 +3148,141 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
+	public void DisabledStorage_AllowsPlayWithoutWarningOrPause()
+	{
+		var manager = new GameClientManager(new GameService(), saveStore: DisabledGameSessionSaveStore.Instance);
+		var start = StartSimpleGame(manager);
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		ConfirmCurrentInstruction(manager);
+		manager.SaveFailure.Should().BeNull();
+		manager.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup);
+	}
+
+	[Fact]
+	public void FailedSave_AcceptsOneResponseThenPausesAtTheSameInstruction()
+	{
+		var store = new ToggleThrowSaveStore();
+		var manager = new GameClientManager(new GameService(), saveStore: store);
+		var start = StartSimpleGame(manager);
+		store.ThrowOnSave = true;
+
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var night = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		night.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+		manager.ProcessInput(night.CreateResponse()).IsSuccess.Should().BeFalse();
+		manager.CurrentInstruction.Should().BeSameAs(night);
+
+		var restarted = new GameClientManager(new GameService(), saveStore: store);
+		restarted.CurrentInstruction!.InstructionId.Should().Be(start.InstructionId);
+	}
+
+	[Fact]
+	public void FailedSave_ThiefRetryPersistsTheExchangeAndSleepWithoutAnotherResponse()
+	{
+		var store = new ToggleThrowSaveStore();
+		var audio = new FakeInstructionAudioPlayback();
+		var manager = new GameClientManager(new GameService(), audio, store);
+		var roles = RoleLockIn.CreateFromPrintedRoles(1, PlayerNames.DefaultFive.Length,
+			[
+				MainRoleType.Thief,
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.Seer,
+				MainRoleType.Cupid
+			], MainRoleType.Seer, MainRoleType.Cupid);
+		var start = manager.StartPreparedGame(new GameSessionConfig(PlayerNames.DefaultFive.ToList(), roles));
+		manager.ProcessInput(start.CreateResponse());
+		ConfirmCurrentInstruction(manager);
+		var holder = manager.CurrentSession!.GetPlayers().First();
+		SelectCurrentPlayers(manager, [holder.Id]);
+		var choice = manager.CurrentInstruction.Should().BeOfType<SelectOptionsInstruction>().Subject;
+		store.ThrowOnSave = true;
+
+		manager.ProcessInput(choice.CreateResponse(ThiefOfferOptionIds.Offer1)).IsSuccess.Should().BeTrue();
+		var sleep = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		sleep.Semantic.Should().Be(ModeratorInstructionSemantic.PutRoleToSleep);
+		holder.State.CurrentRole.Should().Be(MainRoleType.Seer);
+		var audioAtAcceptance = audio.ReconciledInstructions.ToArray();
+		manager.RetrySave(manager.SaveFailure!);
+		manager.SavePaused.Should().BeTrue();
+		var earlier = new GameClientManager(new GameService(), saveStore: store);
+		earlier.CurrentInstruction!.InstructionId.Should().Be(choice.InstructionId);
+		earlier.CurrentSession!.GameHistoryLog.OfType<PermanentRoleSwapCommittedLogEntry>().Should().BeEmpty();
+
+		store.ThrowOnSave = false;
+		manager.RetrySave(manager.SaveFailure!);
+		manager.SaveFailure.Should().BeNull();
+		manager.CurrentInstruction.Should().BeSameAs(sleep);
+		audio.ReconciledInstructions.Should().Equal(audioAtAcceptance);
+		var restored = new GameClientManager(new GameService(), saveStore: store);
+		var session = restored.CurrentSession!;
+		session.GetPlayers().Single(player => player.Id == holder.Id).State.CurrentRole.Should().Be(MainRoleType.Seer);
+		session.GameHistoryLog.OfType<PermanentRoleSwapCommittedLogEntry>().Should().ContainSingle();
+		var cards = session.GetModeratorPhysicalCharacterCards();
+		cards.Single(card => card.Card.Id == roles.Offer1!.Id).OwnerPlayerId.Should().Be(holder.Id);
+		cards.Where(card => card.Zone == PhysicalCharacterCardZone.SetAside)
+			.Select(card => card.Card.PrintedRole).Should().BeEquivalentTo([MainRoleType.Thief, MainRoleType.Cupid]);
+		var pending = restored.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		pending.InstructionId.Should().Be(sleep.InstructionId);
+		pending.Semantic.Should().Be(ModeratorInstructionSemantic.PutRoleToSleep);
+		restored.ProcessInput(pending.CreateResponse()).IsSuccess.Should().BeTrue();
+		restored.CurrentInstruction!.Semantic.Should().NotBe(ModeratorInstructionSemantic.ChooseThiefOffer);
+	}
+
+	[Fact]
+	public async Task FailedSave_ContinueSurvivesResumeAndIgnoresObsoleteChoicesUntilSuccessfulStorage()
+	{
+		var store = new ToggleThrowSaveStore();
+		var manager = new GameClientManager(new GameService(), saveStore: store);
+		var start = StartSimpleGame(manager);
+		store.ThrowOnSave = true;
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		var first = manager.SaveFailure!;
+		manager.ContinueWithoutSaving(first);
+		await manager.ReconcileAudioAfterResumeAsync();
+		var night = manager.CurrentInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+		manager.ProcessInput(night.CreateResponse()).IsSuccess.Should().BeTrue();
+		var second = manager.SaveFailure!;
+		second.Acknowledged.Should().BeTrue();
+		var observation = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+		store.ThrowOnSave = false;
+		manager.RetrySave(first);
+		manager.SaveFailure.Should().BeSameAs(second);
+		new GameClientManager(new GameService(), saveStore: store)
+			.CurrentInstruction!.InstructionId.Should().Be(start.InstructionId);
+
+		manager.ProcessInput(observation.CreateResponse([observation.SelectablePlayerIds.First()]))
+			.IsSuccess.Should().BeTrue();
+		manager.SaveFailure.Should().BeNull();
+		var saved = store.Load();
+		new GameClientManager(new GameService(), saveStore: store)
+			.CurrentInstruction!.InstructionId.Should().Be(manager.CurrentInstruction!.InstructionId);
+
+		store.ThrowOnSave = true;
+		var next = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+		manager.ProcessInput(next.CreateResponse([next.SelectablePlayerIds.First()])).IsSuccess.Should().BeTrue();
+		store.ThrowOnSave = false;
+		manager.RetrySave(second);
+		manager.ContinueWithoutSaving(first);
+		manager.SavePaused.Should().BeTrue();
+		store.Load().Should().Be(saved);
+
+		var obsolete = manager.SaveFailure!;
+		manager.ClearSession();
+		var replacement = StartSimpleGame(manager);
+		store.ThrowOnSave = true;
+		manager.ProcessInput(replacement.CreateResponse()).IsSuccess.Should().BeTrue();
+		store.ThrowOnSave = false;
+		manager.RetrySave(obsolete);
+		manager.ContinueWithoutSaving(obsolete);
+		manager.SavePaused.Should().BeTrue();
+		new GameClientManager(new GameService(), saveStore: store)
+			.CurrentInstruction!.InstructionId.Should().Be(replacement.InstructionId);
+	}
+
+	[Fact]
 	public void ProcessInput_WhenSaveFails_DoesNotThrowAndKeepsGameProgress()
 	{
 		var store = new ToggleThrowSaveStore();

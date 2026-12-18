@@ -760,6 +760,24 @@
   <data name="Landing_RetryRecoveryButton" xml:space="preserve">
     <value>Tentar novamente</value>
   </data>
+  <data name="SessionSave_Warning" xml:space="preserve">
+    <value>A jogada foi aceite, mas não ficou guardada. Não a repitas. Se a aplicação fechar, podes perder o progresso.</value>
+  </data>
+  <data name="SessionSave_Retry" xml:space="preserve">
+    <value>Tentar guardar novamente</value>
+  </data>
+  <data name="SessionSave_Continue" xml:space="preserve">
+    <value>Continuar sem guardar</value>
+  </data>
+  <data name="SessionSave_Unsaved" xml:space="preserve">
+    <value>Por guardar</value>
+  </data>
+  <data name="Landing_RecoveryWarning" xml:space="preserve">
+    <value>Confirma onde ficaram. Se faltar algum acontecimento, a aplicação pode indicar uma ação errada ou até anunciar o vencedor errado. Se continuares, fá-lo por tua conta e risco.</value>
+  </data>
+  <data name="Landing_SavedDebateFormat" xml:space="preserve">
+    <value>{0} · Debate</value>
+  </data>
   <data name="Landing_ContinueDescription" xml:space="preserve">
     <value>Regresse à sessão de jogo recuperada e à instrução pendente do Moderador.</value>
   </data>

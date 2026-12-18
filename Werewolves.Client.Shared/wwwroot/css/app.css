@@ -944,6 +944,27 @@ button {
   text-transform: uppercase;
 }
 
+.ww-save-warning {
+  overflow-y: auto;
+}
+
+.ww-save-warning .ww-secondary-button {
+  margin-top: 10px;
+}
+
+.ww-unsaved {
+  min-height: 34px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-surface-hi);
+  color: var(--ww-faction-ambiguous);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .ww-dashboard-status-bar {
   margin-bottom: 14px;
 }
