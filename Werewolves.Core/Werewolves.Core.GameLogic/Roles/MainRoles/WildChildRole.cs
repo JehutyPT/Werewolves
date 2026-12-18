@@ -28,7 +28,7 @@ internal class WildChildRole :
             GameHook.NightMainActionLoop,
             [
                 RecoverableWait<StandardNightRoleState, SelectPlayersInstruction>
-                    .Replayable(
+                    .ReplayableWithAcceptedObservationHandoff(
                         Id,
                         GameHook.NightMainActionLoop,
                         startState: null,
@@ -43,9 +43,11 @@ internal class WildChildRole :
                             {
                                 RoleIdentification: MainRoleType.WildChild
                             },
-                        ValidateIdentificationInstruction),
+                        ValidateIdentificationInstruction,
+                        ValidateCallHandoff,
+                        static _ => StandardNightRoleState.AwaitingAwakeConfirmation),
                 RecoverableWait<StandardNightRoleState, ConfirmationInstruction>
-                    .Replayable(
+                    .ReplayableWithAcceptedObservationHandoff(
                         Id,
                         GameHook.NightMainActionLoop,
                         startState: null,
@@ -56,7 +58,9 @@ internal class WildChildRole :
                         static (_, _) => { },
                         CreateWakeInstruction,
                         static (_, _) => false,
-                        ValidateWakeInstruction),
+                        ValidateWakeInstruction,
+                        ValidateCallHandoff,
+                        static _ => StandardNightRoleState.AwaitingAwakeConfirmation),
                 new RoleWorkflowCompletionStep<StandardNightRoleState>(
                     Id,
                     GameHook.NightMainActionLoop,
@@ -226,6 +230,25 @@ internal class WildChildRole :
             ModeratorInstructionSemantic.PutRoleToSleep,
             GameStrings.RoleGoesToSleepSingle.Format(PublicName));
 
+    private void ValidateCallHandoff(
+        GameSession session,
+        ModeratorInstruction instruction,
+        AcceptedObservationRecoveryCursor cursor)
+    {
+        if (cursor.Version != AcceptedObservationRecoveryCursor.CurrentVersion ||
+            cursor.ContinuationRole != MainRoleType.WildChild ||
+            cursor.RetainedLittleGirlGuidanceDecision != null ||
+            !GameSessionQueries.MatchesLatestFirstNightCallObservation(
+                session, cursor.ObservedRole, cursor.AcceptedObservationSemantic) ||
+            session.TurnNumber != 1 ||
+            IsCompleteHolderSetKnown(session) !=
+                (instruction.Semantic == ModeratorInstructionSemantic.WakeRole))
+        {
+            throw new InvalidOperationException(
+                "The Wild Child call has invalid accepted-observation handoff context.");
+        }
+    }
+
     private void ValidateIdentificationInstruction(
         GameSession session,
         SelectPlayersInstruction instruction)
@@ -242,11 +265,16 @@ internal class WildChildRole :
         }
     }
 
-    private static void ValidateWakeInstruction(
-        GameSession _,
+    private void ValidateWakeInstruction(
+        GameSession session,
         ConfirmationInstruction instruction)
     {
-        if (instruction.AffectedPlayerIds != null)
+        if (!StringComparer.Ordinal.Equals(
+                instruction.PublicAnnouncement,
+                GameStrings.RoleWakesUp.Format(PublicName)) ||
+            instruction.PrivateInstruction != null ||
+            instruction.AffectedPlayerIds != null ||
+            GetLivingHolderIds(session).Count == 0)
         {
             throw new InvalidOperationException(
                 "The Wild Child wake instruction has invalid workflow context.");
