@@ -374,7 +374,7 @@ public sealed class DashboardHoldBunitTests
 		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration - lastMillisecond);
 		await RenderedHoldButtonDriver.FlushAsync(dashboard);
 		game.CurrentInstruction!.InstructionId.Should().Be(pending.InstructionId);
-		interrupt();
+		await dashboard.InvokeAsync(interrupt);
 		timing.AdvanceBy(lastMillisecond);
 		await RenderedHoldButtonDriver.FlushAsync(dashboard);
 		await RenderedHoldButtonDriver.ReleaseHoldAsync(dashboard.Find(HoldButtonSelector));

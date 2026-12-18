@@ -52,13 +52,16 @@ internal static class DayPhaseHandlers
             return instruction;
         }
 
-        var voters = DayVoteRules.GetEffectiveVoters(session).Select(player =>
-            player.Name.IndexOfAny([',', '«', '»']) < 0
-                ? player.Name
-                : $"«{player.Name.Replace("«", "««").Replace("»", "»»")}»");
-        return GameStrings.ScapegoatEffectiveVotersInstruction.Format(string.Join(", ", voters)) +
+        var voters = FormatVoterNames(DayVoteRules.GetEffectiveVoters(session));
+        return GameStrings.ScapegoatEffectiveVotersInstruction.Format(voters) +
             Environment.NewLine + instruction;
     }
+
+    internal static string FormatVoterNames(IEnumerable<IPlayer> voters) =>
+        string.Join(", ", voters.Select(player =>
+            player.Name.IndexOfAny([',', '«', '»']) < 0
+                ? player.Name
+                : $"«{player.Name.Replace("«", "««").Replace("»", "»»")}»"));
 
     internal static void ExpireVoterEligibilityRestriction(
         GameSession session,

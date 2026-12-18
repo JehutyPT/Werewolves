@@ -34,7 +34,7 @@ body {
 	overflow-y: auto;
 }
 
-.phone-frame .ww-app-shell:not(.ww-role-selection) {
+.phone-frame .ww-app-shell:not(.ww-role-selection, .ww-setup) {
 	padding-bottom: calc(var(--browser-qa-action-space) + 24px);
 }
 

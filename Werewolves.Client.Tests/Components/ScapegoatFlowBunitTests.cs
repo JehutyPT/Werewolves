@@ -48,10 +48,10 @@ public sealed class ScapegoatFlowBunitTests
 		var manager = context.Services.GetRequiredService<GameClientManager>();
 		var playerNames = new[]
 		{
-			PlayerNames.Ana,
+			PlayerNames.Alice,
 			PlayerNames.Bruno,
 			PlayerNames.Catarina,
-			PlayerNames.Diana,
+			"Silva, Ana",
 			PlayerNames.Eduardo,
 			PlayerNames.Eva,
 			PlayerNames.Filipe
@@ -208,14 +208,14 @@ public sealed class ScapegoatFlowBunitTests
 			.Should().BeOfType<ConfirmationInstruction>().Subject;
 		announcement.Semantic.Should().Be(
 			ModeratorInstructionSemantic.AnnounceScapegoatPermittedVoters);
-		announcement.AffectedPlayerIds.Should()
-			.BeEquivalentTo(selectedVoterIds);
-		var announcedNames = announcement.AffectedPlayerIds!
-			.Select(playerId => manager.CurrentSession.GetPlayer(playerId).Name)
-			.ToArray();
+		var orderedVoterIds = selectedVoterIds.Order().ToArray();
+		announcement.AffectedPlayerIds.Should().Equal(orderedVoterIds);
+		const string survivingVoterName = "«Silva, Ana»";
+		var announcedNames = orderedVoterIds.Select(id =>
+			id == players[2].Id ? players[2].Name : survivingVoterName);
 		var expectedAnnouncement =
 			GameStrings.ScapegoatPermittedVotersAnnouncement.Format(
-				string.Join(Environment.NewLine, announcedNames));
+				string.Join(", ", announcedNames));
 		announcement.PublicAnnouncement.Should().Be(expectedAnnouncement);
 		var announcementResponses = new List<ModeratorResponse>();
 		var announcementCut = RenderInstruction(
@@ -226,11 +226,8 @@ public sealed class ScapegoatFlowBunitTests
 		var renderedAnnouncement =
 			announcementCut.Find(PublicInstructionSelector).TextContent;
 
-		renderedAnnouncement.Should().Contain(expectedAnnouncement);
-		foreach (var selectedName in announcedNames)
-		{
-			renderedAnnouncement.Should().Contain(selectedName);
-		}
+		renderedAnnouncement.Should().Be(expectedAnnouncement);
+		announcementCut.FindAll(PrivateInstructionSelector).Should().BeEmpty();
 		foreach (var unselectedId in
 			voterSelection.SelectablePlayerIds.Except(selectedVoterIds))
 		{
@@ -238,10 +235,13 @@ public sealed class ScapegoatFlowBunitTests
 				manager.CurrentSession.GetPlayer(unselectedId).Name);
 		}
 
-		await RenderedHoldButtonDriver.CompleteHoldAsync(
-			announcementCut,
-			FindHoldButton(announcementCut),
-			timing);
+		var confirmation = FindHoldButton(announcementCut);
+		var canceled = RenderedHoldButtonDriver.StartHoldAsync(confirmation);
+		await RenderedHoldButtonDriver.FlushAsync(announcementCut);
+		await RenderedHoldButtonDriver.ReleaseHoldAsync(confirmation);
+		await canceled;
+		announcementResponses.Should().BeEmpty();
+		await RenderedHoldButtonDriver.CompleteHoldAsync(announcementCut, confirmation, timing);
 
 		announcementResponses.Should().ContainSingle();
 		announcementResponses.Single().Type.Should().Be(
@@ -255,10 +255,9 @@ public sealed class ScapegoatFlowBunitTests
 			rolesByPlayerId,
 			werewolfVictims);
 
-		var survivingPermittedVoter = players[3];
 		var eliminatedPermittedVoter = players[2];
 		var expectedEffectiveVoterGuidance =
-			GameStrings.ScapegoatEffectiveVotersInstruction.Format(survivingPermittedVoter.Name);
+			GameStrings.ScapegoatEffectiveVotersInstruction.Format(survivingVoterName);
 		if (hasJudge)
 			await ConductRestrictedVoteAndObserveSignal(context, manager, timing, expectedEffectiveVoterGuidance);
 

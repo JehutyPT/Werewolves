@@ -1,0 +1,7 @@
+<linker>
+    <assembly fullname="System.Collections.Immutable">
+        <type fullname="System.Collections.Immutable.ImmutableHashSet">
+            <method name="CreateRange" />
+        </type>
+    </assembly>
+</linker>

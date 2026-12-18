@@ -2704,7 +2704,7 @@ internal static class GameFlowManager
 		        ElderRole
 			        .ValidateBorrowedPendingSuppressionRecoveryInstruction(
 				        session);
-		        ScapegoatRole.ValidateBorrowedPendingRecoveryInstruction(
+		        ScapegoatRole.ValidatePendingRecoveryInstruction(
 			        session);
 		        VillageIdiotRole
 			        .ValidateBorrowedPendingPardonRecoveryInstruction(session);
