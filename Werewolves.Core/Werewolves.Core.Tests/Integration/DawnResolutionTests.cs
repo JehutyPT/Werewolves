@@ -1,7 +1,9 @@
 using FluentAssertions;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models.Instructions;
+using Werewolves.Core.StateModels.Resources;
 using Werewolves.Core.Tests.Helpers;
 using Xunit;
 using Xunit.Abstractions;
@@ -142,7 +144,9 @@ public class DawnResolutionTests : DiagnosticTestBase
 
         // Assert - the duplicate-preserving singleton is confirmed without a picker.
         var reveal = instruction.Should().BeOfType<AssignRolesInstruction>().Subject;
-        reveal.PublicAnnouncement.Should().Contain(victim.Name);
+        reveal.Semantic.Should().Be(ModeratorInstructionSemantic.AssignDawnVictimRoles);
+        reveal.PublicAnnouncement.Should().Be(
+            GameStrings.MultipleVictimEliminatedAnnounce.Format(victim.Name));
         reveal.PlayersForAssignment.Should().BeEmpty();
         reveal.SelectableRolesForPlayers[victim.Id].Should()
             .OnlyContain(role => role == MainRoleType.SimpleVillager);

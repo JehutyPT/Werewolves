@@ -557,12 +557,43 @@ public class InstructionRendererBunitTests
 	}
 
 	[Fact]
+	public void DayVoteElimination_RendersTheVillageDecisionInsteadOfTheDawnAnnouncement()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var (manager, dawnReveal) = CreateManagerAtDayVote();
+		var session = manager.CurrentSession!;
+		var victim = session.GetPlayer(dawnReveal.AffectedPlayerIds!.Single());
+		var cut = context.RenderModeratorComponent<InstructionRenderer>(parameters => parameters
+			.Add(component => component.Instruction, dawnReveal)
+			.Add(component => component.Roster, DashboardRoster.FromSession(session)));
+		cut.Find(PublicInstructionSelector).TextContent.Should().Contain(
+			GameStrings.MultipleVictimEliminatedAnnounce.Format(victim.Name));
+
+		var vote = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+		var target = session.GetPlayers().First(player =>
+			vote.SelectablePlayerIds.Contains(player.Id) && player.State.MainRole is null);
+		var reveal = manager.ProcessInput(vote.CreateResponse([target.Id]))
+			.ModeratorInstruction.Should().BeOfType<AssignRolesInstruction>().Subject;
+		var elimination = manager.ProcessInput(reveal.CreateResponse(
+			reveal.PlayersForAssignment.ToDictionary(id => id, _ => MainRoleType.SimpleVillager)))
+			.ModeratorInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
+
+		cut.Render(parameters => parameters
+			.Add(component => component.Instruction, elimination));
+		cut.Find(PublicInstructionSelector).TextContent.Should().Contain(
+			GameStrings.DayVoteEliminationAnnouncement.Format(target.Name));
+		cut.FindAll(PrivateInstructionSelector).Should().BeEmpty();
+		cut.FindAll(HoldButtonSelector).Should().ContainSingle()
+			.Which.TextContent.Should().Contain(ClientStrings.Dashboard_ContinueButton);
+	}
+
+	[Fact]
 	public async Task DayVoteInstruction_RendersExplicitDrawChoiceAndRequiresAChosenOutcome()
 	{
 		var timing = new ControlledHoldButtonTiming();
 		using var context = new ModeratorComponentTestContext();
 		context.Services.AddSingleton<IHoldButtonTiming>(timing);
-		var manager = CreateManagerAtDayVote();
+		var (manager, _) = CreateManagerAtDayVote();
 		var instruction = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
 		var responses = new List<ModeratorResponse>();
 
@@ -967,21 +998,27 @@ public class InstructionRendererBunitTests
 		}
 	}
 
-	private static GameClientManager CreateManagerAtDayVote()
+	private static (GameClientManager Manager, ModeratorInstruction DawnReveal) CreateManagerAtDayVote()
 	{
+		ModeratorInstruction? dawnReveal = null;
 		var manager = new GameClientManager(new GameService());
 		var startInstruction = StartSimpleGame(manager);
 		manager.ProcessInput(startInstruction.CreateResponse());
 
 		for (var step = 0; step < 50; step++)
 		{
+			if (manager.CurrentInstruction?.Semantic == ModeratorInstructionSemantic.AssignDawnVictimRoles)
+			{
+				dawnReveal = manager.CurrentInstruction;
+			}
+
 			if (manager.CurrentPhase == GamePhase.Day &&
 				manager.CurrentInstruction is ConfirmationInstruction debateInstruction &&
 				debateInstruction.PublicAnnouncement == GameStrings.DebateStartsPrompt)
 			{
 				manager.ProcessInput(debateInstruction.CreateResponse());
 				manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>();
-				return manager;
+				return (manager, dawnReveal ?? throw new InvalidOperationException("Missing Dawn reveal."));
 			}
 
 			switch (manager.CurrentInstruction)

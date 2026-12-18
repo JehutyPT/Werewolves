@@ -149,6 +149,10 @@
     <value>Lobisomens, acordem e escolham um jogador para eliminar.</value>
     <comment/>
   </data>
+  <data name="DayVoteEliminationAnnouncement" xml:space="preserve">
+    <value>Na votação de hoje, a aldeia eliminou {0}.</value>
+    <comment/>
+  </data>
   <data name="SingleVictimEliminatedAnnounce" xml:space="preserve">
     <value>O jogador {0} foi eliminado durante a noite.</value>
     <comment/>

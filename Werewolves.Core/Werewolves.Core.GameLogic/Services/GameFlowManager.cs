@@ -462,7 +462,7 @@ internal static class GameFlowManager
         return new ConfirmationInstruction(
             ModeratorInstructionSemantic.AnnounceDayElimination,
             publicAnnouncement:
-                GameStrings.SingleVictimEliminatedAnnounce.Format(
+                GameStrings.DayVoteEliminationAnnouncement.Format(
                     session.GetPlayer(voteElimination.PlayerId).Name));
     }
 

@@ -4,10 +4,12 @@ using Werewolves.Core.GameLogic.Models.InternalMessages;
 using Werewolves.Core.GameLogic.RolePowers;
 using Werewolves.Core.StateModels.Core;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
 using Werewolves.Core.StateModels.Models.Simulation;
+using Werewolves.Core.StateModels.Resources;
 using Werewolves.Core.Tests.Helpers;
 using Xunit;
 
@@ -288,6 +290,9 @@ public sealed class VillageIdiotRoleTests
 			.BeOfType<ConfirmationInstruction>().Subject;
 		pardon.Semantic.Should().Be(
 			ModeratorInstructionSemantic.AnnounceVillageIdiotPardon);
+		var targetName = scenario.Builder.GetGameState()!.GetPlayer(scenario.LivingTargetId).Name;
+		pardon.PublicAnnouncement.Should().Be(
+			GameStrings.VillageIdiotPardonAnnouncement.Format(targetName));
 
 		var consecutiveVote = scenario.Builder.Process(
 				pardon.CreateResponse())
@@ -306,6 +311,8 @@ public sealed class VillageIdiotRoleTests
 
 		elimination.Semantic.Should().Be(
 			ModeratorInstructionSemantic.AnnounceDayElimination);
+		elimination.PublicAnnouncement.Should().Be(
+			GameStrings.DayVoteEliminationAnnouncement.Format(targetName));
 		var session = scenario.Builder.GetGameState()!;
 		session.GetPlayerState(scenario.LivingTargetId).Health.Should()
 			.Be(PlayerHealth.Dead);
