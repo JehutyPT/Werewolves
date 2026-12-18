@@ -6,9 +6,6 @@ on:
   pull_request:
     branches: [main]
 
-env:
-  DOTNET_VERSION: '10.0.x'
-
 jobs:
   build-and-test:
     runs-on: macos-26
@@ -26,7 +23,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
 
       - name: Install MAUI workload
         run: dotnet workload install maui --version 10.0.300.1
