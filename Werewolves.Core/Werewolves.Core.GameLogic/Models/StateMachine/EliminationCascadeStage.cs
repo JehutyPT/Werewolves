@@ -115,6 +115,18 @@ internal sealed class EliminationCascadeStage : SubPhaseStage
 		internal void QueueInteractive(BatchFrame frame) =>
 			_interactiveFrames.Enqueue(frame);
 
+		internal bool HasQueuedInteractiveReaction(
+			GameSession session,
+			string reactionId,
+			Guid playerId) =>
+			_interactiveFrames.Any(frame =>
+				frame.CommittedPlayerIds.Contains(playerId) &&
+				FindReactionCompletion(
+					session,
+					this,
+					reactionId,
+					GetTriggeringEliminations(frame)) is null);
+
 		internal IReadOnlyCollection<EliminationRequest>
 			AdmitReactionEliminations(
 			GameSession session,
@@ -946,6 +958,13 @@ internal sealed class EliminationCascadeStage : SubPhaseStage
 
 	internal static string GetActiveScopeId(GameSession session) =>
 		GetExecution(session).ScopeId;
+
+	internal static bool HasQueuedInteractiveReaction(
+		GameSession session,
+		string reactionId,
+		Guid playerId) =>
+		GetExecution(session).HasQueuedInteractiveReaction(
+			session, reactionId, playerId);
 
 	internal static bool IsActiveInteractiveReactionBatch(
 		GameSession session,

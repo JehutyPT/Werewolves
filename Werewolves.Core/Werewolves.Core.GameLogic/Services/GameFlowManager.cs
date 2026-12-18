@@ -1186,6 +1186,18 @@ internal static class GameFlowManager
 			selectedPlayerIds.Single() == commit.TargetPlayerId &&
 			(nextInstruction switch
 			{
+				// An already public Day target can be eliminated in this same response.
+				_ when commit.CurrentPhase == GamePhase.Day &&
+					session.GetPlayerState(commit.TargetPlayerId) is
+					{ PubliclyRevealedRole: not null, Health: PlayerHealth.Dead } =>
+					session.GameHistoryLog
+						.Skip(commit.PublicMarkerLogIndex + 1)
+						.OfType<EliminationCascadeBatchResolvedLogEntry>()
+						.Any(batch =>
+							batch.ScopeId == commit.CascadeScopeId &&
+							batch.CommittedEliminations is [var target] &&
+							target.PlayerId == commit.TargetPlayerId &&
+							target.Reason == EliminationReason.EventElimination),
 				AssignRolesInstruction
 				{
 					Semantic:

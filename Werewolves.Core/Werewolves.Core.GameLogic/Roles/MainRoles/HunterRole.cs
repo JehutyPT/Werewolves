@@ -33,6 +33,7 @@ internal sealed class HunterRole :
 		FinalShotPower);
 
 	private readonly RolePowerAvailabilityGateway _availabilityGateway;
+	private (string ScopeId, Guid InstructionId)? _consumedFinalShot;
 
 	internal HunterRole(RolePowerAvailabilityGateway availabilityGateway)
 	{
@@ -73,6 +74,13 @@ internal sealed class HunterRole :
 					triggeringPlayerIds));
 		if (durableBorrowedCompletion is not null)
 		{
+			if (pendingInstruction?.Semantic ==
+				ModeratorInstructionSemantic.SelectHunterFinalShotTarget)
+			{
+				throw new InvalidOperationException(
+					"The pending final shot has already been committed.");
+			}
+
 			return EliminationCascadeReactionResult.CompletePrivately(
 				[
 					new EliminationRequest(
@@ -98,6 +106,20 @@ internal sealed class HunterRole :
 			if (pendingInstruction?.Semantic ==
 				ModeratorInstructionSemantic.SelectHunterFinalShotTarget)
 			{
+				// A publicly revealed target can resolve before routing replaces this instruction.
+				if (_consumedFinalShot == (cascadeScopeId, pendingInstruction.InstructionId))
+				{
+					return EliminationCascadeReactionResult.NotApplicable();
+				}
+
+				// Recovery visits earlier batches before a Hunter eliminated by heartbreak.
+				if (pendingInstruction.AffectedPlayerIds is [var shooterId] &&
+					EliminationCascadeStage.HasQueuedInteractiveReaction(
+						session, ReactionId, shooterId))
+				{
+					return EliminationCascadeReactionResult.NotApplicable();
+				}
+
 				throw new InvalidOperationException(
 					"The pending Hunter final shot has no matching committed Hunter elimination.");
 			}
@@ -155,6 +177,7 @@ internal sealed class HunterRole :
 						targetId);
 			}
 
+			_consumedFinalShot = (cascadeScopeId, pendingSelection.InstructionId);
 			var finalShotEliminations = new EliminationRequest[]
 			{
 				new(
