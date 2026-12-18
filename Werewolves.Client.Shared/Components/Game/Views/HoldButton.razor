@@ -3,7 +3,10 @@
 @inject IServiceProvider Services
 @implements IDisposable
 
-<div class="ww-hold-zone @HoldClass">
+@* Touch implicitly captures the pointer, which suppresses pointerleave after a finger slides off.
+   Releasing it lets pointerleave cancel the hold. *@
+<div class="ww-hold-zone @HoldClass"
+		onpointerdown="event.target.releasePointerCapture(event.pointerId)">
 	<span class="ww-hold-hint">@ClientStrings.Common_HoldToConfirm</span>
 	<button type="button"
 			class="ww-btn-hold"
