@@ -559,10 +559,18 @@ internal sealed class SeerRole
 			return false;
 		}
 
-		return TryResolveBorrowedExecution(session, out var borrowedExecution)
-			? instruction.AffectedPlayerIds is { Count: 1 } affectedPlayerIds &&
-			  affectedPlayerIds.Single() == borrowedExecution.ActingPlayer.Id
-			: instruction.AffectedPlayerIds == null;
+		if (instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(PublicName))
+		{
+			return true;
+		}
+
+		if (!TryResolveBorrowedExecution(session, out var borrowedExecution))
+		{
+			return instruction.AffectedPlayerIds == null && GetLivingHolderIds(session).Count > 0;
+		}
+
+		return instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName) ||
+		       instruction.AffectedPlayerIds is [var actorId] && actorId == borrowedExecution.ActingPlayer.Id;
 	}
 
 	private void ValidateWakeInstruction(
@@ -571,6 +579,12 @@ internal sealed class SeerRole
 	{
 		if (TryResolveBorrowedExecution(session, out var borrowedExecution))
 		{
+			if (GetBorrowedCommitsThisNight(session, borrowedExecution).Any())
+			{
+				throw new RoleWorkflowInputRejectionException(
+					GameStrings.ActorBorrowedRolePowerInvalidResponse);
+			}
+
 			ValidateBorrowedWake(borrowedExecution, instruction);
 			return;
 		}
@@ -578,8 +592,10 @@ internal sealed class SeerRole
 		if (instruction.PublicAnnouncement !=
 			    GameStrings.RoleWakesUp.Format(PublicName) ||
 		    instruction.PrivateInstruction != null ||
+		    instruction.SoundEffects.Count != 0 ||
 		    instruction.AffectedPlayerIds != null ||
-		    GetLivingHolderIds(session).Count == 0)
+		    GetLivingHolderIds(session).Count == 0 ||
+		    CountCheckCommitsThisNight(session, 1) != 0)
 		{
 			throw new InvalidOperationException(
 				"The Seer wake instruction has invalid workflow context.");
@@ -673,18 +689,15 @@ internal sealed class SeerRole
 
 	private static bool ClaimsFeedbackSleep(
 		GameSession session,
-		ModeratorInstruction instruction)
-	{
-		if (instruction.Semantic != ModeratorInstructionSemantic.PutRoleToSleep)
-		{
-			return false;
-		}
+		ModeratorInstruction instruction) =>
+		instruction.Semantic == ModeratorInstructionSemantic.PutRoleToSleep &&
+		HasPendingFeedbackSleep(session);
 
-		return TryResolveBorrowedExecution(session, out var execution)
+	internal static bool HasPendingFeedbackSleep(GameSession session) =>
+		TryResolveBorrowedExecution(session, out var execution)
 			? GameSessionQueries.IsLatestBorrowedNightCheck(
 				session, GetBorrowedCommitsThisNight(session, execution))
 			: GameSessionQueries.IsLatestNightCheck(session, NightActionType.SeerCheck);
-	}
 
 	private void ValidateFeedbackSleepInstruction(
 		GameSession session,
@@ -697,6 +710,7 @@ internal sealed class SeerRole
 		else if (instruction.PublicAnnouncement !=
 				 GameStrings.RoleGoesToSleepSingle.Format(PublicName) ||
 		         instruction.PrivateInstruction != null ||
+		         instruction.SoundEffects.Count != 0 ||
 		         instruction.AffectedPlayerIds != null)
 		{
 			throw new InvalidOperationException(
@@ -930,6 +944,7 @@ internal sealed class SeerRole
 		if (wake.PublicAnnouncement !=
 				GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName) ||
 			wake.PrivateInstruction is not null ||
+			wake.SoundEffects.Count != 0 ||
 			wake.AffectedPlayerIds is not { Count: 1 } affectedIds ||
 			affectedIds.Single() != execution.ActingPlayer.Id)
 		{
@@ -988,6 +1003,7 @@ internal sealed class SeerRole
 				GameStrings.RoleGoesToSleepSingle.Format(
 					GameStrings.ActorRoleName) ||
 			sleep.PrivateInstruction is not null ||
+			sleep.SoundEffects.Count != 0 ||
 			sleep.AffectedPlayerIds is not { Count: 1 } affectedIds ||
 			affectedIds.Single() != execution.ActingPlayer.Id)
 		{

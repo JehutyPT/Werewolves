@@ -572,7 +572,7 @@ internal sealed class ActorRole : RoleHookListener, IDeclaredRoleWorkflow
 	/// projection. The public spend marker is deliberately non-identifying, so
 	/// the exact card, source Role, and borrowed lineage are re-derived here.
 	/// </summary>
-	private static bool TryResolveCommittedSetupCardSpend(
+	internal static bool TryResolveCommittedSetupCardSpend(
 		GameSession session,
 		out ActorBorrowedRolePowerActivation? activation)
 	{

@@ -426,7 +426,7 @@ internal abstract class CardinalityRoleHolderNightHookListener
 		IsSleepCadence(session) &&
 		HasExactOrderedAffectedPlayers(session, instruction);
 
-	private bool IsSleepCadence(GameSession session) =>
+	internal bool IsSleepCadence(GameSession session) =>
 		session.TurnNumber == 1 ||
 		session.TurnNumber > 1 &&
 		HasCommunicationInterval(session.TurnNumber) &&

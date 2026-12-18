@@ -57,7 +57,13 @@ internal class WildChildRole :
                         ShouldWakeKnownHolder,
                         static (_, _) => { },
                         CreateWakeInstruction,
-                        static (_, _) => false,
+                        (session, instruction) =>
+                            instruction.Semantic == ModeratorInstructionSemantic.WakeRole &&
+                            (instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(PublicName) ||
+                             instruction.AffectedPlayerIds == null &&
+                             session.TurnNumber == 1 && GetLivingHolderIds(session).Count > 0 &&
+                             GameSessionQueries.GetOrderedNightActionsThisNight(
+                                 session, [NightActionType.WildChildModel]).Count == 0),
                         ValidateWakeInstruction,
                         ValidateCallHandoff,
                         static _ => StandardNightRoleState.AwaitingAwakeConfirmation),
@@ -273,8 +279,12 @@ internal class WildChildRole :
                 instruction.PublicAnnouncement,
                 GameStrings.RoleWakesUp.Format(PublicName)) ||
             instruction.PrivateInstruction != null ||
+            instruction.SoundEffects.Count != 0 ||
             instruction.AffectedPlayerIds != null ||
-            GetLivingHolderIds(session).Count == 0)
+            !ShouldWakeKnownHolder(session) ||
+            GetLivingHolderIds(session).Count == 0 ||
+            GameSessionQueries.GetOrderedNightActionsThisNight(
+                session, [NightActionType.WildChildModel]).Count != 0)
         {
             throw new InvalidOperationException(
                 "The Wild Child wake instruction has invalid workflow context.");

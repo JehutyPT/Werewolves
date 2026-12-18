@@ -216,15 +216,17 @@ internal sealed class BigBadWolfRole
     {
         if (session.Execution
                 .GetCurrentListenerState<BigBadWolfRoleState>(Id) == null &&
-            (!TryGetRetainedVictimId(session, out _) ||
-             GameSessionQueries.HasEliminatedKnownWerewolfFactionAgent(
-                 session)))
+            !CanStartCall(session))
         {
             return HookListenerActionResult.Skip();
         }
 
         return base.Execute(session, input);
     }
+
+    internal static bool CanStartCall(GameSession session) =>
+        TryGetRetainedVictimId(session, out _) &&
+        !GameSessionQueries.HasEliminatedKnownWerewolfFactionAgent(session);
 
     protected override HookListenerActionResult ExecuteCore(
         GameSession session,
@@ -436,7 +438,16 @@ internal sealed class BigBadWolfRole
         GameSession session,
         ConfirmationInstruction instruction)
     {
-        if (!HasExpectedAffectedHolder(session, instruction))
+        if (HasAdditionalVictimIntentThisNight(session) || !CanStartCall(session))
+        {
+            throw new InvalidOperationException(
+                "The Big Bad Wolf cannot begin another call this Night.");
+        }
+
+        if (instruction.PublicAnnouncement != GameStrings.RoleWakesUp.Format(PublicName) ||
+            instruction.PrivateInstruction != null ||
+            instruction.SoundEffects.Count != 0 ||
+            !HasExpectedAffectedHolder(session, instruction))
         {
             throw new InvalidOperationException(
                 "The Big Bad Wolf wake instruction has invalid workflow context.");

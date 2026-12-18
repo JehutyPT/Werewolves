@@ -739,13 +739,22 @@ internal sealed class FoxRole
 		ConfirmationInstruction instruction)
 	{
 		var execution = ResolveExecution(session);
-		if (string.IsNullOrWhiteSpace(instruction.PublicAnnouncement) ||
+		if ((execution.IsBorrowed
+			    ? GetBorrowedFoxCheckCommitsThisNight(session, execution).Any()
+			    : GetFoxCheckCommitsThisNight(session).Any()) ||
+		    GameSessionQueries.IsOneUseRolePowerResourceCommitted(
+			    session, CreateResourceIdentity(execution.ActingPlayer, execution.PowerInstance)) ||
+		    instruction.PublicAnnouncement != GameStrings.RoleWakesUp.Format(
+			    execution.IsBorrowed ? GameStrings.ActorRoleName : PublicName) ||
 		    instruction.PrivateInstruction != null ||
+		    instruction.SoundEffects.Count != 0 ||
 		    instruction.AffectedPlayerIds is not { Count: 1 } affectedIds ||
 		    affectedIds.Single() != execution.ActingPlayer.Id)
 		{
-			throw new InvalidOperationException(
-				"The Fox wake instruction has invalid workflow context.");
+			throw new RoleWorkflowInputRejectionException(
+				execution.IsBorrowed
+					? GameStrings.ActorBorrowedRolePowerInvalidResponse
+					: "The Fox wake instruction has invalid workflow context.");
 		}
 	}
 
