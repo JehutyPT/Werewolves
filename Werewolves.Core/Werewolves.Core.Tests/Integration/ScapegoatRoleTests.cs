@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
@@ -7,6 +8,7 @@ using Werewolves.Core.GameLogic.RolePowers;
 using Werewolves.Core.GameLogic.Services;
 using Werewolves.Core.StateModels.Core;
 using Werewolves.Core.StateModels.Enums;
+using Werewolves.Core.StateModels.Extensions;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
 using Werewolves.Core.StateModels.Models.Instructions;
@@ -182,7 +184,9 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 			.OfType<EliminationCascadeCompletedLogEntry>()
 			.Should().NotContain(entry => entry.ScopeId == restriction.ScopeId);
 
-		builder.Process(announcement.CreateResponse()).IsSuccess.Should().BeTrue();
+		var next = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(announcement.CreateResponse()));
+		next.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
 
 		var completed = builder.GetGameState()!;
 		completed.GameHistoryLog
@@ -194,6 +198,108 @@ public sealed class ScapegoatRoleTests : DiagnosticTestBase
 			.OfType<EliminationCascadeCompletedLogEntry>()
 			.Should().ContainSingle(entry => entry.ScopeId == restriction.ScopeId);
 		MarkTestCompleted();
+	}
+
+	[Theory]
+	[InlineData(MainRoleType.Scapegoat)]
+	[InlineData(MainRoleType.Actor)]
+	public void TiedVote_HunterLoverAndFinalShotVictimAreAnnouncedInOrder(MainRoleType holderRole)
+	{
+		var originalCulture = CultureInfo.CurrentUICulture;
+		try
+		{
+			CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("pt-PT");
+			VerifySacrificeAnnouncements(holderRole);
+		}
+		finally
+		{
+			CultureInfo.CurrentUICulture = originalCulture;
+		}
+		MarkTestCompleted();
+	}
+
+	private void VerifySacrificeAnnouncements(MainRoleType holderRole)
+	{
+		var borrowed = holderRole == MainRoleType.Actor;
+		var cards = borrowed
+			? new ActorSetupCards([MainRoleType.Scapegoat, MainRoleType.Seer, MainRoleType.Fox])
+			: ActorSetupCards.None;
+		var builder = CreateBuilder()
+			.WithPlayers(8)
+			.WithRoles(MainRoleType.SimpleWerewolf, MainRoleType.Cupid, holderRole, MainRoleType.Hunter,
+				MainRoleType.SimpleVillager, MainRoleType.SimpleVillager, MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager)
+			.WithActorSetupCards(cards);
+		builder.StartGame();
+		var session = builder.GetGameState()!;
+		var players = session.GetPlayers().ToArray();
+		var holder = players[2];
+		var hunter = players[3];
+		var shotVictim = players[6];
+		var dawnVictim = players[7];
+
+		builder.ConfirmGameStart();
+		builder.ConfirmNightStart();
+		if (borrowed)
+		{
+			var card = cards.Cards.Single(card => card.PrintedRole == MainRoleType.Scapegoat);
+			builder.CompleteActorNightAction(holder.Id, card.Id);
+		}
+		Select(ModeratorInstructionSemantic.IdentifyRoleHolders, [players[1].Id]);
+		Acknowledge(ModeratorInstructionSemantic.WakeRole);
+		Select(ModeratorInstructionSemantic.SelectCupidLovers, [holder.Id, hunter.Id]);
+		Acknowledge(ModeratorInstructionSemantic.RecognizeLovers);
+		Acknowledge(ModeratorInstructionSemantic.PutRoleToSleep);
+		builder.CompleteWerewolfNightAction([players[0].Id], dawnVictim.Id);
+		Acknowledge(ModeratorInstructionSemantic.FinishNightActions);
+		var dawn = Current<AssignRolesInstruction>(ModeratorInstructionSemantic.AssignDawnVictimRoles);
+		dawn.PublicAnnouncement.Should().Be(GameStrings.MultipleVictimEliminatedAnnounce.Format(dawnVictim.Name));
+		builder.CompleteDawnPhase(new() { [dawnVictim.Id] = MainRoleType.SimpleVillager });
+		Acknowledge(ModeratorInstructionSemantic.StartDayDebate);
+
+		Select(ModeratorInstructionSemantic.RecordDayVote, []);
+		if (borrowed)
+			Acknowledge(ModeratorInstructionSemantic.RevealScapegoatForTie);
+		else
+			Select(ModeratorInstructionSemantic.ObserveScapegoatHolderForTie, [holder.Id]);
+		Select(ModeratorInstructionSemantic.SelectScapegoatPermittedVoters, [players[1].Id]);
+		Acknowledge(ModeratorInstructionSemantic.AnnounceScapegoatPermittedVoters);
+
+		RevealAndAnnounce(hunter, MainRoleType.Hunter);
+		Select(ModeratorInstructionSemantic.SelectHunterFinalShotTarget, [shotVictim.Id]);
+		RevealAndAnnounce(shotVictim, MainRoleType.SimpleVillager);
+		Current<ConfirmationInstruction>(ModeratorInstructionSemantic.StartNight);
+		session.GameHistoryLog.OfType<PlayerEliminatedLogEntry>()
+			.Where(entry => entry.CurrentPhase == GamePhase.Day)
+			.Select(entry => (entry.PlayerId, entry.Reason))
+			.Should().Equal(
+				(holder.Id, borrowed ? EliminationReason.EventElimination : EliminationReason.ScapegoatSacrifice),
+				(hunter.Id, EliminationReason.LoversHeartbreak),
+				(shotVictim.Id, EliminationReason.HunterShot));
+
+		T Current<T>(ModeratorInstructionSemantic semantic) where T : ModeratorInstruction
+		{
+			var instruction = InstructionAssert.ExpectType<T>(builder.GetCurrentInstruction());
+			instruction.Semantic.Should().Be(semantic);
+			return instruction;
+		}
+
+		void Select(ModeratorInstructionSemantic semantic, HashSet<Guid> ids) =>
+			builder.Process(Current<SelectPlayersInstruction>(semantic).CreateResponse(ids)).IsSuccess.Should().BeTrue();
+
+		void Acknowledge(ModeratorInstructionSemantic semantic) =>
+			builder.Process(Current<ConfirmationInstruction>(semantic).CreateResponse()).IsSuccess.Should().BeTrue();
+
+		void RevealAndAnnounce(IPlayer victim, MainRoleType role)
+		{
+			var reveal = Current<AssignRolesInstruction>(ModeratorInstructionSemantic.AssignEliminationCascadeRoles);
+			builder.Process(reveal.CreateObservedRoleResponse(new() { [victim.Id] = role })).IsSuccess.Should().BeTrue();
+			var announcement = Current<ConfirmationInstruction>(ModeratorInstructionSemantic.AnnounceEliminationCascadeVictims);
+			announcement.AffectedPlayerIds.Should().Equal(victim.Id);
+			announcement.PublicAnnouncement.Should().Be(GameStrings.ScapegoatCascadeVictimsAnnouncement.Format(victim.Name));
+			announcement.PrivateInstruction.Should().BeNull();
+			builder.Process(announcement.CreateResponse()).IsSuccess.Should().BeTrue();
+		}
 	}
 
 	[Fact]

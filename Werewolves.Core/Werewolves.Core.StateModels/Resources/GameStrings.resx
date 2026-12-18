@@ -381,6 +381,10 @@
     <value>Seleciona pelo menos outro jogador vivo que poderá votar durante o próximo dia.</value>
     <comment/>
   </data>
+  <data name="ScapegoatCascadeVictimsAnnouncement" xml:space="preserve">
+    <value>Perdemos também {0}.</value>
+    <comment/>
+  </data>
   <data name="ScapegoatPermittedVotersAnnouncement" xml:space="preserve">
     <value>Apenas estes jogadores poderão votar no próximo dia: {0}</value>
     <comment/>
