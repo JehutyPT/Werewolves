@@ -262,18 +262,9 @@ public sealed class GameClientManager
 		out AddPlayerResult result)
 	{
 		ArgumentNullException.ThrowIfNull(lobby);
-		var normalizedName = playerName.Trim();
-		if (normalizedName.Length == 0)
+		result = lobby.ValidatePlayerName(playerName, out var trimmedName);
+		if (result != AddPlayerResult.Success)
 		{
-			result = AddPlayerResult.EmptyName;
-			return false;
-		}
-		if (lobby.PlayerRoster.Any(player => string.Equals(
-			player.Name,
-			normalizedName,
-			StringComparison.OrdinalIgnoreCase)))
-		{
-			result = AddPlayerResult.DuplicateName;
 			return false;
 		}
 		if (lobby.PlayerRoster.Count >= GameSessionConfig.MaximumPlayerCount)
@@ -282,13 +273,12 @@ public sealed class GameClientManager
 			return false;
 		}
 
-		result = AddPlayerResult.Success;
 		if (HasActiveSession)
 		{
 			return false;
 		}
 
-		var player = lobby.CreatePlayerRosterEntry(normalizedName);
+		var player = lobby.CreatePlayerRosterEntry(trimmedName);
 		return TryAcceptLobbyChange(
 			lobby,
 			new LobbyChange.AddPlayer(player));

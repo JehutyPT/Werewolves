@@ -1814,7 +1814,8 @@ public class GameClientManagerTests
 	{
 		var store = new RecordingSaveStore();
 		var lobby = LobbySetupMetadataFixture.DefaultState();
-		for (var index = 0; index < GameSessionConfig.MaximumPlayerCount; index++)
+		lobby.AddPlayer("João").Should().Be(AddPlayerResult.Success);
+		for (var index = 1; index < GameSessionConfig.MaximumPlayerCount; index++)
 		{
 			lobby.AddPlayer(PlayerNames.GeneratedPlayer(index))
 				.Should().Be(AddPlayerResult.Success);
@@ -1835,6 +1836,8 @@ public class GameClientManagerTests
 
 		accepted.Should().BeFalse();
 		result.Should().Be(AddPlayerResult.PlayerLimitReached);
+		manager.TryAddStagedPlayer(lobby, "Joa\u0303o", out var duplicate).Should().BeFalse();
+		duplicate.Should().Be(AddPlayerResult.DuplicateName);
 		lobby.PlayerRoster
 			.Select(player => (player.Id, player.Name))
 			.Should().Equal(originalRoster);
@@ -1842,6 +1845,67 @@ public class GameClientManagerTests
 		store.ClearCount.Should().Be(0);
 		lobbyNotifications.Should().Be(0);
 		managerNotifications.Should().Be(0);
+	}
+
+	[Theory]
+	[InlineData("João", "Joa\u0303o")]
+	[InlineData("Joa\u0303o", "  JOÃO ")]
+	[InlineData("Ana Rita", "Ana  Rita")]
+	[InlineData("Ana  Rita", " ana\t RITA ")]
+	[InlineData("T\u0308om", "t\u0308om")]
+	[InlineData("t\u0308om", "T\u0308om")]
+	[InlineData("MARI\u0307A", "Mari\u0307a")]
+	[InlineData("Mari\u0307a", "MARI\u0307A")]
+	[InlineData("\u0391\u0345\u0301", "\u0391\u0399\u0301")]
+	[InlineData("\u0391\u0399\u0301", "\u0391\u0345\u0301")]
+	[InlineData("\u0391\u0345\u0301 Luis", "\u0391\u0399\u0301  LUIS")]
+	[InlineData("\u0391\u0399\u0301  LUIS", "\u0391\u0345\u0301 Luis")]
+	[InlineData("\u0391\u0399\u0301 Luis", "\u0391\u0345\u0301 \t Luis")]
+	public void AddStagedPlayer_EquivalentNamePreservesAcceptedRosterAndSave(
+		string first, string duplicate)
+	{
+		var store = new RecordingSaveStore();
+		var lobby = CreateSupportedLobby();
+		var manager = new GameClientManager(new GameService(), saveStore: store);
+		manager.TryAddStagedPlayer(lobby, first, out _).Should().BeTrue();
+		lobby.IncrementRole(MainRoleType.SimpleVillager);
+		manager.TryEnsureStagedRoleLockIn(lobby).Should().BeTrue();
+		var roster = lobby.PlayerRoster.Select(player => (player.Id, player.Name)).ToArray();
+		var roleLockIn = lobby.AcceptedRoleLockIn;
+		var saved = store.Load();
+
+		for (var attempt = 0; attempt < 2; attempt++)
+		{
+			manager.TryAddStagedPlayer(lobby, duplicate, out var result).Should().BeFalse();
+			result.Should().Be(AddPlayerResult.DuplicateName);
+		}
+
+		lobby.PlayerRoster.Select(player => (player.Id, player.Name)).Should().Equal(roster);
+		lobby.PlayerNames[^1].Should().Be(first);
+		lobby.AcceptedRoleLockIn.Should().BeSameAs(roleLockIn);
+		manager.StagedRoleLockIn.Should().BeSameAs(roleLockIn);
+		store.SavedPayloads.Should().ContainSingle();
+		store.ClearCount.Should().Be(0);
+		store.Load().Should().Be(saved);
+	}
+
+	[Fact]
+	public void AddStagedPlayer_InvalidNameLeavesBothEntryPointsOpenForCorrection()
+	{
+		var lobby = CreateSupportedLobby();
+		var manager = new GameClientManager(new GameService());
+		var original = lobby.PlayerRoster.ToArray();
+
+		foreach (var invalid in new[] { "Ana\uD800", null! })
+		{
+			manager.TryAddStagedPlayer(lobby, invalid, out var result).Should().BeFalse();
+			result.Should().Be(AddPlayerResult.EmptyName);
+			lobby.AddPlayer(invalid).Should().Be(AddPlayerResult.EmptyName);
+		}
+
+		lobby.PlayerRoster.Should().Equal(original);
+		manager.TryAddStagedPlayer(lobby, "Ana Rita", out _).Should().BeTrue();
+		lobby.PlayerNames[^1].Should().Be("Ana Rita");
 	}
 
 	[Fact]
@@ -1929,6 +1993,60 @@ public class GameClientManagerTests
 			recoveredLobby.AcceptedRoleLockIn);
 		recoveryStore.Load().Should().Be(durablePayload);
 		lobbyObserverRan.Should().BeTrue();
+	}
+
+	[Fact]
+	public void EquivalentNamesInRecentSetup_SurviveStagedAndActiveRecoveryAndReturnToLobby()
+	{
+		using var directory = TemporaryDirectory.Create();
+		var recent = new FileRecentSetupStore(directory.Path);
+		string[] names = ["Joa\u0303o", "João", "Ana Rita", "Ana  Rita", "Carla"];
+		recent.Capture(names, new Dictionary<MainRoleType, int>
+		{
+			[MainRoleType.SimpleWerewolf] = 1,
+			[MainRoleType.Seer] = 1,
+			[MainRoleType.SimpleVillager] = 3
+		});
+		var lobby = CreateSupportedLobby(withPlayers: false);
+		var store = new RecordingSaveStore();
+		var manager = new GameClientManager(new GameService(), saveStore: store);
+		manager.TryApplyRecentSetup(lobby, recent.Load().Single()).Should().BeTrue();
+		lobby.PlayerNames.Should().Equal(names);
+		var ids = lobby.PlayerRoster.Select(player => player.Id).ToArray();
+		manager.TryEnsureStagedRoleLockIn(lobby).Should().BeTrue();
+		var staged = store.Load();
+
+		var restoredLobby = CreateSupportedLobby(withPlayers: false);
+		using var evaluation = CreatePersistenceEvaluation(restoredLobby);
+		var restored = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: restoredLobby, lobbyEvaluation: evaluation);
+		restoredLobby.PlayerNames.Should().Equal(names);
+		restoredLobby.PlayerRoster.Select(player => player.Id).Should().Equal(ids);
+		store.Load().Should().Be(staged);
+		restored.AttemptLobbyExit().Should().BeOfType<LobbyExitOutcome.Started>();
+		var pending = restored.CurrentInstruction!;
+		var active = store.Load();
+
+		var nextLobby = CreateSupportedLobby(withPlayers: false);
+		var resumed = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: nextLobby);
+		resumed.CurrentRoster.Select(player => player.Name).Should().Equal(names);
+		resumed.CurrentRoster.Select(player => player.PlayerId).Should().Equal(ids);
+		var start = resumed.CurrentInstruction.Should().BeOfType<StartGameConfirmationInstruction>().Which;
+		start.InstructionId.Should().Be(pending.InstructionId);
+		resumed.TryAddStagedPlayer(nextLobby, "Fátima", out _).Should().BeFalse();
+		store.Load().Should().Be(active);
+		resumed.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		resumed.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+
+		resumed.ClearSession();
+		nextLobby.PlayerNames.Should().Equal(names);
+		nextLobby.PlayerRoster.Select(player => player.Id).Should().Equal(ids);
+		resumed.TryRemoveStagedPlayer(nextLobby, 1).Should().BeTrue();
+		resumed.TryAddStagedPlayer(nextLobby, "João", out var result).Should().BeFalse();
+		result.Should().Be(AddPlayerResult.DuplicateName);
+		nextLobby.PlayerRoster[0].Id.Should().Be(ids[0]);
+		nextLobby.PlayerNames[0].Should().Be(names[0]);
 	}
 
 	[Fact]

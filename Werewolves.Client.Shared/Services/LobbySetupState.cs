@@ -1,3 +1,4 @@
+using System.Text;
 using Werewolves.Core.GameLogic.Models;
 using Werewolves.Core.StateModels.Enums;
 using Werewolves.Core.StateModels.Extensions;
@@ -130,27 +131,57 @@ public class LobbySetupState
 	public bool CanMovePlayerDown(int index) =>
 		index >= 0 && index < _current.PlayerRoster.Count - 1;
 
-	public AddPlayerResult AddPlayer(string playerName)
+	internal AddPlayerResult ValidatePlayerName(string playerName, out string trimmedName)
 	{
-		var normalizedName = playerName.Trim();
-		if (normalizedName.Length == 0)
+		var name = playerName?.Trim() ?? string.Empty;
+		trimmedName = name;
+		var spaced = CollapseSpaces(name);
+		var candidate = Decompose(spaced);
+		if (string.IsNullOrEmpty(candidate))
 		{
 			return AddPlayerResult.EmptyName;
 		}
 
-		if (_current.PlayerRoster.Any(player => string.Equals(
-			player.Name,
-			normalizedName,
-			StringComparison.OrdinalIgnoreCase)))
+		return _current.PlayerRoster.Any(player =>
 		{
-			return AddPlayerResult.DuplicateName;
+			var existing = CollapseSpaces(player.Name);
+			// Keep the previous ordinal match: canonical reordering can split case pairs it equated.
+			return string.Equals(existing, spaced, StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(Decompose(existing), candidate, StringComparison.OrdinalIgnoreCase);
+		})
+			? AddPlayerResult.DuplicateName
+			: AddPlayerResult.Success;
+	}
+
+	private static string CollapseSpaces(string name) =>
+		string.Join(' ', name.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries));
+
+	private static string? Decompose(string name)
+	{
+		try
+		{
+			return name.Normalize(NormalizationForm.FormD);
+		}
+		catch (ArgumentException)
+		{
+			// A malformed UTF-16 draft cannot be normalized.
+			return null;
+		}
+	}
+
+	public AddPlayerResult AddPlayer(string playerName)
+	{
+		var result = ValidatePlayerName(playerName, out var trimmedName);
+		if (result != AddPlayerResult.Success)
+		{
+			return result;
 		}
 		if (_current.PlayerRoster.Count >= GameSessionConfig.MaximumPlayerCount)
 		{
 			return AddPlayerResult.PlayerLimitReached;
 		}
 
-		var player = CreatePlayerRosterEntry(normalizedName);
+		var player = CreatePlayerRosterEntry(trimmedName);
 		_current = new LobbySetupAggregate(
 			_current.PlayerRoster.Append(player),
 			_current.IssuedPlayerIds.Append(player.Id),
@@ -710,13 +741,9 @@ public class LobbySetupState
 		if (_current.RoleLockInFinalized ||
 			player is null ||
 			player.Id == Guid.Empty ||
-			string.IsNullOrWhiteSpace(player.Name) ||
-			!string.Equals(player.Name, player.Name.Trim(), StringComparison.Ordinal) ||
 			_current.IssuedPlayerIds.Contains(player.Id) ||
-			_current.PlayerRoster.Any(existing => string.Equals(
-				existing.Name,
-				player.Name,
-				StringComparison.OrdinalIgnoreCase)))
+			ValidatePlayerName(player.Name, out var trimmedName) != AddPlayerResult.Success ||
+			!string.Equals(player.Name, trimmedName, StringComparison.Ordinal))
 		{
 			return null;
 		}
