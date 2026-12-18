@@ -26,7 +26,8 @@ internal sealed record PossibleGameResultInventory(
 
 			factions.Add(faction);
 		}
-		if (scenario.RoleCompositionCards.Contains(MainRoleType.Cupid))
+		if (scenario.RoleCompositionCards.Contains(MainRoleType.Cupid)
+			|| scenario.ActorSetupCards.PrintedRoles.Contains(MainRoleType.Cupid))
 		{
 			factions.Add(Faction.CrossFactionLovers);
 		}
