@@ -15,7 +15,7 @@ public class SimulatorCapabilityTests
 	public void SafetyScreeningCapability_UsesThiefBranchEvidenceIdentity()
 	{
 		SimulatorCapability.SafetyScreening.Identity.Should().Be(
-			new SimulatorProfileIdentity("safety-screening", "33"));
+			new SimulatorProfileIdentity("safety-screening", "34"));
 	}
 
 	[Fact]
@@ -124,7 +124,7 @@ public class SimulatorCapabilityTests
 			out var probability).Should().BeTrue();
 		probability.Should().BeSameAs(SimulatorCapability.FullProbability);
 		registry.TryGet(
-			new SimulatorProfileIdentity("safety-screening", "32"),
+			new SimulatorProfileIdentity("safety-screening", "33"),
 			out _).Should().BeFalse();
 	}
 
@@ -191,7 +191,7 @@ public class SimulatorCapabilityTests
 		var safety = SimulatorCapability.SafetyScreening;
 		var probability = SimulatorCapability.FullProbability;
 
-			safety.Identity.Should().Be(new SimulatorProfileIdentity("safety-screening", "33"));
+			safety.Identity.Should().Be(new SimulatorProfileIdentity("safety-screening", "34"));
 		probability.Identity.Should().Be(new SimulatorProfileIdentity("full-probability", "4"));
 		BaselineRandomDecisionStrategy.Identity.Should()
 			.Be(new DecisionStrategyIdentity("baseline-random", "3-splitmix64"));

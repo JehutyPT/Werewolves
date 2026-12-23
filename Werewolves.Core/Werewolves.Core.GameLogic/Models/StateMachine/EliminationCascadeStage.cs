@@ -1054,7 +1054,8 @@ internal sealed class EliminationCascadeStage : SubPhaseStage
 
 		var unrevealedPlayerIds = eliminations
 			.Select(elimination => session.GetPlayer(elimination.PlayerId))
-			.Where(player => player.State.PubliclyRevealedRole == null)
+			.Where(player =>
+				!RoleFactionKnowledge.IsHeldCardPubliclyRevealed(player))
 			.Select(player => player.Id)
 			.ToHashSet();
 		if (unrevealedPlayerIds.Count > 0)

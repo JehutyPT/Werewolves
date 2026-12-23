@@ -1335,7 +1335,7 @@ public class LobbyEvaluationCoordinatorTests
 
 		coordinator.State.Probability.Should().BeNull();
 		coordinator.State.Identity!.Profile.Should().Be(
-			new SimulatorProfileIdentity("safety-screening", "33"));
+			new SimulatorProfileIdentity("safety-screening", "34"));
 		coordinator.State.Identity.Scenario.ActorSetupCards.Should().Equal(
 			MainRoleType.Cupid,
 			MainRoleType.Defender,
@@ -1961,6 +1961,7 @@ public class LobbyEvaluationCoordinatorTests
 	}
 
 	[Theory]
+	[InlineData("safety-screening@33")]
 	[InlineData("safety-screening@32")]
 	[InlineData("safety-screening@31")]
 	[InlineData("safety-screening@30")]

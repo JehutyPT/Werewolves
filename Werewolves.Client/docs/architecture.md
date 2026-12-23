@@ -118,7 +118,7 @@
 ### 6.5. Devoted Servant Vote-Reaction Flow
 *   The public pre-reveal window is one narrow Core-owned instruction that accepts either the existing correlated Continue payload or the existing exact-one Player-selection payload for a public self-reveal. The client does not encode no-use as an empty selection, semantic Decline, or localized Use option.
 *   After an accepted self-reveal, the renderer shows only the correlated private printed-Role recording instruction for the already-fixed Vote Target. It never asks the Moderator to choose the target or a physical card ID.
-*   The acquired Role is visible only to the Servant at the table and to Moderator-private client projections. Public history and public roster projections expose the former Devoted Servant reveal and discard, not the acquired Role.
+*   The acquired Role is visible only to the Servant at the table and to Moderator-private client projections. Public history and public roster projections expose the former Devoted Servant reveal and discard, not the acquired Role. Public dashboard Role counts omit a living Player whose only public reveal is that discarded Devoted Servant self-reveal, until the card now held is shown at an ordinary reveal.
 
 ## 7. Dashboard Tabs
 

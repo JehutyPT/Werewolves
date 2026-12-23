@@ -314,10 +314,190 @@ public sealed class DevotedServantFlowBunitTests
 		var publicRoles = publicStats.RoleGroups
 			.SelectMany(group => group.Roles)
 			.ToArray();
-		publicRoles.Should().ContainSingle(role =>
-			role.Role == MainRoleType.DevotedServant &&
-			role.RemainingCount == 1);
+		publicRoles.Should().NotContain(
+			role => role.Role == MainRoleType.DevotedServant,
+			"the discarded Servant card is no longer held");
 		publicRoles.Should().NotContain(role => role.Role == acquiredPrintedRole);
+	}
+
+	[Fact]
+	public void LaterDawnDeath_AsksForTheHeldCardInPortugueseAndOnlyThenCountsItPublicly()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var manager = context.Services.GetRequiredService<GameClientManager>();
+		var scenario = AdvanceToVoteWindow(manager);
+		manager.ProcessInput(scenario.Window.CreatePublicSelfRevealResponse(scenario.ActorId))
+			.IsSuccess.Should().BeTrue();
+		var acquiredCard = manager.CurrentInstruction.Should()
+			.BeOfType<AssignRolesInstruction>().Subject;
+		manager.ProcessInput(acquiredCard.CreateResponse(new Dictionary<Guid, MainRoleType>
+		{
+			[scenario.TargetId] = MainRoleType.SimpleVillager
+		})).IsSuccess.Should().BeTrue();
+		var werewolfId = manager.CurrentSession!.GetPlayers().First().Id;
+
+		for (var step = 0;
+			manager.CurrentInstruction?.Semantic != ModeratorInstructionSemantic.AssignDawnVictimRoles &&
+				step < 30;
+			step++)
+		{
+			switch (manager.CurrentInstruction)
+			{
+				case ConfirmationInstruction confirmation:
+					manager.ProcessInput(confirmation.CreateResponse()).IsSuccess.Should().BeTrue();
+					break;
+				case SelectPlayersInstruction
+				{
+					Semantic: ModeratorInstructionSemantic.SelectWerewolfVictim
+				} victimSelection:
+					manager.ProcessInput(victimSelection.CreateResponse([scenario.ActorId]))
+						.IsSuccess.Should().BeTrue();
+					break;
+				case SelectPlayersInstruction
+				{
+					Semantic: ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup
+				} observation:
+					manager.ProcessInput(observation.CreateResponse([werewolfId]))
+						.IsSuccess.Should().BeTrue();
+					break;
+				default:
+					throw new InvalidOperationException(
+						$"Unexpected instruction {manager.CurrentInstruction?.GetType().Name} " +
+						$"({manager.CurrentInstruction?.Semantic}).");
+			}
+		}
+
+		var reveal = manager.CurrentInstruction.Should()
+			.BeOfType<ConfirmationInstruction>().Subject;
+		reveal.Semantic.Should().Be(ModeratorInstructionSemantic.AssignDawnVictimRoles);
+		reveal.AffectedPlayerIds.Should().Equal(scenario.ActorId);
+		var servantName = manager.CurrentSession!.GetPlayer(scenario.ActorId).Name;
+		DashboardStatsSnapshot.FromSession(manager.CurrentSession).RoleGroups
+			.SelectMany(group => group.Roles)
+			.Should().BeEmpty("neither the discarded nor the held card is public yet");
+		var responses = new List<ModeratorResponse>();
+		var cut = RenderInstruction(context, reveal, manager.CurrentRoster, responses);
+
+		cut.Markup.Should().Contain(servantName);
+		cut.Markup.Should().Contain(MainRoleType.SimpleVillager.GetPublicName());
+		cut.Markup.Should().NotContain(MainRoleType.DevotedServant.GetPublicName());
+
+		manager.ProcessInput(reveal.CreateResponse()).IsSuccess.Should().BeTrue();
+		var servant = manager.CurrentSession!.GetPlayerState(scenario.ActorId);
+		servant.PubliclyRevealedRole.Should().Be(MainRoleType.SimpleVillager);
+		servant.Health.Should().Be(PlayerHealth.Dead);
+		manager.CurrentSession.GameHistoryLog.OfType<RoleRevealLogEntry>()
+			.Should().NotContain(entry => entry.RevealedRoles.ContainsKey(scenario.TargetId));
+	}
+
+	[Fact]
+	public void HeldVillageIdiot_DashboardSummaryAndBreakdownCountTheSamePublicRoles()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var manager = context.Services.GetRequiredService<GameClientManager>();
+		var scenario = AdvanceToVoteWindow(
+			manager,
+			[
+				PlayerNames.Ana,
+				PlayerNames.Bruno,
+				PlayerNames.Catarina,
+				PlayerNames.Diana,
+				PlayerNames.Eduardo,
+				PlayerNames.Filipe,
+				PlayerNames.Eva,
+				PlayerNames.Lobo
+			],
+			[
+				MainRoleType.SimpleWerewolf,
+				MainRoleType.DevotedServant,
+				MainRoleType.VillageIdiot,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager,
+				MainRoleType.SimpleVillager
+			]);
+		var players = manager.CurrentSession!.GetPlayers().ToArray();
+		var werewolfId = players[0].Id;
+		manager.ProcessInput(scenario.Window.CreatePublicSelfRevealResponse(scenario.ActorId))
+			.IsSuccess.Should().BeTrue();
+		var acquiredCard = manager.CurrentInstruction.Should()
+			.BeOfType<AssignRolesInstruction>().Subject;
+		manager.ProcessInput(acquiredCard.CreateResponse(new Dictionary<Guid, MainRoleType>
+		{
+			[scenario.TargetId] = MainRoleType.VillageIdiot
+		})).IsSuccess.Should().BeTrue();
+
+		var servant = manager.CurrentRoster.Single(entry => entry.PlayerId == scenario.ActorId);
+		servant.RoleVisibility.Should().Be(DashboardRoleVisibility.ModeratorPrivate);
+		servant.RoleLabel.Should().Be(MainRoleType.VillageIdiot.GetPublicName());
+		AssertPublicRoleTotals(context, 0);
+
+		DriveUntil(manager, werewolfId, players[4].Id, ModeratorInstructionSemantic.RecordDayVote);
+		var vote = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+		manager.ProcessInput(vote.CreateResponse([scenario.ActorId])).IsSuccess.Should().BeTrue();
+		DriveUntil(manager, werewolfId, players[4].Id, ModeratorInstructionSemantic.StartNight);
+		var pardoned = manager.CurrentSession!.GetPlayerState(scenario.ActorId);
+		pardoned.Health.Should().Be(PlayerHealth.Alive);
+		pardoned.PubliclyRevealedRole.Should().Be(MainRoleType.VillageIdiot);
+		pardoned.HasVotingRight.Should().BeFalse();
+		AssertPublicRoleTotals(context, 1);
+
+		DriveUntil(manager, werewolfId, scenario.ActorId, ModeratorInstructionSemantic.RecordDayVote);
+		manager.CurrentSession!.GetPlayerState(scenario.ActorId).Health.Should().Be(PlayerHealth.Dead);
+		AssertPublicRoleTotals(context, 0);
+	}
+
+	private static void AssertPublicRoleTotals(ModeratorComponentTestContext context, int expected)
+	{
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		var summaryLabel = dashboard.FindAll("span")
+			.Single(element => element.TextContent.Trim() == ClientStrings.Dashboard_RevealedStatLabel);
+		summaryLabel.ParentElement!.QuerySelector("strong")!.TextContent.Trim()
+			.Should().Be(expected.ToString(System.Globalization.CultureInfo.CurrentCulture));
+		var breakdownTitle = dashboard.FindAll("span")
+			.Single(element => element.TextContent.Trim() == ClientStrings.Dashboard_RolesByFactionTitle);
+		breakdownTitle.NextElementSibling!.TextContent.Trim().Should().Be(expected == 1
+			? ClientStrings.Dashboard_RevealedRoleCountOne
+			: ClientStrings.Dashboard_RevealedRoleCountManyFormat.Format(expected));
+	}
+
+	private static void DriveUntil(
+		GameClientManager manager,
+		Guid werewolfId,
+		Guid victimId,
+		ModeratorInstructionSemantic stop)
+	{
+		for (var step = 0; step < 60; step++)
+		{
+			var instruction = manager.CurrentInstruction!;
+			if (instruction.Semantic == stop)
+			{
+				return;
+			}
+
+			ModeratorResponse response = instruction switch
+			{
+				ConfirmationInstruction confirmation => confirmation.CreateResponse(),
+				SelectPlayersInstruction
+				{
+					Semantic: ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup
+				} observation => observation.CreateResponse([werewolfId]),
+				SelectPlayersInstruction
+				{
+					Semantic: ModeratorInstructionSemantic.SelectWerewolfVictim
+				} victimSelection => victimSelection.CreateResponse([victimId]),
+				AssignRolesInstruction assignRoles => assignRoles.CreateResponse(
+					assignRoles.PlayersForAssignment.ToDictionary(
+						playerId => playerId,
+						_ => MainRoleType.SimpleVillager)),
+				_ => throw new InvalidOperationException(
+					$"Unexpected instruction {instruction.GetType().Name} ({instruction.Semantic}).")
+			};
+			manager.ProcessInput(response).IsSuccess.Should().BeTrue();
+		}
+
+		throw new InvalidOperationException($"{stop} was not reached.");
 	}
 
 	private static IRenderedComponent<InstructionRenderer> RenderInstruction(
@@ -361,9 +541,12 @@ public sealed class DevotedServantFlowBunitTests
 			DashboardRoster.NoStatusEffectsLabel);
 
 	private static VoteWindowScenario AdvanceToVoteWindow(
-		GameClientManager manager)
+		GameClientManager manager,
+		string[]? names = null,
+		MainRoleType[]? roles = null)
 	{
 		var start = manager.StartPreparedGame(
+			names ??
 			[
 				PlayerNames.Ana,
 				PlayerNames.Bruno,
@@ -372,6 +555,7 @@ public sealed class DevotedServantFlowBunitTests
 				PlayerNames.Eduardo,
 				PlayerNames.Filipe
 			],
+			roles ??
 			[
 				MainRoleType.SimpleWerewolf,
 				MainRoleType.DevotedServant,

@@ -23,8 +23,16 @@ public sealed record DashboardStatsSnapshot(
 			return new DashboardStatsSnapshot(CreateEmptyRoleGroups(), []);
 		}
 
+		// A public Devoted Servant self-reveal discards that card. Until the card
+		// the Player now holds is shown, the discard is history, not a current Role.
+		var discardedServantIds = session.GameHistoryLog
+			.OfType<DevotedServantPublicSelfRevealCommittedLogEntry>()
+			.Select(entry => entry.ActingPlayerId)
+			.ToHashSet();
 		var aliveKnownRoles = session.GetPlayers()
 			.Where(player => player.State.Health == PlayerHealth.Alive)
+			.Where(player => !(player.State.PubliclyRevealedRole == MainRoleType.DevotedServant &&
+				discardedServantIds.Contains(player.Id)))
 			.Select(player => player.State.PubliclyRevealedRole)
 			.OfType<MainRoleType>()
 			.ToList();

@@ -79,9 +79,8 @@ internal static class ActorBorrowedRolePowers
 			ArgumentNullException.ThrowIfNull(session);
 			ArgumentNullException.ThrowIfNull(spec);
 
-			var activation =
-				session.GetModeratorActiveActorBorrowedRolePowerActivation();
-			if (activation is null || activation.SourceRole != spec.SourceRole)
+			var activation = GetHeldActivation(session, spec);
+			if (activation is null)
 			{
 				return null;
 			}
@@ -102,9 +101,8 @@ internal static class ActorBorrowedRolePowers
 			ArgumentNullException.ThrowIfNull(spec);
 			ArgumentNullException.ThrowIfNull(context);
 
-			var activation =
-				session.GetModeratorActiveActorBorrowedRolePowerActivation();
-			if (activation is null || activation.SourceRole != spec.SourceRole)
+			var activation = GetHeldActivation(session, spec);
+			if (activation is null)
 			{
 				return null;
 			}
@@ -151,6 +149,23 @@ internal static class ActorBorrowedRolePowers
 			}
 
 			return use;
+		}
+
+		// A Devoted Servant who takes the Actor card does not inherit the
+		// former holder's borrowed power, and that power no longer serves anyone.
+		private static ActorBorrowedRolePowerActivation? GetHeldActivation(
+			GameSession session,
+			ActorBorrowedRolePowerSpec spec)
+		{
+			var activation =
+				session.GetModeratorActiveActorBorrowedRolePowerActivation();
+			return activation is null ||
+				activation.SourceRole != spec.SourceRole ||
+				GameSessionQueries.HasDevotedServantRoleTakeForTarget(
+					session,
+					activation.ActingPlayerId)
+					? null
+					: activation;
 		}
 
 		private static ActorBorrowedRolePowerUse ResolveUse(

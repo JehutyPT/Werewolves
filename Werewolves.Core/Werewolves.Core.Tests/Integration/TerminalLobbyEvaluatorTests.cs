@@ -270,7 +270,7 @@ public class TerminalLobbyEvaluatorTests : DiagnosticTestBase
 		var material = new RunSeedMaterial(
 			capability.CreateCompatibilityIdentity(scenario),
 			capability.HeadlessResponsePolicy.StrategyIdentity,
-			runNumber: 104);
+			runNumber: 12);
 		var random = new DeterministicRandomSource(material);
 		var start = SimulationStartStateDeriver.Derive(material, capability, random);
 		var strategy = new BaselineRandomDecisionStrategy(

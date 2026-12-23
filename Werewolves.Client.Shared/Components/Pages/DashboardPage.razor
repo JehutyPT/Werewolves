@@ -103,7 +103,7 @@
 			</div>
 			<div class="ww-stat-tile">
 				<span class="ww-label">@ClientStrings.Dashboard_RevealedStatLabel</span>
-				<strong>@KnownAliveRoleCount</strong>
+				<strong>@KnownAliveRoleCount(stats)</strong>
 			</div>
 		</div>
 
@@ -222,9 +222,6 @@ else if (_showAbandonConfirmation)
 
 	private int AliveCount => Players.Count(player => player.State.Health == PlayerHealth.Alive);
 	private int EliminatedCount => Players.Count(player => player.State.Health == PlayerHealth.Dead);
-	private int KnownAliveRoleCount => Players.Count(player =>
-		player.State.Health == PlayerHealth.Alive &&
-		player.State.PubliclyRevealedRole is not null);
 	private DashboardStatsSnapshot StatsSnapshot => DashboardStatsSnapshot.FromSession(Game.CurrentSession);
 
 	private string PlayerCountLabel => Players.Count == 1
@@ -310,9 +307,12 @@ else if (_showAbandonConfirmation)
 		_ => ClientStrings.Dashboard_PhaseFallback
 	};
 
+	private static int KnownAliveRoleCount(DashboardStatsSnapshot stats) =>
+		stats.RoleGroups.Sum(group => group.RemainingCount);
+
 	private static string KnownAliveRoleCountLabel(DashboardStatsSnapshot stats)
 	{
-		var count = stats.RoleGroups.Sum(group => group.RemainingCount);
+		var count = KnownAliveRoleCount(stats);
 		return count == 1
 			? ClientStrings.Dashboard_RevealedRoleCountOne
 			: Format(ClientStrings.Dashboard_RevealedRoleCountManyFormat, count);

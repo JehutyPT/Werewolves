@@ -308,9 +308,7 @@ internal sealed class ScapegoatRole
 
 		if (!session.GetPlayers().Any(player =>
 			    player.State.Health == PlayerHealth.Alive &&
-			    player.State.CurrentRole == MainRoleType.Actor &&
-			    !GameSessionQueries.IsDevotedServantAcquiredRoleDormantForCurrentDay(
-				    session, player.Id, session.Execution.CurrentPhase)))
+			    player.State.CurrentRole == MainRoleType.Actor))
 		{
 			return base.Execute(session, input);
 		}
@@ -371,20 +369,7 @@ internal sealed class ScapegoatRole
 			return AdvanceSacrificeCascade(session, input);
 		}
 
-		var currentPhase = session.Execution.CurrentPhase;
-		var aliveScapegoats = GetAliveRolePlayers(session)?.ToArray();
-		if (aliveScapegoats?.Any(player =>
-				GameSessionQueries
-					.IsDevotedServantAcquiredRoleDormantForCurrentDay(
-						session,
-						player.Id,
-						currentPhase)) == true)
-		{
-			return HookListenerActionResult.Complete(
-				ScapegoatRoleState.Complete);
-		}
-
-		var scapegoat = aliveScapegoats?.SingleOrDefault();
+		var scapegoat = GetAliveRolePlayers(session)?.SingleOrDefault();
 		if (scapegoat == null)
 		{
 			return GetScapegoatHolderCandidates(session).Count == 0
