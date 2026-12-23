@@ -18,7 +18,8 @@ internal static class RoleKnowledgeHandlers
         string? publicAnnouncement = null)
     {
         var requestedPlayers = players
-            .Where(player => player.State.PubliclyRevealedRole == null)
+            .Where(player =>
+                !RoleFactionKnowledge.IsHeldCardPubliclyRevealed(player))
             .ToArray();
         if (requestedPlayers.Length == 0)
         {
@@ -108,7 +109,8 @@ internal static class RoleKnowledgeHandlers
         ModeratorResponse input)
     {
         var requestedPlayers = players
-            .Where(player => player.State.PubliclyRevealedRole == null)
+            .Where(player =>
+                !RoleFactionKnowledge.IsHeldCardPubliclyRevealed(player))
             .ToArray();
 		if (requestedPlayers.Length == 0)
 		{

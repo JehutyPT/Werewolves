@@ -104,8 +104,8 @@ public class HeadlessSimulationTests : DiagnosticTestBase
 	}
 
 	[Theory]
-	[InlineData(1, ExpectedInputType.PlayerSelection)]
-	[InlineData(4, ExpectedInputType.Continue)]
+	[InlineData(0, ExpectedInputType.PlayerSelection)]
+	[InlineData(1, ExpectedInputType.Continue)]
 	public void BaselineRandomDecisionStrategy_WithDevotedServantVoteWindow_DeterministicallyCoversContinueAndPublicUse(
 		long runNumber,
 		ExpectedInputType expectedResponseType)
@@ -874,8 +874,8 @@ public class HeadlessSimulationTests : DiagnosticTestBase
 	}
 
 	[Theory]
-	[InlineData(0L, "wolf-hound-werewolves")]
-	[InlineData(2L, "wolf-hound-villagers")]
+	[InlineData(2L, "wolf-hound-werewolves")]
+	[InlineData(0L, "wolf-hound-villagers")]
 	public void BaselineRandomDecisionStrategy_WithWolfHoundAlignment_UsesGlobalDeterministicStreamWithoutHiddenTruth(
 		long runNumber,
 		string expectedOptionId)
@@ -955,7 +955,7 @@ public class HeadlessSimulationTests : DiagnosticTestBase
 			3L,
 			AccursedWolfFatherInfectionOptionIds.Infect)]
 		[InlineData(
-			2L,
+			0L,
 			AccursedWolfFatherInfectionOptionIds.Decline)]
 		public void BaselineRandomDecisionStrategy_WithAccursedWolfFatherInfection_CoversBothBranchesDeterministically(
 			long runNumber,

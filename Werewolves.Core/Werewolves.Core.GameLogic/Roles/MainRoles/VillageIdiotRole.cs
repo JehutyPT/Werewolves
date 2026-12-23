@@ -62,10 +62,6 @@ internal sealed class VillageIdiotRole
 
 		if (target.State.Health != PlayerHealth.Alive ||
 		    target.State.DurableVotingPower != 1 ||
-			GameSessionQueries.IsDevotedServantAcquiredRoleDormantForCurrentDay(
-				session,
-				target.Id,
-				session.Execution.CurrentPhase) ||
 			!TryResolveExecution(session, target, out var resolved))
 		{
 			return false;

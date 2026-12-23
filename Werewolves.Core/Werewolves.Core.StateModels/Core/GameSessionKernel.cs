@@ -2123,17 +2123,12 @@ namespace Werewolves.Core.StateModels.Core
 				}
 
 				var actorPlayerId = tieReplacement.PowerIdentity.ActingPlayerId;
-				var revealIndex = FindLogIndex(
+				var isActorShown = ActorCardRevealHistory.IsShownBefore(
 					history,
-					tieReplacement.TriggeringVoteOutcomeLogIndex + 1,
-					tieReplacement.PublicMarkerLogIndex,
-					entry => entry is RoleRevealLogEntry reveal &&
-						reveal.CurrentPhase == GamePhase.Day &&
-						reveal.TurnNumber == tieReplacement.TurnNumber &&
-						reveal.RevealedRoles.TryGetValue(
-							actorPlayerId,
-							out var role) &&
-						role == MainRoleType.Actor);
+					actorPlayerId,
+					tieReplacement.TurnNumber,
+					tieReplacement.TriggeringVoteOutcomeLogIndex,
+					tieReplacement.PublicMarkerLogIndex);
 				var eliminationIndex = FindLogIndex(
 					history,
 					tieReplacement.PublicMarkerLogIndex + 1,
@@ -2163,7 +2158,7 @@ namespace Werewolves.Core.StateModels.Core
 						requested == expectedElimination &&
 						batch.CommittedEliminations is [var committed] &&
 						committed == expectedElimination);
-				if (revealIndex < 0 ||
+				if (!isActorShown ||
 					eliminationIndex <= tieReplacement.PublicMarkerLogIndex ||
 					batchIndex <= eliminationIndex ||
 					!_players.TryGetValue(actorPlayerId, out var actor) ||
@@ -2290,15 +2285,6 @@ namespace Werewolves.Core.StateModels.Core
 					return false;
 				}
 
-				var revealIndex = Array.FindIndex(
-					correlatedHistory,
-					entry => entry is RoleRevealLogEntry reveal &&
-						reveal.CurrentPhase == GamePhase.Day &&
-						reveal.TurnNumber == turnNumber &&
-						reveal.RevealedRoles.TryGetValue(
-							actorPlayerId,
-							out var revealedRole) &&
-						revealedRole == MainRoleType.Actor);
 				var eliminationIndex = Array.FindIndex(
 					correlatedHistory,
 					entry => entry is PlayerEliminatedLogEntry
@@ -2335,8 +2321,13 @@ namespace Werewolves.Core.StateModels.Core
 					StringComparer.Ordinal.Equals(
 						completedScopeId,
 						cascadeScopeId));
-				return revealIndex >= 0 &&
-					eliminationIndex > revealIndex &&
+				return eliminationIndex >= 0 &&
+					ActorCardRevealHistory.IsShownBefore(
+						history,
+						actorPlayerId,
+						turnNumber,
+						voteOutcomeLogIndex,
+						voteOutcomeLogIndex + 1 + eliminationIndex) &&
 					batchIndex > eliminationIndex &&
 					completionIndex > batchIndex;
 			}

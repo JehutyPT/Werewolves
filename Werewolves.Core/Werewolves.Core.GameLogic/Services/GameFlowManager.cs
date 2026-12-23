@@ -1286,15 +1286,6 @@ internal static class GameFlowManager
 			return false;
 		}
 
-		var revealIndex = Array.FindIndex(
-			correlatedHistory,
-			entry => entry is RoleRevealLogEntry reveal &&
-				reveal.CurrentPhase == GamePhase.Day &&
-				reveal.TurnNumber == commit.TurnNumber &&
-				reveal.RevealedRoles.TryGetValue(
-					commit.PowerIdentity.ActingPlayerId,
-					out var revealedRole) &&
-				revealedRole == MainRoleType.Actor);
 		var eliminationIndex = Array.FindIndex(
 			correlatedHistory,
 			entry => entry is PlayerEliminatedLogEntry
@@ -1333,8 +1324,13 @@ internal static class GameFlowManager
 				commit.CascadeScopeId));
 		var absoluteCompletionIndex = voteOutcomeLogIndex + 1 + completionIndex;
 
-		return revealIndex >= 0 &&
-			eliminationIndex > revealIndex &&
+		return eliminationIndex >= 0 &&
+			ActorCardRevealHistory.IsShownBefore(
+				history,
+				commit.PowerIdentity.ActingPlayerId,
+				commit.TurnNumber,
+				voteOutcomeLogIndex,
+				voteOutcomeLogIndex + 1 + eliminationIndex) &&
 			batchIndex > eliminationIndex &&
 			completionIndex > batchIndex &&
 			absoluteCompletionIndex >= startingLogCount &&
@@ -1369,6 +1365,26 @@ internal static class GameFlowManager
 	{
 		var history = session.GameHistoryLog.ToArray();
 		var actorPlayerId = commit.PowerIdentity.ActingPlayerId;
+		// An Actor already shown before this Vote is not shown again, so the
+		// tied Vote response itself commits the replacement.
+		var isTiedVoteOfShownActor = startingInstruction is SelectPlayersInstruction
+			{
+				Semantic: ModeratorInstructionSemantic.RecordDayVote,
+				CountConstraint: var voteCountConstraint,
+				RoleIdentification: null,
+				AffectedPlayerIds: null
+			} &&
+			voteCountConstraint == NumberRangeConstraint.SingleOptional &&
+			input.Type == ExpectedInputType.PlayerSelection &&
+			input.SelectedPlayerIds is { Count: 0 } &&
+			input.SelectedOptionIds is null &&
+			input.AssignedPlayerRoles is null &&
+			ActorCardRevealHistory.IsShownBefore(
+				history,
+				actorPlayerId,
+				commit.TurnNumber,
+				commit.TriggeringVoteOutcomeLogIndex,
+				commit.TriggeringVoteOutcomeLogIndex + 1);
 		var hasExpectedRevealResponse = startingInstruction switch
 		{
 			ConfirmationInstruction =>
@@ -1393,12 +1409,13 @@ internal static class GameFlowManager
 				} vote ||
 			vote.TurnNumber != commit.TurnNumber ||
 			reportedOutcomePlayerId != Guid.Empty ||
-			!ScapegoatRole.MatchesBorrowedTieReveal(
-				session,
-				startingInstruction,
-				actorPlayerId) ||
-			input.InstructionId != startingInstruction?.InstructionId ||
-			!hasExpectedRevealResponse)
+			!isTiedVoteOfShownActor &&
+				(!ScapegoatRole.MatchesBorrowedTieReveal(
+					session,
+					startingInstruction,
+					actorPlayerId) ||
+				!hasExpectedRevealResponse) ||
+			input.InstructionId != startingInstruction?.InstructionId)
 		{
 			return false;
 		}
@@ -1468,7 +1485,7 @@ internal static class GameFlowManager
 			.WithHealth(PlayerHealth.Alive)
 			.Select(player => player.Id)
 			.ToHashSet();
-		return revealIndex >= 0 &&
+		return (isTiedVoteOfShownActor || revealIndex >= 0) &&
 			eliminationIndex > commit.PublicMarkerLogIndex &&
 			batchIndex > eliminationIndex &&
 			expectedCandidates.Count > 0 &&

@@ -308,12 +308,7 @@ internal sealed class HunterRole :
 		IReadOnlyList<Guid> triggeringPlayerIds,
 		out ExecutionContext execution)
 	{
-		if (eliminatedPlayer.State.Health != PlayerHealth.Dead ||
-			GameSessionQueries
-				.IsDevotedServantAcquiredRoleDormantForCurrentDay(
-					session,
-					eliminatedPlayer.Id,
-					session.Execution.CurrentPhase))
+		if (eliminatedPlayer.State.Health != PlayerHealth.Dead)
 		{
 			execution = null!;
 			return false;

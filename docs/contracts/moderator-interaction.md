@@ -204,7 +204,7 @@ These sections state only the observable differences from the shared interaction
 
 - After pre-resolution Vote interventions pass, an unrevealed Village Idiot who still holds an available pardon publicly reveals.
 - The app cancels that Vote's Elimination, spends the pardon, removes the Player's voting right, and presents the public consequence.
-- If Devoted Servant acts first, Village Idiot transfers before this check; the original Vote Target is Eliminated without reveal, pardon spend, or voting-right loss.
+- If Devoted Servant acts first, Village Idiot transfers before this check; the original Vote Target is Eliminated without reveal, pardon spend, or voting-right loss. The first later qualifying Vote against the new holder, on the same Day or a later one, asks for the card now held before the pardon and voting-right loss.
 - Later Votes eliminate the Player normally once the pardon is spent.
 
 ### White Werewolf
@@ -271,6 +271,9 @@ These sections state only the observable differences from the shared interaction
 - On Use, the Servant reveals and discards their own Character Card, then takes and reads the Vote Target's card while keeping it hidden from the table. The Moderator also reads and records the acquired Role.
 - The app commits the swap and resumes the same Vote against the unchanged target without running that target's former Role-specific handling.
 - Reading and recording the acquired card establishes the new exact Role; no later generic re-identification occurs.
+- The acquired Role acts on new events from the exchange onward, including later the same Day. Public Role counts treat the discarded Devoted Servant as history, not as the Servant's current Role, and do not include the acquired Role until its card is shown.
+- At the first later event that ordinarily reveals the Servant's card, before its pardon, sacrifice, death, or win, the app asks the Moderator to show the card now held. Because that Role is already known, the step is an acknowledgment. It happens once; reopening after an accepted reveal resumes at its consequence. An earlier plain acknowledgment never counts as this reveal.
+- A transferred Actor is shown alone, and the spent Actor power card stays private.
 
 ### Elder
 

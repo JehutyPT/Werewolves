@@ -314,6 +314,14 @@ internal static class RoleFactionKnowledge
 		player.State.ModeratorKnownRole ??
 		player.State.CurrentRole;
 
+	// An earlier public reveal of a card the Player no longer holds, such as a
+	// discarded Devoted Servant, stays in public history but does not show the
+	// card now in hand.
+	internal static bool IsHeldCardPubliclyRevealed(IPlayer player) =>
+		player.State.PubliclyRevealedRole is { } revealedRole &&
+		(player.State.PhysicalCharacterCardRole is not { } heldRole ||
+			heldRole == revealedRole);
+
 	internal static IReadOnlyList<MainRoleType> GetPossibleRoles(
 		IGameSession session,
 		Guid playerId)

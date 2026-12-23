@@ -310,16 +310,6 @@ internal static class GameSessionQueries
 				entry.ActingPlayerId == playerId &&
 				entry.NewCurrentRole == MainRoleType.WildChild);
 
-	internal static bool IsDevotedServantAcquiredRoleDormantForCurrentDay(
-		IGameSession session,
-		Guid playerId,
-		GamePhase currentPhase) =>
-		currentPhase == GamePhase.Day &&
-		FindLogEntries<DevotedServantRoleTakenCommittedLogEntry>(session)
-			.Any(entry =>
-				entry.ActingPlayerId == playerId &&
-				entry.TurnNumber == session.TurnNumber);
-
     internal static IReadOnlyList<PermanentRoleSwapCommittedLogEntry>
         GetCommittedThiefExchanges(
             IGameSession session,
@@ -1025,15 +1015,6 @@ internal static class GameSessionQueries
 			return false;
 		}
 
-		var revealIndex = Array.FindIndex(
-			correlatedHistory,
-			entry => entry is RoleRevealLogEntry reveal &&
-				reveal.CurrentPhase == GamePhase.Day &&
-				reveal.TurnNumber == session.TurnNumber &&
-				reveal.RevealedRoles.TryGetValue(
-					use.Actor.Id,
-					out var revealedRole) &&
-				revealedRole == MainRoleType.Actor);
 		var eliminationIndex = Array.FindIndex(
 			correlatedHistory,
 			entry => entry is PlayerEliminatedLogEntry
@@ -1070,8 +1051,13 @@ internal static class GameSessionQueries
 			StringComparer.Ordinal.Equals(
 				completedScopeId,
 				context.CascadeScopeId));
-		return revealIndex >= 0 &&
-			eliminationIndex > revealIndex &&
+		return eliminationIndex >= 0 &&
+			ActorCardRevealHistory.IsShownBefore(
+				history,
+				use.Actor.Id,
+				session.TurnNumber,
+				currentVote.LogIndex,
+				currentVote.LogIndex + 1 + eliminationIndex) &&
 			batchIndex > eliminationIndex &&
 			completionIndex > batchIndex;
 	}
@@ -1246,23 +1232,12 @@ internal static class GameSessionQueries
 			return false;
 		}
 
-		var revealIndex = -1;
-		for (var index = currentVote.LogIndex + 1;
-			index < parent.PublicMarkerLogIndex;
-			index++)
-		{
-			if (history[index] is RoleRevealLogEntry reveal &&
-				reveal.CurrentPhase == GamePhase.Day &&
-				reveal.TurnNumber == session.TurnNumber &&
-				reveal.RevealedRoles.TryGetValue(
-					use.Actor.Id,
-					out var revealedRole) &&
-				revealedRole == MainRoleType.Actor)
-			{
-				revealIndex = index;
-			}
-		}
-
+		var isActorShown = ActorCardRevealHistory.IsShownBefore(
+			history,
+			use.Actor.Id,
+			session.TurnNumber,
+			currentVote.LogIndex,
+			parent.PublicMarkerLogIndex);
 		var expectedElimination = new EliminationCascadeElimination(
 			use.Actor.Id,
 			EliminationReason.EventElimination);
@@ -1302,7 +1277,7 @@ internal static class GameSessionQueries
 				break;
 			}
 		}
-		if (revealIndex < 0 ||
+		if (!isActorShown ||
 			eliminationIndex < 0 ||
 			batchIndex <= eliminationIndex)
 		{

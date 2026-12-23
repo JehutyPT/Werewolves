@@ -351,7 +351,7 @@ public sealed class ElderSuppressionIntegrationTests(ITestOutputHelper output)
 	}
 
 	[Fact]
-	public void DevotedServantAcquiredElder_IsDormantDuringSameDayConsecutiveVote()
+	public void DevotedServantAcquiredElder_SameDayConsecutiveVote_ShowsHeldCardThenSuppresses()
 	{
 		var builder = CreateBuilder()
 			.WithPlayers(7)
@@ -422,27 +422,48 @@ public sealed class ElderSuppressionIntegrationTests(ITestOutputHelper output)
 		builder.GetGameState()!.GameHistoryLog
 			.OfType<VillagerRolePowerSuppressionCommittedLogEntry>()
 			.Should().BeEmpty();
-		var secondAnnouncement = builder.Process(
+		var reveal = builder.Process(
 				consecutiveVote.CreateResponse([servant.Id]))
 			.ModeratorInstruction.Should()
 			.BeOfType<ConfirmationInstruction>().Subject;
-		secondAnnouncement.Semantic.Should().Be(
-			ModeratorInstructionSemantic.AnnounceDayElimination);
+		reveal.Semantic.Should().Be(
+			ModeratorInstructionSemantic.AssignDayVoteTargetRole);
+		reveal.AffectedPlayerIds.Should().Equal(servant.Id);
+		servant.State.Health.Should().Be(PlayerHealth.Alive);
+		var service = new GameService();
+		var restoredId = service.RehydrateSession(builder.SerializeSession());
+		service.GetCurrentInstruction(restoredId).Should().BeEquivalentTo(reveal);
+		builder = GameTestBuilder.ForExistingGame(service, restoredId);
+		servant = builder.GetGameState()!.GetPlayer(servant.Id);
 
-		var nextNight = builder.Process(secondAnnouncement.CreateResponse());
+		var instruction = builder.Process(reveal.CreateResponse())
+			.ModeratorInstruction!;
+		while (instruction.Semantic !=
+			ModeratorInstructionSemantic.AnnounceVillagerRolePowerSuppression)
+		{
+			instruction.Semantic.Should().NotBe(
+				ModeratorInstructionSemantic.StartNight);
+			instruction = builder.Process(
+					instruction.Should().BeOfType<ConfirmationInstruction>()
+						.Subject.CreateResponse())
+				.ModeratorInstruction!;
+		}
 
-		nextNight.IsSuccess.Should().BeTrue();
-		nextNight.ModeratorInstruction!.Semantic.Should().Be(
-			ModeratorInstructionSemantic.StartNight);
 		servant.State.Health.Should().Be(PlayerHealth.Dead);
-		var session = builder.GetGameState()!;
-		session.GameHistoryLog
-			.OfType<VillagerRolePowerSuppressionCommittedLogEntry>()
-			.Should().BeEmpty();
-		session.GameHistoryLog
-			.OfType<
-				VillagerRolePowerSuppressionAnnouncementAcknowledgedLogEntry>()
-			.Should().BeEmpty();
+		var history = builder.GetGameState()!.GameHistoryLog.ToList();
+		var revealIndex = history.FindIndex(entry =>
+			entry is RoleRevealLogEntry roleReveal &&
+			roleReveal.RevealedRoles.GetValueOrDefault(servant.Id) ==
+				MainRoleType.Elder);
+		revealIndex.Should().BeGreaterThan(-1);
+		history.FindIndex(entry =>
+				entry is VillagerRolePowerSuppressionCommittedLogEntry)
+			.Should().BeGreaterThan(revealIndex);
+		history.OfType<VillagerRolePowerSuppressionCommittedLogEntry>()
+			.Should().ContainSingle();
+		history.OfType<RoleRevealLogEntry>()
+			.Should().NotContain(entry =>
+				entry.RevealedRoles.ContainsKey(elderTarget.Id));
 		MarkTestCompleted();
 	}
 

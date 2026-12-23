@@ -131,16 +131,6 @@ internal sealed class ElderRole : RoleHookListener, IDeclaredRoleWorkflow
 		bool allowBorrowedActor,
 		out ElderResistanceExecution execution)
 	{
-		if (GameSessionQueries
-		    .IsDevotedServantAcquiredRoleDormantForCurrentDay(
-			    session,
-			    attackedPlayer.Id,
-			    session.Execution.CurrentPhase))
-		{
-			execution = default;
-			return false;
-		}
-
 		var borrowedUse = allowBorrowedActor &&
 			attackedPlayer.State.CurrentRole == MainRoleType.Actor
 				? ActorBorrowedRolePowers.ResolveActive(
@@ -569,15 +559,6 @@ internal sealed class ElderRole : RoleHookListener, IDeclaredRoleWorkflow
 		}
 
 		var actingPlayer = session.GetPlayer(targetId);
-		if (GameSessionQueries
-			.IsDevotedServantAcquiredRoleDormantForCurrentDay(
-				session,
-				actingPlayer.Id,
-				session.Execution.CurrentPhase))
-		{
-			return false;
-		}
-
 		if (actingPlayer.State.CurrentRole == MainRoleType.Elder)
 		{
 			var powerInstance = RolePowerInstance.CreateCurrent(
