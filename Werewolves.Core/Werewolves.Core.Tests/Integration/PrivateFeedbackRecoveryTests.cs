@@ -311,7 +311,15 @@ public sealed class PrivateFeedbackRecoveryTests
 		AssertRejected(id, RecoveryPayloadTestDriver.Parse(save)
 			.RewritePendingConfirmationPresentation(null, [SoundEffectsEnum.BearGrowl]));
 
-		game = ResumePending(game, id, 2);
+		// A Player selector in place of Continue must not name the spent card.
+		var restored = new GameService();
+		var failure = AssertRejected(id, RecoveryPayloadTestDriver.Parse(save)
+			.ReplacePendingConfirmationWithPlayerSelection(), restored);
+		failure.Should().Be(GameStrings.ActorBorrowedRolePowerInvalidResponse);
+		failure.Should().NotContain(source.ToString()).And.NotContain(sourceName);
+		restored.RehydrateSession(save).Should().Be(id);
+		restored.GetCurrentInstruction(id).Should().BeEquivalentTo(pending);
+		game = ResumePending(restored, id, 2);
 		var wake = Confirm(game, id, WakeRole);
 		wake.PublicAnnouncement.Should().Be(GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName));
 		wake.AffectedPlayerIds.Should().Equal(seats[1]);
@@ -791,9 +799,10 @@ public sealed class PrivateFeedbackRecoveryTests
 		return (game, id, seats);
 	}
 
-	private static string AssertRejected(Guid id, RecoveryPayloadTestDriver payload)
+	private static string AssertRejected(
+		Guid id, RecoveryPayloadTestDriver payload, GameService? restored = null)
 	{
-		var restored = new GameService();
+		restored ??= new GameService();
 		Action rehydrate = () => restored.RehydrateSession(payload.Serialize());
 		var failure = rehydrate.Should().Throw<InvalidOperationException>().Which;
 		restored.GetGameStateView(id).Should().BeNull();

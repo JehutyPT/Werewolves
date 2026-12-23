@@ -4,6 +4,7 @@ using Werewolves.Core.StateModels.Core;
 using Werewolves.Core.StateModels.Enums;
 using Werewolves.Core.StateModels.Log;
 using Werewolves.Core.StateModels.Models;
+using Werewolves.Core.StateModels.Resources;
 using Werewolves.Core.StateModels.Serialization;
 
 namespace Werewolves.Core.GameLogic.Roles;
@@ -1424,7 +1425,11 @@ internal sealed class RecoverableWait<TState, TInstruction> : IRecoverableWait
 		typedInstruction = pendingInstruction as TInstruction;
 		if (typedInstruction == null)
 		{
-			return $"Pending instruction '{pendingInstruction.Semantic}' claims '{Listener}' with invalid type '{pendingInstruction.GetType().Name}'.";
+			// A borrowed source stays private to the Moderator and Actor.
+			return session.GetModeratorActiveActorBorrowedRolePowerActivation() is { } activation &&
+			       Listener == ListenerIdentifier.Listener(activation.SourceRole)
+				? GameStrings.ActorBorrowedRolePowerInvalidResponse
+				: $"Pending instruction '{pendingInstruction.Semantic}' claims '{Listener}' with invalid type '{pendingInstruction.GetType().Name}'.";
 		}
 
 		try
