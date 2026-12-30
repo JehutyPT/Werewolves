@@ -88,7 +88,7 @@ public sealed class WhiteWerewolfLaterNightRecoveryTests
 	[InlineData(2, 2)]
 	[InlineData(4, 0)]
 	[InlineData(4, 2)]
-	public void LaterWitch_SavesTheSoloVictimAndDeclinesPoison(int attackNight, int restores)
+	public void LaterWitch_SavesOnlyTheCollectiveVictimAndDeclinesPoison(int attackNight, int restores)
 	{
 		var game = GameTestBuilder.Create().WithPlayers(8)
 			.WithRoles(SimpleWerewolf, WhiteWerewolf, Witch, SimpleVillager,
@@ -143,15 +143,16 @@ public sealed class WhiteWerewolfLaterNightRecoveryTests
 			game = Resume(game, wake, restores);
 			Confirm(game, WakeRole);
 		}
-		var healing = Select(game, SelectWitchHealingTarget, wolf.Id);
-		healing.SelectablePlayerIds.Should().BeEquivalentTo([victim.Id, wolf.Id]);
+		var healing = Select(game, SelectWitchHealingTarget, victim.Id);
+		healing.SelectablePlayerIds.Should().Equal(victim.Id);
 		healing.PublicAnnouncement.Should().BeNull();
 		healing.PrivateInstruction.Should().Be(GameStrings.WitchHealingSelectionInstruction
-			.Format($"{victim.Name}, {wolf.Name}"));
+			.Format(victim.Name));
 		game = Resume(game, game.GetCurrentInstruction()!, restores);
 		var poison = Select(game, SelectWitchPoisonTarget);
-		poison.SelectablePlayerIds.Should().Contain(victim.Id)
-			.And.NotContain(wolf.Id).And.NotContain(witch.Id);
+		poison.SelectablePlayerIds.Should().Contain(wolf.Id)
+			.And.NotContain(victim.Id).And.NotContain(witch.Id);
+		poison.PrivateInstruction.Should().Be(GameStrings.WitchPoisonSelectionInstruction);
 		game = Resume(game, game.GetCurrentInstruction()!, restores);
 		Confirm(game, PutRoleToSleep).AffectedPlayerIds.Should().Equal(witch.Id);
 		game.CompleteDawnPhase().IsSuccess.Should().BeTrue();
@@ -162,9 +163,42 @@ public sealed class WhiteWerewolfLaterNightRecoveryTests
 				entry.ActionType == NightActionType.WhiteWerewolfVictimSelection)
 			.Which.TurnNumber.Should().Be(attackNight);
 		log.OfType<OneUseRolePowerCommittedLogEntry>().Should().ContainSingle()
-			.Which.TargetIds.Should().Equal(wolf.Id);
+			.Which.TargetIds.Should().Equal(victim.Id);
 		log.OfType<PlayerEliminatedLogEntry>().Where(entry => entry.TurnNumber == attackNight)
-			.Should().ContainSingle().Which.PlayerId.Should().Be(victim.Id);
+			.Should().ContainSingle().Which.PlayerId.Should().Be(wolf.Id);
+	}
+
+	[Fact]
+	public void SoloAttackOnly_InfectedWitchCanPoisonWithoutLearningTheVictim()
+	{
+		var game = GameTestBuilder.Create().WithPlayers(5)
+			.WithRoles(SimpleWerewolf, WhiteWerewolf, AccursedWolfFather, Witch, SimpleVillager);
+		game.StartGame();
+		var seats = game.GetGameState()!.GetPlayers().Select(player => player.Id).ToArray();
+		game.ConfirmGameStart();
+		game.ConfirmNightStart();
+		game.CompleteWerewolfNightAction([seats[0], seats[1], seats[2]], seats[3]);
+		game.CompleteAccursedWolfFatherNightAction(seats[2], true);
+		Select(game, IdentifyRoleHolders, seats[1]);
+		Select(game, IdentifyRoleHolders, seats[3]);
+		Select(game, SelectWitchHealingTarget);
+		Select(game, SelectWitchPoisonTarget);
+		Confirm(game, PutRoleToSleep);
+		game.CompleteDawnPhase().IsSuccess.Should().BeTrue();
+		game.CompleteDayPhaseWithLynch(seats[4]).IsSuccess.Should().BeTrue();
+
+		// Everyone left wakes with the pack. Only the White Werewolf can attack.
+		game.ConfirmNightStart();
+		Confirm(game, WakeRole);
+		Confirm(game, PutRoleToSleep);
+		Confirm(game, WakeRole).AffectedPlayerIds.Should().Equal(seats[1]);
+		Select(game, SelectWhiteWerewolfTarget, seats[0]);
+		Confirm(game, PutRoleToSleep);
+		Confirm(game, WakeRole).AffectedPlayerIds.Should().Equal(seats[3]);
+		var poison = Select(game, SelectWitchPoisonTarget);
+		poison.PrivateInstruction.Should().Be(GameStrings.WitchPoisonSelectionInstruction);
+		poison.SelectablePlayerIds.Should().Contain(seats[0]);
+		Confirm(game, PutRoleToSleep).PrivateInstruction.Should().BeNull();
 	}
 
 	[Fact]
@@ -187,7 +221,7 @@ public sealed class WhiteWerewolfLaterNightRecoveryTests
 		game = Resume(game, witchWake, restores: 2);
 		Confirm(game, WakeRole);
 		var heal = Select(game, SelectWitchHealingTarget, seats[5]);
-		heal.SelectablePlayerIds.Should().BeEquivalentTo([seats[4], seats[0], seats[5]]);
+		heal.SelectablePlayerIds.Should().BeEquivalentTo([seats[4], seats[5]]);
 		game = Resume(game, game.GetCurrentInstruction()!, restores: 2);
 		var poison = Select(game, SelectWitchPoisonTarget);
 		var witchSleep = game.SerializeSession();
@@ -233,7 +267,7 @@ public sealed class WhiteWerewolfLaterNightRecoveryTests
 		var witchWake = Confirm(game, WakeRole);
 		witchWake.AffectedPlayerIds.Should().Equal(seats[2]);
 		var healing = Select(game, SelectWitchHealingTarget);
-		healing.SelectablePlayerIds.Should().BeEquivalentTo([seats[0], seats[6]]);
+		healing.SelectablePlayerIds.Should().Equal(seats[6]);
 		var log = game.GetGameState()!.GameHistoryLog;
 		if (holder == Actor)
 		{
@@ -354,7 +388,20 @@ public sealed class WhiteWerewolfLaterNightRecoveryTests
 			Piper, witchHolder: holder, poisonSpent: poisonSpent);
 		Confirm(game, PutRoleToSleep);
 		Confirm(game, WakeRole).AffectedPlayerIds.Should().Equal(seats[2]);
-		Select(game, SelectWitchHealingTarget, heal ? [seats[0]] : []);
+		var healing = InstructionAssert.ExpectType<SelectPlayersInstruction>(
+			game.GetCurrentInstruction());
+		healing.SelectablePlayerIds.Should().Equal(seats[6]);
+		healing.PrivateInstruction.Should().Be(GameStrings.WitchHealingSelectionInstruction
+			.Format(game.GetGameState()!.GetPlayer(seats[6]).Name));
+		Action healSoloTarget = () => game.Process(new ModeratorResponse
+		{
+			InstructionId = healing.InstructionId,
+			Type = ExpectedInputType.PlayerSelection,
+			SelectedPlayerIds = new HashSet<Guid> { seats[0] }
+		});
+		healSoloTarget.Should().Throw<InvalidOperationException>();
+		game.GetCurrentInstruction().Should().BeEquivalentTo(healing);
+		Select(game, SelectWitchHealingTarget, heal ? [seats[6]] : []);
 		var afterHealing = game.SerializeSession();
 		game = Resume(game, game.GetCurrentInstruction()!, restores: 2);
 		if (!poisonSpent)
@@ -383,7 +430,7 @@ public sealed class WhiteWerewolfLaterNightRecoveryTests
 		game.CompleteDawnPhase().IsSuccess.Should().BeTrue();
 		game.GetGameState()!.GameHistoryLog.OfType<PlayerEliminatedLogEntry>()
 			.Where(entry => entry.TurnNumber == 2).Select(entry => entry.PlayerId)
-			.Should().BeEquivalentTo(heal ? new[] { seats[6] } : [seats[0], seats[6]]);
+			.Should().BeEquivalentTo(heal ? new[] { seats[0] } : [seats[0], seats[6]]);
 
 		if (!poisonSpent)
 		{

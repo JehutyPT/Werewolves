@@ -1394,19 +1394,18 @@ internal partial class GameSessionKernel
 				ActorBorrowedWitchPotionUseCommit.HealingResourceId;
 			var isPoison = entry.SpentResourceIdentity.OneUseResourceId ==
 				ActorBorrowedWitchPotionUseCommit.PoisonResourceId;
-			var physicalAttackTypes = new HashSet<NightActionType>
+			var witchVisibleAttackTypes = new HashSet<NightActionType>
 			{
 				NightActionType.WerewolfVictimSelection,
-				NightActionType.WhiteWerewolfVictimSelection,
 				NightActionType.BigBadWolfVictimSelection
 			};
-			var isPhysicalAttackTarget = kernel._gameHistoryLog
+			var isWitchVisibleAttackTarget = kernel._gameHistoryLog
 				.GetAllLogEntries()
 				.OfType<NightActionLogEntry>()
 				.Any(candidate =>
 					candidate.TurnNumber == kernel.TurnNumber &&
 					candidate.CurrentPhase == GamePhase.Night &&
-					physicalAttackTypes.Contains(candidate.ActionType) &&
+					witchVisibleAttackTypes.Contains(candidate.ActionType) &&
 					candidate.TargetIds?.Contains(entry.TargetPlayerId) == true);
 			var targetWasHealed = kernel._actorBorrowedWitchPotionUseCommits
 				.Any(commit =>
@@ -1442,7 +1441,7 @@ internal partial class GameSessionKernel
 				!kernel._players.TryGetValue(entry.TargetPlayerId, out var target) ||
 				((IPlayer)target).State.Health != PlayerHealth.Alive ||
 				!isHealing && !isPoison ||
-				isHealing && !isPhysicalAttackTarget ||
+				isHealing && !isWitchVisibleAttackTarget ||
 				isPoison &&
 				(entry.TargetPlayerId == identity.ActingPlayerId || targetWasHealed) ||
 				kernel._actorBorrowedWitchPotionUseCommits.Any(commit =>

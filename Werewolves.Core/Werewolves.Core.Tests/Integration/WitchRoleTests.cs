@@ -77,7 +77,7 @@ public sealed class WitchRoleTests : DiagnosticTestBase
 	}
 
 	[Fact]
-	public void HealingRoster_IsDistinctUnionOfAllCurrentNightPhysicalAttackTargets()
+	public void HealingRoster_ShowsCollectiveAndBigBadWolfTargetsWithoutWhiteWerewolfSoloTarget()
 	{
 		var builder = CreateBuilder()
 			.WithPlayers(5)
@@ -114,16 +114,9 @@ public sealed class WitchRoleTests : DiagnosticTestBase
 			builder.Process(identification.CreateResponse([players[1].Id])));
 
 		healing.SelectablePlayerIds.Should().BeEquivalentTo(
-			new[]
-			{
-				players[2].Id,
-				players[3].Id,
-				players[4].Id
-			});
-		healing.PrivateInstruction.Should().ContainAll(
-			players[2].Name,
-			players[3].Name,
-			players[4].Name);
+			new[] { players[3].Id, players[4].Id });
+		healing.PrivateInstruction.Should().ContainAll(players[3].Name, players[4].Name);
+		healing.PrivateInstruction.Should().NotContain(players[2].Name);
 		healing.PublicAnnouncement.Should().BeNull();
 		MarkTestCompleted();
 	}
@@ -850,11 +843,14 @@ public sealed class WitchRoleTests : DiagnosticTestBase
 	public void PerResourceAvailability_DeniedHealingAllowedPoison_EvaluatesEachOpportunityOnce()
 	{
 		var policy = new SequenceAvailabilityPolicy(false, true);
-		var (builder, players, instruction) = StartWitchCall(policy);
+		var (builder, players, instruction) =
+			StartWitchCall<SelectPlayersInstruction>(policy, includeSoloAttack: true);
 
 		instruction.Semantic.Should().Be(
 			ModeratorInstructionSemantic.SelectWitchPoisonTarget);
-		instruction.PrivateInstruction.Should().Contain(players[4].Name);
+		instruction.PrivateInstruction.Should().Be(
+			GameStrings.WitchAttackTargetsAndPoisonSelectionInstruction.Format(players[4].Name));
+		instruction.SelectablePlayerIds.Should().Contain(players[0].Id);
 		policy.Attempts.Should().HaveCount(2);
 		AssertPotionAttempt(
 			policy.Attempts[0],
@@ -902,13 +898,14 @@ public sealed class WitchRoleTests : DiagnosticTestBase
 	{
 		var policy = new SequenceAvailabilityPolicy(false, false);
 		var (builder, players, instruction) =
-			StartWitchCall<ConfirmationInstruction>(policy);
+			StartWitchCall<ConfirmationInstruction>(policy, includeSoloAttack: true);
 
 		var sleep = instruction;
 		sleep.Semantic.Should().Be(ModeratorInstructionSemantic.PutRoleToSleep);
 		sleep.PublicAnnouncement.Should().Be(
 			GameStrings.RoleGoesToSleepSingle.Format(GameStrings.WitchRoleName));
-		sleep.PrivateInstruction.Should().Contain(players[4].Name);
+		sleep.PrivateInstruction.Should().Be(
+			GameStrings.WitchAttackTargetsInstruction.Format(players[4].Name));
 		sleep.AffectedPlayerIds.Should().Equal(players[1].Id);
 		policy.Attempts.Should().HaveCount(2);
 		MarkTestCompleted();
@@ -917,7 +914,8 @@ public sealed class WitchRoleTests : DiagnosticTestBase
 	private (GameTestBuilder Builder, IPlayer[] Players, TInstruction Instruction)
 		StartWitchCall<TInstruction>(
 			IRolePowerAvailabilityPolicy? policy = null,
-			int attackTargetIndex = 4)
+			int attackTargetIndex = 4,
+			bool includeSoloAttack = false)
 		where TInstruction : ModeratorInstruction
 	{
 		var (builder, players) = CreateStartedWitchGame(policy);
@@ -926,6 +924,12 @@ public sealed class WitchRoleTests : DiagnosticTestBase
 		builder.CompleteWerewolfNightAction(
 			[players[0].Id],
 			players[attackTargetIndex].Id);
+		if (includeSoloAttack)
+		{
+			builder.ArrangeNightAction(
+				NightActionType.WhiteWerewolfVictimSelection,
+				players[0].Id);
+		}
 		var identification = InstructionAssert.ExpectType<SelectPlayersInstruction>(
 			builder.GetCurrentInstruction());
 		var instruction = InstructionAssert.ExpectSuccessWithType<TInstruction>(
