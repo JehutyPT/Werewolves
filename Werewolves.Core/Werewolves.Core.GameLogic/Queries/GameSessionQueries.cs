@@ -840,13 +840,12 @@ internal static class GameSessionQueries
                 "The committed Game Log entry must occur exactly once in the Session history.");
     }
 
-    internal static IReadOnlyList<IPlayer> GetPhysicalAttackTargetsThisNight(
+    internal static IReadOnlyList<IPlayer> GetWitchVisibleAttackTargetsThisNight(
         IGameSession session)
     {
-        var physicalAttackTypes = new HashSet<NightActionType>
+        var witchVisibleAttackTypes = new HashSet<NightActionType>
         {
             NightActionType.WerewolfVictimSelection,
-            NightActionType.WhiteWerewolfVictimSelection,
             NightActionType.BigBadWolfVictimSelection
         };
 
@@ -854,7 +853,7 @@ internal static class GameSessionQueries
                 session,
                 NumberRangeConstraint.Exact(session.TurnNumber),
                 GamePhase.Night,
-                log => physicalAttackTypes.Contains(log.ActionType))
+                log => witchVisibleAttackTypes.Contains(log.ActionType))
             .SelectMany(log => log.TargetIds ?? [])
             .Distinct()
             .Select(session.GetPlayer)

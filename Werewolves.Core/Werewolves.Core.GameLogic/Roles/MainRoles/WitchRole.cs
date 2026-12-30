@@ -502,7 +502,7 @@ internal sealed class WitchRole
 
 		var execution = ResolveExecution(session);
 		var attackTargets =
-			GameSessionQueries.GetPhysicalAttackTargetsThisNight(session);
+			GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session);
 		if (attackTargets.Count > 0 &&
 		    TryEvaluateAvailableResource(
 			    session,
@@ -546,7 +546,7 @@ internal sealed class WitchRole
 		var targetId = selectedPlayerIds.SingleOrDefault();
 		if (execution.IsBorrowed &&
 		    selectedPlayerIds.Count == 1 &&
-		    !GameSessionQueries.GetPhysicalAttackTargetsThisNight(session)
+		    !GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session)
 			    .Any(player => player.Id == targetId))
 		{
 			throw new InvalidOperationException(
@@ -690,7 +690,7 @@ internal sealed class WitchRole
 	{
 		var execution = ResolveExecution(session);
 		var attackTargets =
-			GameSessionQueries.GetPhysicalAttackTargetsThisNight(session);
+			GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session);
 		if (attackTargets.Count == 0)
 		{
 			throw new InvalidOperationException(
@@ -736,7 +736,7 @@ internal sealed class WitchRole
 		}
 
 		var attackTargets =
-			GameSessionQueries.GetPhysicalAttackTargetsThisNight(session);
+			GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session);
 		var attackRosterWasDisclosed =
 			session.Execution.PendingInstruction?.Semantic ==
 			ModeratorInstructionSemantic.SelectWitchHealingTarget;
@@ -763,7 +763,7 @@ internal sealed class WitchRole
 	{
 		var execution = ResolveExecution(session);
 		var attackTargets =
-			GameSessionQueries.GetPhysicalAttackTargetsThisNight(session);
+			GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session);
 		var privateInstruction =
 			!WasAttackRosterDisclosed(session, execution) &&
 			attackTargets.Count > 0
@@ -1248,7 +1248,7 @@ internal sealed class WitchRole
 		var (healedTargetId, poisonedTargetId) =
 			ValidateBorrowedPotionUseCommits(session, execution);
 		var attackTargets =
-			GameSessionQueries.GetPhysicalAttackTargetsThisNight(session);
+			GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session);
 		var expectedTargets = attackTargets
 			.Select(player => player.Id)
 			.ToHashSet();
@@ -1285,7 +1285,7 @@ internal sealed class WitchRole
 		var expectedTargets =
 			GetPoisonCandidates(session, execution, healedTargetId);
 		var attackTargets =
-			GameSessionQueries.GetPhysicalAttackTargetsThisNight(session);
+			GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session);
 		var attackRosterWasDisclosed = HasBorrowedPotionDecision(
 			session,
 			execution,
@@ -1320,7 +1320,7 @@ internal sealed class WitchRole
 		ConfirmationInstruction sleep)
 	{
 		var attackTargets =
-			GameSessionQueries.GetPhysicalAttackTargetsThisNight(session);
+			GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session);
 		var attackRosterWasDisclosed = HasBorrowedPotionDecision(
 			session,
 			execution,
@@ -1443,7 +1443,7 @@ internal sealed class WitchRole
 		}
 
 		if (healedTargetId is { } healed &&
-		    !GameSessionQueries.GetPhysicalAttackTargetsThisNight(session)
+		    !GameSessionQueries.GetWitchVisibleAttackTargetsThisNight(session)
 			    .Any(player => player.Id == healed))
 		{
 			throw new RoleWorkflowInputRejectionException(

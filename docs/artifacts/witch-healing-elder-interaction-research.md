@@ -94,4 +94,4 @@ The [game-rule clarifications](../domain/game-rules-clarifications.md) now model
 - fresh Elder's resisted infection plus healing, under this app's resistance-spending rule: `2 → 1 → 2`, still uninfected;
 - a successful infection is not cured.
 
-The Moderator shows the Witch every Player targeted that Night by the collective Werewolf attack, the Big Bad Wolf's extra attack, or the White Werewolf's solo attack before final resolution, including a protected or fresh Elder who would survive. A confirmed redundant or ineffective healing choice still spends the potion under the canonical One-Use Resource rule.
+The [current ruling](../domain/game-rules-clarifications.md#night-action-resolution) includes the collective and Big Bad Wolf targets, even a protected or fresh Elder who would survive. It excludes the White Werewolf's solo attack from disclosure and healing. A confirmed redundant or ineffective healing choice still spends the potion under the canonical One-Use Resource rule.

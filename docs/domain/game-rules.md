@@ -72,9 +72,9 @@ Win conditions are evaluated during Victory Check Windows: after Night Eliminati
 *   **Seer:** Each night, chooses one Player and is given thumbs up or down if they are currently a Werewolf Faction Agent, meaning they act with, wake with, or are perceived with the Werewolves for operational mechanics. This includes the White Werewolf, any Ambiguous Roles currently acting with the Werewolves, and infected Villagers. It does not include a Double Agent, who is a Werewolf Faction Beneficiary but not a Werewolf Faction Agent. Must be discreet. (Effect modified by Somnambulism and Full Moon Rising events).
 *   **Cupid:** On the first night only, chooses two Players (including Cupid if desired) to become Lovers. Lovers with different Faction Beneficiaries become Cross-Faction Lovers and win only by being the last two Players alive; same-Faction Lovers remain a Status Effect. Cross-Faction Lovers keep their Faction Beneficiary if later effects change their Role or Faction Agent status. If both are Eliminated and only one is revived by Miracle, the revived Player is no longer a Cross-Faction Lover.
 *   **Witch:** Has two single-use potions:
-    *   **Healing Potion:** Can save the Player targeted by Werewolf Faction Agents that night. Can be used on self.
+    *   **Healing Potion:** Can save at most one Player targeted that Night by the collective Werewolf attack or the Big Bad Wolf's extra attack, including the Witch. The White Werewolf's solo attack is hidden from the Witch and cannot be healed.
     *   **Poison Potion:** Can eliminate one other living Player during the Night.
-    *   Can use one or both potions in the same Night after being informed of the Werewolf Faction Agents' victim. When both are used, the healing and poison targets must be different Players.
+    *   Can use one or both potions in the same Night. The Moderator privately indicates the eligible attack targets even if the healing potion has already been spent. When both are used, the healing and poison targets must be different Players.
 *   **Hunter:** Whenever actually Eliminated, regardless of the Elimination reason, the Hunter's available Role Power triggers exactly once and must eliminate another living Player with one final shot. A prevented or cancelled Elimination does not trigger the shot; active Role Power Suppression prevents a later Hunter trigger.
 *   **Little Girl:** Can discreetly try to spy (peek) during the Werewolf Faction Agents' turn at night. Cannot be targeted by the Defender.
 *   **Defender:** Each night when the Role Power is available, chooses one living Player to protect from the Werewolf Faction Agents' physical attacks for that night only. Cannot protect the same Player on two consecutive Nights that both contain Defender protection, and can protect self. Any Night without Defender protection breaks that sequence, so the previously protected Player is eligible at the next active call. Protection does not work against Witch's poison, Hunter's shot, Piper's charm, or Wolf-Father's infection.
@@ -175,7 +175,7 @@ Win conditions are evaluated during Victory Check Windows: after Night Eliminati
 16. Accursed Wolf-Father (infection option)
 17. Big Bad Wolf (mandatory second victim when the power is available and a legal target exists)
 18. Seer
-19. Witch (shown victim, uses potions)
+19. Witch (shown eligible targets, uses available potions)
 20. Gypsy (can choose medium)
 21. Piper (charms Players)
 22. Charmed Players (tapped by Moderator)
@@ -191,7 +191,7 @@ Win conditions are evaluated during Victory Check Windows: after Night Eliminati
 7.  White Werewolf (Nights 2, 4, 6, and every later even-numbered Night - attacks another living Werewolf Faction Agent)
 8.  Big Bad Wolf (mandatory second victim when the power condition and a legal target are present)
 9.  Seer
-10. Witch (shown victim, uses potions if available)
+10. Witch (shown eligible targets, uses available potions)
 11. Gypsy (can choose Medium)
 12. Piper (charms Players)
 13. Charmed Players (tapped by Moderator)

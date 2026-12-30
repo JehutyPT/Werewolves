@@ -150,7 +150,7 @@ These sections state only the observable differences from the shared interaction
 
 ### Witch
 
-- Wake the Witch and privately show every Player targeted by a physical Werewolf attack that Night.
+- Wake the Witch and privately indicate the targets of the collective attack and the Big Bad Wolf's extra attack together, without identifying the source. Never indicate the White Werewolf's solo attack or offer its victim for healing on that basis. Apply the same disclosure rule when only poison or the return to sleep remains.
 - The Moderator records any potion choice made by the Witch. Candidate generation and validation enforce the [canonical Witch target rule](../domain/game-rules.md#the-villagers). Unavailable potions and target steps with no candidates are omitted.
 - Return the Witch to sleep after all available choices are complete.
 
