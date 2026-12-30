@@ -210,7 +210,7 @@
     <comment/>
   </data>
   <data name="VictoryConditionWerewolvesOutnumber" xml:space="preserve">
-    <value>Os lobisomens igualam ou superam os aldeões.</value>
+    <value>Os lobisomens venceram.</value>
     <comment/>
   </data>
   <data name="VictoryConditionWhiteWerewolfSoleSurvivor" xml:space="preserve">
