@@ -19,4 +19,4 @@ Keep identifying details roughly 12 mm from the opening edges, 9 mm from the top
 
 ## Quick check
 
-Open the default sheet, change a single role, repeat the first role, then reload. Check the four previews and the ordered address agree. Confirm the PDF has four interiors and four identical covers on two A4 pages. A missing artwork file or an invalid list such as `?roles=bruxa,raposa` must prevent printing a misleading set. Use **Repor** to return to the initial selection.
+Open the default sheet, change a single role, repeat the first role, then reload. Check the four previews and the ordered address agree. Confirm the PDF has four interiors and four identical covers on two A4 pages. A missing artwork file or an invalid list such as `?roles=feiticeira,raposa` must prevent printing a misleading set. Use **Repor** to return to the initial selection.

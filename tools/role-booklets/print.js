@@ -2,12 +2,12 @@
 
 const roles = new Map([
   ["aldeao", "Aldeão"],
-  ["bruxa", "Bruxa"],
   ["cacador", "Caçador"],
   ["cao-lobo", "Cão-Lobo"],
   ["crianca-selvagem", "Criança Selvagem"],
   ["cupido", "Cupido"],
   ["domador-de-ursos", "Domador de Ursos"],
+  ["feiticeira", "Feiticeira"],
   ["flautista", "Flautista"],
   ["idiota-da-aldeia", "Idiota da Aldeia"],
   ["juiz-gago", "Juiz Gago"],
@@ -94,7 +94,10 @@ repeatButton.addEventListener("click", () => prepare(Array(4).fill(selects[0].va
 document.querySelector("#reset").addEventListener("click", () => prepare(defaults));
 
 const query = new URLSearchParams(location.search);
-const initial = query.has("roles") ? query.get("roles").split(",") : defaults;
+// Keep saved four-card sheets from before the Portuguese rename usable.
+const initial = query.has("roles")
+  ? query.get("roles").split(",").map(id => id === "bruxa" ? "feiticeira" : id)
+  : defaults;
 if ([...query.keys()].some(key => key !== "roles") || query.getAll("roles").length > 1 ||
     initial.length !== 4 || initial.some(id => !roles.has(id))) {
   front.hidden = true;
