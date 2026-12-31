@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
   <title>Bruxa</title>
   <rect width="100%" height="100%" fill="#fff"/>
-  <path d="M120 332.5h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M120 289.5h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
   <path d="M680 514.9h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
-  <g transform="translate(490 207) scale(0.9)" fill="#153f39">
+  <g transform="translate(490 164) scale(0.9)" fill="#153f39">
     <path d="M31 11H69V21H62V38C100 60 86 93 58 93H42C14 93 0 60 38 38V21H31Z"/>
     <path fill="#fff" d="M44 21H56V42Q71 50 74 61C53 50 49 69 26 60Q30 49 44 42Z"/>
     <path fill="#fff" d="M26 67 33 69Q35 79 46 84 28 81 26 67Z"/>
@@ -12,27 +12,29 @@
     <g transform="translate(22 35) scale(0.56)"><path fill="#b57937" d="M0-11 2.8-2.8 10 0 2.8 2.8 0 11-2.8 2.8-10 0-2.8-2.8Z"/></g>
   </g>
   <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
-    <text x="120" y="244.7" textLength="167.2" lengthAdjust="spacingAndGlyphs">Bruxa</text>
+    <text x="120" y="201.7" textLength="167.2" lengthAdjust="spacingAndGlyphs">Bruxa</text>
   </g>
   <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
-    <text x="120" y="297.9" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+    <text x="120" y="255" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
   </g>
   <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
-    <text x="324.7" y="297.9" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+    <text x="324.7" y="255" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
   </g>
   <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
-    <text x="120" y="397.9" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+    <text x="120" y="354.9" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
   </g>
   <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
-    <text x="120" y="453.7" textLength="456.9" lengthAdjust="spacingAndGlyphs">À noite, quando o Moderador</text>
-    <text x="120" y="496.7" textLength="341.1" lengthAdjust="spacingAndGlyphs">te acordar, vê quem a</text>
-    <text x="120" y="539.7" textLength="360.8" lengthAdjust="spacingAndGlyphs">Alcateia atacou. Podes</text>
-    <text x="120" y="582.7" textLength="411.6" lengthAdjust="spacingAndGlyphs">salvar uma vítima, mesmo</text>
-    <text x="120" y="625.7" textLength="200" lengthAdjust="spacingAndGlyphs">que sejas tu.</text>
+    <text x="120" y="410.7" textLength="458.7" lengthAdjust="spacingAndGlyphs">À noite, o Moderador mostra-</text>
+    <text x="120" y="453.7" textLength="415.7" lengthAdjust="spacingAndGlyphs">te quem a Alcateia atacou,</text>
+    <text x="120" y="496.7" textLength="388.2" lengthAdjust="spacingAndGlyphs">mesmo que só te reste o</text>
+    <text x="120" y="539.7" textLength="378.4" lengthAdjust="spacingAndGlyphs">veneno. Sem poções, já</text>
+    <text x="120" y="582.7" textLength="203.9" lengthAdjust="spacingAndGlyphs">não acordas.</text>
   </g>
   <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
-    <text x="120" y="688.6" textLength="338.5" lengthAdjust="spacingAndGlyphs">Tens uma cura e um</text>
-    <text x="120" y="731.6" textLength="458.6" lengthAdjust="spacingAndGlyphs">veneno para toda a partida.</text>
+    <text x="120" y="645.6" textLength="338.5" lengthAdjust="spacingAndGlyphs">Tens uma cura e um</text>
+    <text x="120" y="688.6" textLength="444.3" lengthAdjust="spacingAndGlyphs">veneno por partida. A cura</text>
+    <text x="120" y="731.6" textLength="425.4" lengthAdjust="spacingAndGlyphs">salva uma vítima, mesmo</text>
+    <text x="120" y="774.6" textLength="213.7" lengthAdjust="spacingAndGlyphs">que sejas tu.</text>
   </g>
   <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
     <text x="680" y="202" textLength="230.5" lengthAdjust="spacingAndGlyphs">E o veneno?</text>
