@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Cão-Lobo</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 375.5h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 472.2h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 250) scale(0.9)" fill="#153f39">
+    <path d="M50 24 66 29 89 7 87 49 95 59 88 60 91 67 72 75 58 90 49 95 31 85 23 73 17 51 9 65Q2 39 20 23L34 16Z"/>
+    <path fill="#fff" d="M23 32Q26 65 34 75L45 80 50 67V30L36 24 30 26ZM71 33 83 21 80 41ZM54 75Q62 55 83 58L70 67 75 66 59 82Z"/>
+    <path d="M32 47A5 5 0 1 0 42 47 5 5 0 1 0 32 47ZM39 70Q50 64 61 70L50 81Z"/>
+    <path fill="#b57937" d="M58 48 76 43 65 53Z"/>
+    <g transform="translate(50 12) scale(0.87)"><path fill="#b57937" d="M0-11 2.8-2.8 10 0 2.8 2.8 0 11-2.8 2.8-10 0-2.8-2.8Z"/></g>
+  </g>
+  <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="287.7" textLength="262.4" lengthAdjust="spacingAndGlyphs">Cão-Lobo</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="340.9" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="340.9" textLength="134.7" lengthAdjust="spacingAndGlyphs">A decidir</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="440.9" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="496.7" textLength="435.3" lengthAdjust="spacingAndGlyphs">Na primeira noite, quando o</text>
+    <text x="120" y="539.7" textLength="347" lengthAdjust="spacingAndGlyphs">Moderador te acordar,</text>
+    <text x="120" y="582.7" textLength="458.8" lengthAdjust="spacingAndGlyphs">escolhe em segredo se jogas</text>
+    <text x="120" y="625.7" textLength="441.2" lengthAdjust="spacingAndGlyphs">pela Aldeia ou pela Alcateia.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="688.6" textLength="440.9" lengthAdjust="spacingAndGlyphs">Não podes mudar de lado.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="202.2" textLength="184.5" lengthAdjust="spacingAndGlyphs">E depois?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="258" textLength="350.9" lengthAdjust="spacingAndGlyphs">Na Aldeia, jogas como</text>
+    <text x="680" y="301" textLength="435.3" lengthAdjust="spacingAndGlyphs">Aldeão. Na Alcateia, acorda</text>
+    <text x="680" y="344" textLength="456.8" lengthAdjust="spacingAndGlyphs">com os Lobos já nessa noite.</text>
+    <text x="680" y="387" textLength="407.7" lengthAdjust="spacingAndGlyphs">Escolham uma vítima fora</text>
+    <text x="680" y="429.9" textLength="182.4" lengthAdjust="spacingAndGlyphs">da Alcateia.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="533.2" textLength="263.2" lengthAdjust="spacingAndGlyphs">Como ganho?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="588.9" textLength="403.9" lengthAdjust="spacingAndGlyphs">A tua fação vence se ficar</text>
+    <text x="680" y="631.9" textLength="437.3" lengthAdjust="spacingAndGlyphs">sozinha. Só contra a Aldeia,</text>
+    <text x="680" y="674.9" textLength="405.9" lengthAdjust="spacingAndGlyphs">basta à Alcateia ter tantos</text>
+    <text x="680" y="717.9" textLength="380.3" lengthAdjust="spacingAndGlyphs">votos como ela ou mais.</text>
+    <text x="680" y="760.9" textLength="419.5" lengthAdjust="spacingAndGlyphs">Ignora efeitos temporários.</text>
+  </g>
+</svg>

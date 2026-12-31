@@ -1,0 +1,105 @@
+* { box-sizing: border-box; }
+body, h1, p { margin: 0; }
+img { display: block; }
+[hidden] { display: none !important; }
+
+@media screen {
+  body {
+    background: #f6f3eb;
+    color: #133934;
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  }
+
+  header { background: #102e2c; padding: 12px 0; }
+  header .bar, main, .inside, footer, #status { width: min(1050px, 93%); margin: auto; }
+  .bar, .brand, .actions, label { display: flex; align-items: center; gap: 10px; }
+  .bar, .actions { justify-content: space-between; flex-wrap: wrap; }
+  .brand { color: #ffdd9c; letter-spacing: 1.8px; text-transform: uppercase; font-size: 12px; font-weight: bold; }
+  main { padding: 22px 0 18px; }
+  h1 { font: normal clamp(26px, 3vw, 34px)/1.15 Georgia, serif; letter-spacing: -.6px; }
+  main p { margin-top: 8px; }
+  .settings, footer { font-size: 14px; color: #465e56; }
+  button, select {
+    background: transparent;
+    border: 1px solid #aebeb5;
+    border-radius: 22px;
+    color: #133934;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    padding: 9px 14px;
+  }
+  button:focus-visible, select:focus-visible { outline: 3px solid #ce8b35; outline-offset: 3px; }
+  button:hover:enabled { background: #e0e9e1; }
+  #print { background: #ffe9ba; border: 0; padding: 11px 20px; }
+  #print:hover:enabled { background: #ffda8f; }
+  button:disabled { opacity: .6; cursor: default; }
+  #status { margin-bottom: 15px; background: #fff1d2; color: #763812; padding: 12px 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  label { padding-bottom: 8px; }
+  label span { font-size: 14px; font-weight: 600; color: #87571d; }
+  select { border-radius: 8px; background: #fffef9; flex: 1; min-width: 0; }
+  .slot { position: relative; }
+  .slot img {
+    width: 100%;
+    aspect-ratio: 126 / 94;
+    background: #fff;
+    box-shadow: 0 5px 15px #32413412, 0 1px 2px #32413420;
+  }
+  .slot::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    aspect-ratio: 126 / 94;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 46%, #1037280b 49.5%, #0f2a2520 50%, transparent 53%);
+  }
+  footer { padding: 22px 0 32px; }
+  .outside { display: none; }
+}
+
+@media screen and (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
+  .actions { font-size: 13px; gap: 6px; }
+  .actions button { padding: 8px 10px; }
+  .brand { font-size: 11px; letter-spacing: 1px; }
+  #print { font-size: 14px; padding: 9px 13px; }
+}
+
+@page { size: A4 portrait; margin: 0; }
+
+@media print {
+  header, main, footer, label, .side { display: none; }
+  body.ready .side {
+    display: block;
+    position: relative;
+    width: 210mm;
+    height: 294mm;
+    break-inside: avoid;
+  }
+  #status { padding: 20mm; }
+  .outside { break-before: page; }
+  .grid {
+    position: absolute;
+    left: 11mm;
+    top: 19mm;
+    display: grid;
+    grid-template-columns: 94mm 94mm;
+    grid-template-rows: 126mm 126mm;
+  }
+  /* The reverse uses the calibrated origin of the long-edge duplex proof. */
+  .outside .grid { left: 10.5mm; top: 18mm; }
+  .slot { position: relative; width: 94mm; height: 126mm; }
+  .inside .slot { outline: .16mm solid #7d827e; }
+  .inside .slot::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(63mm - .10mm);
+    width: 100%;
+    border-top: .2mm dashed #b6b9b6;
+  }
+  .slot img { position: absolute; top: 0; left: 0; height: 94mm; transform-origin: top left; }
+  .inside img { width: 126mm; transform: translateX(94mm) rotate(90deg); }
+  .outside img { width: 63mm; transform: translateY(63mm) rotate(-90deg); }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quatro cartões · Guia da aldeia</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="print.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17 3A10 10 0 1 0 22 17 10 10 0 0 1 17 3"/>
+          <path d="M16 5l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+        </svg>
+        Guia da aldeia
+      </div>
+      <button id="print" disabled>Imprimir A4</button>
+    </div>
+  </header>
+  <main>
+    <div class="bar">
+      <h1>Quatro cartões em livro</h1>
+      <div class="actions">
+        <button id="repeat" disabled>Repetir o primeiro nos quatro</button>
+        <button id="reset">Repor</button>
+      </div>
+    </div>
+    <p>Escolhe uma personagem por lugar. Podes repetir personagens e guardar o endereço para voltar a imprimir esta folha.</p>
+    <p class="settings"><b>A4 ao alto · 100% · Frente e verso pela margem longa.</b> Desativa o ajuste à página, os cabeçalhos e os rodapés.</p>
+  </main>
+
+  <p id="status" role="status">A preparar os cartões…</p>
+  <noscript>Ativa o JavaScript para preparar os cartões.</noscript>
+  <section class="side inside" aria-label="Interior dos cartões">
+    <div class="grid"></div>
+  </section>
+  <section class="side outside" aria-label="Capas">
+    <div class="grid"></div>
+  </section>
+
+  <template id="card">
+    <div class="slot">
+      <label><span></span><select autocomplete="off"></select></label>
+      <img alt="">
+    </div>
+  </template>
+  <footer>
+    <b>Uma folha, quatro cartões de 63 × 94 mm.</b>
+    Corta pelo traço contínuo. Com o texto na posição de leitura, dobra a página esquerda sobre a direita pelo tracejado.
+  </footer>
+</body>
+</html>

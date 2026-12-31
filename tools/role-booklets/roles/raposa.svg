@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Raposa</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 332.5h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 493.4h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 207) scale(0.9)" fill="#153f39">
+    <path d="M50 38 34 35 10 8 13 48 4 62 14 61 10 68 34 78 50 94Z"/>
+    <path fill="#fff" d="M18 25 31 39 20 44ZM15 57Q42 60 47 84L29 69 33 69Z"/>
+    <path fill="#b57937" d="M26 48 42 53 39 57Z"/>
+    <g transform="translate(100 0) scale(-1 1)"><path d="M50 38 34 35 10 8 13 48 4 62 14 61 10 68 34 78 50 94Z"/><path fill="#fff" d="M18 25 31 39 20 44ZM15 57Q42 60 47 84L29 69 33 69Z"/><path fill="#b57937" d="M26 48 42 53 39 57Z"/></g>
+    <path d="M42 81H58L50 94Z"/>
+    <g transform="translate(50 19) scale(1)"><path fill="#b57937" d="M0-11 2.8-2.8 10 0 2.8 2.8 0 11-2.8 2.8-10 0-2.8-2.8Z"/></g>
+  </g>
+  <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="244.7" textLength="202.3" lengthAdjust="spacingAndGlyphs">Raposa</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="297.9" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="297.9" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="397.9" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="453.7" textLength="456.9" lengthAdjust="spacingAndGlyphs">À noite, quando o Moderador</text>
+    <text x="120" y="496.7" textLength="423.5" lengthAdjust="spacingAndGlyphs">te acordar, aponta para um</text>
+    <text x="120" y="539.7" textLength="415.6" lengthAdjust="spacingAndGlyphs">jogador vivo para saber se</text>
+    <text x="120" y="582.7" textLength="372.6" lengthAdjust="spacingAndGlyphs">há Lobos no trio. Podes</text>
+    <text x="120" y="625.7" textLength="237.3" lengthAdjust="spacingAndGlyphs">apontar para ti.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="688.6" textLength="397.8" lengthAdjust="spacingAndGlyphs">O trio inclui os vizinhos</text>
+    <text x="120" y="731.6" textLength="323.5" lengthAdjust="spacingAndGlyphs">vivos de cada lado.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="223.4" textLength="350.1" lengthAdjust="spacingAndGlyphs">Como leio o sinal?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="279.2" textLength="452.9" lengthAdjust="spacingAndGlyphs">Um «sim» indica pelo menos</text>
+    <text x="680" y="322.2" textLength="386.3" lengthAdjust="spacingAndGlyphs">um Lobo. Se não houver</text>
+    <text x="680" y="365.2" textLength="433.3" lengthAdjust="spacingAndGlyphs">nenhum, perdes o poder de</text>
+    <text x="680" y="408.2" textLength="366.6" lengthAdjust="spacingAndGlyphs">vez. Podes passar sem</text>
+    <text x="680" y="451.2" textLength="449" lengthAdjust="spacingAndGlyphs">investigar e guardar o poder.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="554.4" textLength="272.6" lengthAdjust="spacingAndGlyphs">Como ganha a</text>
+    <text x="680" y="597.9" textLength="258.8" lengthAdjust="spacingAndGlyphs">minha fação?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="653.6" textLength="405.9" lengthAdjust="spacingAndGlyphs">A Aldeia vence quando só</text>
+    <text x="680" y="696.6" textLength="433.3" lengthAdjust="spacingAndGlyphs">restam em jogo pessoas da</text>
+    <text x="680" y="739.6" textLength="162.8" lengthAdjust="spacingAndGlyphs">sua fação.</text>
+  </g>
+</svg>
