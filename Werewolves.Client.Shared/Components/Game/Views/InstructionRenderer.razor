@@ -31,6 +31,8 @@
 			</button>
 		}
 
+		@AudioControls
+
 		if (_presentation.HasPrivateGuidance)
 		{
 			var privateExpanded = IsExpanded(InstructionSection.Private);
@@ -43,7 +45,7 @@
 					@onclick="() => Toggle(InstructionSection.Private)">
 				<span class="ww-label">@ClientStrings.Dashboard_ModeratorLabel</span>
 				<span class="@InstructionTextClass(InstructionSection.Private, privateExpanded)">
-					@InstructionText(Instruction!.PrivateInstruction, privateExpanded)
+					@InstructionText(AudioGuidance ?? Instruction!.PrivateInstruction, privateExpanded)
 				</span>
 				@if (!privateExpanded)
 				{
@@ -82,11 +84,6 @@
 @if (ShouldRenderDashboardActionZone)
 {
 	<footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
-		@if (AudioControls is not null)
-		{
-			@AudioControls
-		}
-
 		@if (_presentation.HasInstruction)
 		{
 			switch (_presentation.ResponseSurface)
@@ -123,6 +120,9 @@
 	[Parameter]
 	public RenderFragment? AudioControls { get; set; }
 
+	[Parameter]
+	public string? AudioGuidance { get; set; }
+
 	protected override void OnParametersSet()
 	{
 		if (!ReferenceEquals(_renderedInstruction, Instruction))
@@ -138,7 +138,6 @@
 		_presentation.HasInstruction ? _transitionVersion : null;
 
 	private bool ShouldRenderDashboardActionZone =>
-		AudioControls is not null ||
 		_presentation.ResponseSurface is
 			InstructionResponseSurface.Confirmation or
 			InstructionResponseSurface.Unavailable;

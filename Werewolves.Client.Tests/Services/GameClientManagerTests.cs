@@ -3718,6 +3718,21 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
+	public async Task ClearSession_StopsAudioWhenLeavingTheGame()
+	{
+		var audioPlayback = new FakeInstructionAudioPlayback();
+		var manager = new GameClientManager(new GameService(), audioPlayback);
+		var start = StartSimpleGame(manager);
+		manager.ProcessInput(start.CreateResponse());
+		await manager.PendingAudioReconciliation;
+
+		manager.ClearSession();
+		await manager.PendingAudioReconciliation;
+
+		audioPlayback.ReconciledInstructions.Last().Should().BeNull();
+	}
+
+	[Fact]
 	public async Task ToggleAudioMuteAsync_UpdatesMuteStateAndRaisesStateChanged()
 	{
 		var audioPlayback = new FakeInstructionAudioPlayback();

@@ -548,7 +548,8 @@ Polymorphic instruction system for communication TO the moderator. **Assembly Lo
     *   `PublicAnnouncement` (string?): Text to be read aloud or displayed publicly to all players. 
     *   `PrivateInstruction` (string?): Text for moderator's eyes only, containing reminders, rules, or guidance. 
     *   `AffectedPlayerIds` (IReadOnlyList<Guid>?): Optional: Player(s) this instruction primarily relates to.
-    *   `SoundEffects` (IReadOnlyList<SoundEffectsEnum>): Sound effects to play with this instruction. Only listed effects should play; all others should stop. *(Placeholder for future implementation)*
+    *   `SoundEffects` (IReadOnlyList<SoundEffectsEnum>): One-shot effects that the Moderator may play during this instruction.
+    *   `BackgroundMusic` (`BackgroundMusicCue?`) controls the background loop independently. See [Sound Effects](#sound-effects).
 *   **Concrete Implementations:** Each instruction type has its own `CreateResponse` method for validation and response creation:
 *   **`ConfirmationInstruction`:** Creates a one-way Continue acknowledgment with no Boolean payload or false branch.
 *   **`SelectPlayersInstruction`:** For player selection with `NumberRangeConstraint` (defining min/max counts).
@@ -861,21 +862,8 @@ An interrupted elimination cascade is reconstructed from its scoped semantic fac
 
 # Sound Effects
 
-*Status: **Placeholder** - enum and property exist but no sound playback is implemented.*
+Core selects the moment and the semantic cues. The client maps each cue to a packaged recording and owns playback, volume and mute ([ADR-0001](../../docs/adr/0001-core-owns-sound-effect-triggers.md)).
 
-The architecture supports associating sound effects with moderator instructions for immersive gameplay.
-
-## Design
-
-*   **`SoundEffectsEnum`:** Enum defining available sound effects. Currently contains only `None = 0` as a placeholder.
-*   **`ModeratorInstruction.SoundEffects`:** A `List<SoundEffectsEnum>` property on the abstract base class.
-    *   Multiple sound effects can be specified per instruction.
-    *   The UI should play only the listed effects and stop any others currently playing.
-
-## Future Implementation
-
-When implemented, sound effects may include:
-*   Atmospheric night sounds during the Night phase
-*   Wolf howls during werewolf actions
-*   Alert sounds for eliminations or victory conditions
-*   Phase transition sounds 
+* `ModeratorInstruction.BackgroundMusic` requests `Night` when the village falls asleep and `Silence` when it wakes. A null value leaves the current loop or silence alone. Receiving the same track again keeps its position.
+* `ModeratorInstruction.SoundEffects` offers `WolfHowl` when the Moderator calls the pack, including the first collective pack call. `BearGrowl` is available only on the public growl announcement. Each press plays the chosen effect once. Playback never answers a Moderator Instruction.
+* A fresh process does not reconstruct the previous background track from game history. A restored instruction with no music cue can therefore remain silent until the next track request.

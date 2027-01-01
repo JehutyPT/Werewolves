@@ -12,7 +12,7 @@
 			@onclick="() => TogglePlayer(playerId)"
 			role="option"
 			aria-selected="@(isSelected ? "true" : "false")">
-			<span class="ww-seat-number">@player.SeatNumber</span>
+			<span class="ww-seat-number">@NecklaceCode.FromSeat(player.SeatNumber)</span>
 			<span class="ww-player-name">@player.Name</span>
 			<span class="ww-select-players-check" aria-hidden="true">
 				@if (isSelected) { <text>&#x2713;</text> }

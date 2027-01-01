@@ -4,10 +4,11 @@ using System.Text;
 
 namespace Werewolves.Core.StateModels.Enums
 {
-	//Placeholder for future sound effects
+	/// <summary>One-shot sounds the Moderator may play for the current instruction.</summary>
 	public enum SoundEffectsEnum
 	{
 		None = 0,
 		BearGrowl = 1,
+		WolfHowl = 2,
 	}
 }

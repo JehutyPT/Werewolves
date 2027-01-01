@@ -13,6 +13,30 @@ namespace Werewolves.Client.Tests.Components;
 public class LobbyRosterPageTests
 {
 	[Fact]
+	public void NecklacesStayWithSeatsWhenPlayersMoveOrLeave()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var lobby = context.Services.GetRequiredService<LobbySetupState>();
+		foreach (var name in new[] { "Ana", "Bruno", "Carla", "Diana", "Eva", "Filipe" })
+		{
+			lobby.AddPlayer(name).Should().Be(AddPlayerResult.Success);
+		}
+		var cut = context.RenderModeratorComponent<LobbyRosterPage>();
+
+		string[] Labels() => cut.FindAll(".ww-seat-number").Select(seat => seat.TextContent.Trim()).ToArray();
+		Labels().Should().Equal("11", "12", "13", "14", "15", "21");
+
+		cut.Find($"button[aria-label='{Format(ClientStrings.LobbyRoster_MoveUpAriaFormat, "Filipe")}']").Click();
+		Labels().Should().Equal("11", "12", "13", "14", "15", "21");
+		cut.FindAll(".ww-player-name").Select(row => row.TextContent)
+			.Should().Equal("Ana", "Bruno", "Carla", "Diana", "Filipe", "Eva");
+
+		cut.Find($"button[aria-label='{Format(ClientStrings.LobbyRoster_RemoveAriaFormat, "Filipe")}']").Click();
+		Labels().Should().Equal("11", "12", "13", "14", "15");
+		cut.FindAll(".ww-player-name").Last().TextContent.Should().Be("Eva");
+	}
+
+	[Fact]
 	public void AddControl_AddsPlayerWithIconOnlyLabelAndKeepsLocalizedRosterActions()
 	{
 		using var context = new ModeratorComponentTestContext();
