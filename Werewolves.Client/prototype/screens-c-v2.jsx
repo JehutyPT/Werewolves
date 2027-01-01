@@ -540,7 +540,7 @@ function Cv2NightVariantB2() {
 function Cv2RoleReveal() {
   const roles = [
     { name: 'Vidente', faction: 'villager', selected: true },
-    { name: 'Bruxa', faction: 'villager' },
+    { name: 'Feiticeira', faction: 'villager' },
     { name: 'Caçador', faction: 'villager' },
     { name: 'Cupido', faction: 'villager' },
     { name: 'Defensor', faction: 'villager' },

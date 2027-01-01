@@ -310,19 +310,19 @@
     <comment/>
   </data>
   <data name="WitchRoleName" xml:space="preserve">
-    <value>Bruxa</value>
+    <value>Feiticeira</value>
     <comment/>
   </data>
   <data name="WitchHealingSelectionInstruction" xml:space="preserve">
-    <value>Indica em silêncio os alvos da alcateia ({0}). Bruxa, escolhe no máximo um jogador para curar.</value>
+    <value>Indica em silêncio os alvos da alcateia ({0}). Feiticeira, escolhe no máximo um jogador para curar.</value>
     <comment/>
   </data>
   <data name="WitchPoisonSelectionInstruction" xml:space="preserve">
-    <value>Bruxa, escolhe no máximo um jogador para envenenar.</value>
+    <value>Feiticeira, escolhe no máximo um jogador para envenenar.</value>
     <comment/>
   </data>
   <data name="WitchAttackTargetsAndPoisonSelectionInstruction" xml:space="preserve">
-    <value>Indica em silêncio os alvos da alcateia ({0}). Bruxa, escolhe no máximo um jogador para envenenar.</value>
+    <value>Indica em silêncio os alvos da alcateia ({0}). Feiticeira, escolhe no máximo um jogador para envenenar.</value>
     <comment/>
   </data>
   <data name="WitchAttackTargetsInstruction" xml:space="preserve">
