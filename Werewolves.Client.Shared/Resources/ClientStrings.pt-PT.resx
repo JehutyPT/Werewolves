@@ -496,6 +496,21 @@
   <data name="Dashboard_BearGrowlGuidance" xml:space="preserve">
     <value>Usa o botão ou imita o rosnado do urso. Depois, continua.</value>
   </data>
+  <data name="Dashboard_JudgeAttention" xml:space="preserve">
+    <value>ATENÇÃO</value>
+  </data>
+  <data name="Dashboard_JudgeNecklace" xml:space="preserve">
+    <value>Colar</value>
+  </data>
+  <data name="Dashboard_JudgeDebate" xml:space="preserve">
+    <value>Fica atento ao sinal na primeira votação.</value>
+  </data>
+  <data name="Dashboard_JudgeVoting" xml:space="preserve">
+    <value>Procura o sinal enquanto todos votam.</value>
+  </data>
+  <data name="Dashboard_JudgeObservation" xml:space="preserve">
+    <value>Confirma se viste o sinal.</value>
+  </data>
   <data name="Dashboard_DebateTimerLabel" xml:space="preserve">
     <value>Debate</value>
   </data>

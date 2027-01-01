@@ -496,6 +496,21 @@
   <data name="Dashboard_BearGrowlGuidance" xml:space="preserve">
     <value>Play the recording or imitate a bear growling. Then continue.</value>
   </data>
+  <data name="Dashboard_JudgeAttention" xml:space="preserve">
+    <value>ATTENTION</value>
+  </data>
+  <data name="Dashboard_JudgeNecklace" xml:space="preserve">
+    <value>Necklace</value>
+  </data>
+  <data name="Dashboard_JudgeDebate" xml:space="preserve">
+    <value>Watch for the signal during the first vote.</value>
+  </data>
+  <data name="Dashboard_JudgeVoting" xml:space="preserve">
+    <value>Watch for the signal while everyone votes.</value>
+  </data>
+  <data name="Dashboard_JudgeObservation" xml:space="preserve">
+    <value>Confirm whether you saw the signal.</value>
+  </data>
   <data name="Dashboard_DebateTimerLabel" xml:space="preserve">
     <value>Debate</value>
   </data>
