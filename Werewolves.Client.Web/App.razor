@@ -1,0 +1,48 @@
+@inject PreviewLaunch Launch
+@inject IJSRuntime JS
+
+@if (_blocked is not null)
+{
+	<main class="preview-boot" data-testid="@(_blocked == "busy" ? "preview-window-busy" : null)">
+		<img src="icon.svg" width="92" height="92" alt="" />
+		<h1>@(_blocked == "busy" ? WebStrings.WindowTitle : WebStrings.SecureTitle)</h1>
+		<p>@(_blocked == "busy" ? WebStrings.WindowBusy : WebStrings.SecureMessage)</p>
+		<a class="preview-link" href="/" target="_top">@WebStrings.Retry</a>
+	</main>
+}
+else if (_ready)
+{
+	@if (Launch.Scenario is { } scenario)
+	{
+		<aside class="rehearsal">
+			<span>@WebStrings.Rehearsal · @PreviewFooter.Label(scenario)</span>
+			<a href="/" target="_top">@WebStrings.Exit</a>
+		</aside>
+		<Routes OpenPreparedSession="true" />
+	}
+	else
+	{
+		<Routes>
+			<LandingFooter><PreviewFooter /></LandingFooter>
+		</Routes>
+	}
+}
+
+@code {
+	private bool _ready;
+	private string? _blocked;
+
+	protected override async Task OnInitializedAsync()
+	{
+		if (Launch.Scenario is null)
+		{
+			var result = await JS.InvokeAsync<string>("preview.claimWindow");
+			if (result != "claimed")
+			{
+				_blocked = result;
+				return;
+			}
+		}
+		_ready = true;
+	}
+}

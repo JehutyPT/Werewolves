@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Werewolves.Client.BrowserQa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Werewolves.Client.BrowserQa.Tests", "Werewolves.Client.BrowserQa.Tests\Werewolves.Client.BrowserQa.Tests.csproj", "{EDE97A87-0462-476C-98FA-A602E2E22B5B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Werewolves.Client.Web", "Werewolves.Client.Web\Werewolves.Client.Web.csproj", "{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -125,6 +127,18 @@ Global
 		{EDE97A87-0462-476C-98FA-A602E2E22B5B}.Release|x64.Build.0 = Release|Any CPU
 		{EDE97A87-0462-476C-98FA-A602E2E22B5B}.Release|x86.ActiveCfg = Release|Any CPU
 		{EDE97A87-0462-476C-98FA-A602E2E22B5B}.Release|x86.Build.0 = Release|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Debug|x64.Build.0 = Debug|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Debug|x86.Build.0 = Debug|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Release|x64.ActiveCfg = Release|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Release|x64.Build.0 = Release|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Release|x86.ActiveCfg = Release|Any CPU
+		{8F76BCD1-1784-4379-96F1-9F86B7B79F3E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
