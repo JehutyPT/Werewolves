@@ -25,12 +25,24 @@ in effect.
 
 ## What CI verifies
 
-The required `build-and-test` check runs on Ubuntu for pull requests to
-`main` and pushes to `main`. It runs `docs/agents/scripts/verify.sh` with
-the proposal base, including the [Git and XML checks](hooks.md) and both
-managed test suites. Pull requests also build the WebAssembly client in
-Release mode. A successful main push publishes the web client through
-the [private preview workflow](../../deploy/updates.md).
+For a complete local check, stage the entire candidate in a clean checkout
+and run `docs/agents/scripts/verify.sh <base-commit>`. This runs the
+[Git and XML checks](hooks.md), exercises the hook and runs both managed
+suites without filters.
+
+On pull requests to `main` and pushes to `main`, two Ubuntu runners use the
+same proposal base and run the change checks in parallel. To reproduce a
+runner's managed tests locally, append its partition to the command.
+
+- `cardinality` runs the Core role cardinality cases and all Client tests.
+  On pull requests this runner also builds the WebAssembly client in Release
+  mode as a separate step.
+- `remaining` runs every other Core case using the inverse of the same filter.
+
+An empty selection fails verification. The required `build-and-test` check
+passes only when both runners succeed. Main publication also requires the
+deployment tests. Manual [feature previews](../../deploy/updates.md)
+skip these test jobs.
 
 For changes to the native host, build locally on a Mac with the matching
 MAUI workload and Xcode. For example, to check Mac Catalyst, run
