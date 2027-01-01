@@ -1,6 +1,8 @@
 # Private Moderator preview on Android
 
-The phone runs the shared Moderator screens, Core and the simulation worker. A Raspberry Pi can serve the static files. Only the first download and update checks need connectivity. Use one dedicated HTTPS origin at the site root for all builds. For the private Pi setup and deployment commands see `deploy/README.md`.
+The phone runs the shared Moderator screens, Core and the simulation worker. A Raspberry Pi can serve the static files. Only the first download and update checks need connectivity. Use one dedicated HTTPS origin per installation, serving the app at the site root. See [initial Pi setup](../deploy/README.md) and [automatic updates and feature selection](../deploy/updates.md).
+
+On a dual installation, **Lobisomem** on port 8443 follows main. **Testes Lobisomem** on 8444 shows an amber wolf and a **Testes** label beside the revision. Install each separately. Each keeps its own offline files and saves. Selecting a different feature replaces the build on 8444 and shares that test installation's saves with the previous feature. Use fictional player names there.
 
 ## Install and play
 
@@ -46,7 +48,7 @@ python3 -m http.server 8123 --bind 127.0.0.1 --directory "$output/app/wwwroot"
 
 Open `http://127.0.0.1:8123/` on the same machine. Browsers allow a secure context on loopback. Serve only the published `wwwroot` directory. The development service worker intentionally does not cache a development build. Use a fresh output directory for each publish. Omit the revision property for an uncommitted build to display `local`.
 
-Builds are silent by default. To include [local recordings](../Werewolves.Client/docs/audio-recordings.md) add `-p:PreviewAudioDirectory="$PWD/Werewolves.Client/Resources/Raw/Audio"` to the publish command. Only `night.wav`, `wolf-howl.mp3` and `bear-growl.mp3` are eligible. Keep these private builds off shared artifact services.
+Add `-p:PreviewChannel=feature` to publish the test identity. Builds are silent by default. To include [local recordings](../Werewolves.Client/docs/audio-recordings.md) add `-p:PreviewAudioDirectory="$PWD/Werewolves.Client/Resources/Raw/Audio"` to the publish command. Only `night.wav`, `wolf-howl.mp3` and `bear-growl.mp3` are eligible. Keep these private builds off shared artifact services. The unattended updater adds existing clips on the Pi.
 
 ## Check a published build
 

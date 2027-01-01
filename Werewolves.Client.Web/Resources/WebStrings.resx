@@ -20,6 +20,7 @@
   <data name="Victim" xml:space="preserve"><value>Escolha da vítima</value></data>
   <data name="Victory" xml:space="preserve"><value>Vitória</value></data>
   <data name="Version" xml:space="preserve"><value>Versão</value></data>
+  <data name="FeatureLabel" xml:space="preserve"><value>Testes</value></data>
   <data name="Check" xml:space="preserve"><value>Procurar atualizações</value></data>
   <data name="UpToDate" xml:space="preserve"><value>Tem a versão mais recente.</value></data>
   <data name="Waiting" xml:space="preserve"><value>Nova versão disponível</value></data>

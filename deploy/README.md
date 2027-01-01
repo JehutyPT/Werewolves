@@ -1,6 +1,10 @@
 # Private Android preview over ZeroTier
 
-The build runs on the Mac. The Pi serves static files from a dedicated directory and runs no game code. Once the first successful install has cached the files, the phone can reopen the application offline. Connect to ZeroTier again to fetch a new release. The Mac can be off during play.
+The Pi serves static files and runs no game code. The phone can reopen the application offline after the first complete download. Connect to ZeroTier again to fetch a new release.
+
+**For automatic updates and feature previews**, follow [GitHub builds and Pi updates](updates.md). GitHub builds the selected revision and the Pi checks for changes about every five minutes. The Mac can be off. The two Android apps have separate saved games.
+
+The instructions below cover the initial single-site install from the Mac and standalone manual operation. Prepare that site first with the default port and any local recordings you want to keep. After migration, use `channels.py` for updates, rollback and renewal. The old installer will refuse to change the migrated site. The read-only HTTPS `check` command still works on either port.
 
 ## Requirements
 
@@ -81,16 +85,7 @@ python3 deploy/preview.py sync --host "$PREVIEW_HOST" --ip "$PREVIEW_IP"
 
 This one-shot command checks the current origin main tip against the latest push CI for that exact commit on JehutyPT/Werewolves. If that run succeeded and the revision differs from the live one, it fetches that commit, builds its snapshot on the Mac, rechecks the CI result and tip and publishes over verified SSH. A failed or pending tip leaves the preview unchanged. An unchanged revision skips the build, including when local recordings changed. Use `deploy` for fresh recordings. The Pi needs neither GitHub credentials nor a CI runner.
 
-To automatically pick up changes during a testing session, run the following in a terminal on the Mac with your normal authenticated environment. Stop it with Ctrl+C before rolling back or testing a feature build. The next sync can replace a manual release.
-
-```sh
-while true; do
-  python3 deploy/preview.py sync --host "$PREVIEW_HOST" --ip "$PREVIEW_IP" || break
-  sleep 300
-done
-```
-
-SSH signing prompts may still require interaction with your agent. This loop installs nothing and runs only while that terminal stays open. Use `--audio` on the sync command to opt into local clips.
+Use `--audio` on the sync command to opt into local clips. Stop any existing Mac sync loop before [switching to unattended updates](updates.md).
 
 ## Operations and verification
 
