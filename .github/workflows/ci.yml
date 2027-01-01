@@ -16,11 +16,12 @@ permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  cardinality:
     if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
-
-    steps:
+    env:
+      PARTITION: cardinality
+    steps: &managed-steps
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -40,11 +41,32 @@ jobs:
       - name: Verify the proposed changes and run managed tests
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: docs/agents/scripts/verify.sh "$BASE_SHA"
+        run: docs/agents/scripts/verify.sh "$BASE_SHA" "$PARTITION"
 
       - name: Build the WebAssembly client
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && env.PARTITION == 'cardinality'
         run: dotnet build Werewolves.Client.Web/Werewolves.Client.Web.csproj -c Release -p:PreviewAudioDirectory=
+
+  remaining:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    env:
+      PARTITION: remaining
+    steps: *managed-steps
+
+  # Branch protection requires this exact name. A skipped job can count as passing.
+  build-and-test:
+    needs: [cardinality, remaining]
+    if: always() && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require both managed partitions
+        env:
+          CARDINALITY: ${{ needs.cardinality.result }}
+          REMAINING: ${{ needs.remaining.result }}
+        run: |
+          echo "cardinality=$CARDINALITY remaining=$REMAINING"
+          test "$CARDINALITY" = success && test "$REMAINING" = success
 
   preview-tests:
     if: github.event_name != 'workflow_dispatch'
