@@ -6,6 +6,7 @@ import http.client
 import json
 from pathlib import Path
 import re
+import secrets
 import subprocess
 import tempfile
 
@@ -89,7 +90,12 @@ def _read(response, limit):
     return data
 
 
-def _api(path, token):
+def _api(path, token, *, fresh=False):
+    # GitHub can serve a cached decision despite no-cache. Give mutable checks
+    # independent URLs even when the Pi rechecks immediately before activation.
+    if fresh:
+        separator = "&" if "?" in path else "?"
+        path += f"{separator}check={secrets.token_hex(16)}"
     with _get("api.github.com", f"/repos/{REPOSITORY}/{path}", token=token) as response:
         data = json.loads(_read(response, 256 * 1024))
         if not isinstance(data, dict):
@@ -100,7 +106,7 @@ def _api(path, token):
 def tip(branch: str, token: str | None = None) -> str:
     if branch != "main":
         validate_branch(branch)
-    ref = _api(f"git/ref/heads/{branch}", token)
+    ref = _api(f"git/ref/heads/{branch}", token, fresh=True)
     commit = ref.get("object")
     if (ref.get("ref") != "refs/heads/" + branch or not isinstance(commit, dict)
             or commit.get("type") != "commit" or not isinstance(commit.get("sha"), str)
@@ -137,7 +143,7 @@ def eligible(release: dict, token: str | None = None) -> None:
     event = "push" if release["channel"] == "main" else "workflow_dispatch"
     # Filtering for successful runs or a specific SHA would hide a superseding run.
     runs = _api(f"actions/workflows/{WORKFLOW_ID}/runs?branch=main&event={event}&per_page=1",
-                token).get("workflow_runs")
+                token, fresh=True).get("workflow_runs")
     if not isinstance(runs, list) or len(runs) != 1 or not isinstance(runs[0], dict):
         raise ValueError("Missing latest CI run")
     run = runs[0]

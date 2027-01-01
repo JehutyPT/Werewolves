@@ -50,6 +50,7 @@ class DeliveryTests(unittest.TestCase):
         self.payload = self.encrypted
         self.status = 200
         self.requests = []
+        self.cache = None
         transport = patch("http.client.HTTPSConnection")
         self.connection = transport.start()
         self.addCleanup(transport.stop)
@@ -78,6 +79,9 @@ class DeliveryTests(unittest.TestCase):
         else:
             self.assertEqual(host, "raw.githubusercontent.com")
             body = self.payload if path.endswith("/payload.cms") else self.raw
+        if self.cache is not None:
+            # A shared cache can reuse the first response even with Cache-Control: no-cache.
+            body = self.cache.setdefault((host, path), body)
         response = io.BytesIO(body)
         response.status = self.status
         self.connection.return_value.getresponse.return_value = response
@@ -93,14 +97,20 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(self.requests[0][1], "/JehutyPT/Werewolves/preview-payload-main/release.json")
         self.assertEqual(self.requests[-1][1], "/JehutyPT/Werewolves/preview-payload-main/payload.cms")
         self.assertTrue(all("Authorization" not in headers for _, _, headers in self.requests))
-        self.assertIn("/repos/JehutyPT/Werewolves/git/ref/heads/main", [p for _, p, _ in self.requests])
+        self.assertIn("/repos/JehutyPT/Werewolves/git/ref/heads/main",
+                      [p.partition("?")[0] for _, p, _ in self.requests])
         self.assertEqual(sum(host == "api.github.com" for host, _, _ in self.requests), 3)
         # A retry started since download. Recheck the attesting job before switching.
         with patch.dict(self.job, run_attempt=3), self.assertRaises(ValueError):
             delivery.confirm(release, self.keys)
+
+    def test_activation_detects_moved_tip_despite_cached_download_checks(self):
+        self.cache = {}
+        delivery.download(self.release, self.keys, self.archive)
         self.ref["object"]["sha"] = "b" * 40
-        with self.assertRaises(ValueError):
-            delivery.confirm(release, self.keys)
+        with self.assertRaisesRegex(ValueError, "branch moved"):
+            delivery.confirm(self.release, self.keys)
+        self.assertEqual(sum(host == "api.github.com" for host, _, _ in self.requests), 6)
 
     def test_feature_tracks_selected_branch_and_dispatch_on_main(self):
         self.release.update(channel="feature", branch="feature/phone-1", sha="b" * 40)
@@ -111,7 +121,8 @@ class DeliveryTests(unittest.TestCase):
         self.assertTrue(all(headers["Authorization"] == "Bearer fixture" for _, _, headers in self.requests))
         paths = [p for _, p, _ in self.requests]
         self.assertFalse(any("/jobs" in path for path in paths))
-        self.assertIn("/repos/JehutyPT/Werewolves/git/ref/heads/feature/phone-1", paths)
+        self.assertIn("/repos/JehutyPT/Werewolves/git/ref/heads/feature/phone-1",
+                      [p.partition("?")[0] for p in paths])
         query = next(p for p in paths if "/actions/workflows/277678750/runs?" in p)
         for filter in ("branch=main", "event=workflow_dispatch", "per_page=1"):
             self.assertIn(filter, query)
@@ -123,12 +134,22 @@ class DeliveryTests(unittest.TestCase):
         forged = dict(self.release, branch="feature/different")
         with patch.dict(self.ref, ref="refs/heads/feature/different"), self.assertRaises(ValueError):
             delivery.eligible(forged)
+        self.cache = {}
         delivery.download(self.release, self.keys, self.archive)
         self.assertEqual(self.archive.read_bytes(), self.plaintext)
         self.assertEqual(self.requests[-1][1], "/JehutyPT/Werewolves/preview-payload-feature/payload.cms")
-        self.run.update(id=1235, run_number=14)
-        with self.assertRaises(ValueError):
+        self.run.update(id=1235, run_number=14, status="in_progress", conclusion=None)
+        with self.assertRaisesRegex(ValueError, "superseded"):
             delivery.confirm(self.release, self.keys)
+
+    def test_publisher_rechecks_both_mutable_decisions_despite_cached_success(self):
+        self.cache = {}
+        self.run.update(status="in_progress", conclusion=None)
+        delivery.eligible(self.release, token="fixture")
+        for record, changes, error in ((self.run, dict(run_attempt=3), "superseded"),
+                                       (self.ref["object"], dict(sha="b" * 40), "branch moved")):
+            with self.subTest(error=error), patch.dict(record, changes), self.assertRaisesRegex(ValueError, error):
+                delivery.eligible(self.release, token="fixture")
 
     def test_only_latest_expected_success_qualifies_for_the_pi(self):
         for key, value in (("id", 1), ("run_number", 12), ("run_attempt", 3), ("workflow_id", 9),
