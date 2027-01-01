@@ -34,7 +34,9 @@ From a terminal, the equivalent request is
 gh workflow run ci.yml --repo JehutyPT/Werewolves --ref main -f branch=feature/my-change
 ```
 
-Selecting a branch pins a single snapshot. New commits to that branch need another explicit request. A newer request supersedes an older one, even if the new run fails. Use a fresh dispatch for features. For main, rerun **all** jobs on the current push if necessary. A pull request, tag, fork or arbitrary commit ID cannot publish. The feature path skips the native build and managed suite. It validates the Release output before publication. Main waits for both the regular build and the deployment tests.
+Selecting a branch pins a single snapshot. New commits to that branch need another explicit request. As soon as GitHub reports a newer request, the updater rejects the earlier one, even if the new run fails. The installed version stays available. Use a fresh dispatch for features. For main, rerun **all** jobs on the current push if necessary.
+
+CI runs on Linux. Pull requests build the web client and run checks without publishing. Main waits for the [managed checks](../docs/agents/dotnet.md) and deployment tests. A manual feature run skips those suites and validates the Release output before publication. A tag, fork or arbitrary commit ID cannot publish a preview.
 
 Publishing to the Pi does not force the open app to reload. A complete waiting update can also activate when all windows of that origin close. Keep the current window open during play. A server rollback cannot restore browser data or make a newer save readable by older code.
 
@@ -66,7 +68,9 @@ systemctl status werewolves-preview.service werewolves-feature.service
 sudo journalctl -u werewolves-pull@main.service -u werewolves-pull@feature.service -n 40 --no-pager
 ```
 
-Check the Actions run, branch tip, pause state, connectivity, time and disk space if the revision stays behind. The updater intentionally keeps its error logs terse. Each changed build needs six anonymous GitHub API calls across the two eligibility checks. Unchanged polls fetch only the small public metadata file. Rate limits, missing job history, changed tips, interrupted downloads or integrity failures leave the active version in place. If GitHub no longer retains the matching run, publish a fresh eligible build.
+Check the Actions run, branch tip, pause state, connectivity, time and disk space if the revision stays behind. The updater intentionally keeps its error logs terse. GitHub may serve the previous package or metadata for several minutes after a successful run. Wait for the next poll before requesting another build.
+
+Unchanged polls fetch only the small public metadata file. Installing each new build uses six anonymous GitHub API calls across two checks. Each check requests fresh run and branch information so the decision to activate cannot reuse the lookup made before downloading. Rate limits, missing job history, changed tips, interrupted downloads or integrity failures leave the active version in place. If GitHub no longer retains the matching run, publish a fresh eligible build.
 
 ## One-time GitHub configuration
 
