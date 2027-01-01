@@ -348,6 +348,17 @@ class DeploymentTests(unittest.TestCase):
         self.deploy(self.two, "abcdef2")
         self.assertEqual(len(list((self.site / "releases").iterdir())), 2)
 
+        # A damaged channel pointer must never expose another site's files.
+        outside = self.root / "other-channel"
+        (outside / "wwwroot").mkdir(parents=True)
+        (outside / "wwwroot/index.html").write_bytes(b"other channel")
+        (self.site / "current").unlink()
+        (self.site / "current").symlink_to(outside)
+        client.request("GET", "/")
+        response = client.getresponse()
+        self.assertEqual(response.status, 404)
+        response.read()
+
 
 if __name__ == "__main__":
     unittest.main()

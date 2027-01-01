@@ -73,6 +73,15 @@
     overflow-wrap: anywhere;
 }
 
+.preview-feature {
+    display: inline-block;
+    margin-inline-end: 6px;
+    padding: 3px 7px;
+    border-radius: var(--ww-radius-sm);
+    color: var(--ww-bg);
+    background: var(--ww-faction-ambiguous);
+}
+
 .preview-footer p {
     line-height: 1.5;
     max-width: 34em;

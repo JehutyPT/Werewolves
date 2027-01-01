@@ -1,0 +1,27 @@
+[Unit]
+Description=Update the private Werewolves %i preview
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=wwfetch-%i
+UMask=0022
+WorkingDirectory=/var/lib/werewolves-%i
+ReadWritePaths=/var/lib/werewolves-%i
+LoadCredential=recipient.key:/opt/werewolves-preview/live/recipient.key
+ExecStart=/usr/bin/python3 -IB /opt/werewolves-preview/live/pull.py poll %i
+TimeoutStartSec=4min
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+TasksMax=16
+MemoryMax=160M

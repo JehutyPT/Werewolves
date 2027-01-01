@@ -20,7 +20,13 @@
 		</nav>
 	</details>
 	<div class="preview-version">
-		<span>@WebStrings.Version <code data-testid="preview-revision">@Revision</code></span>
+		<span>
+			@if (IsFeature)
+			{
+				<strong class="preview-feature">@WebStrings.FeatureLabel</strong>@(" ")
+			}
+			@WebStrings.Version <code data-testid="preview-revision">@Revision</code>
+		</span>
 		@if (_status is "waiting" or "busy")
 		{
 			<button class="preview-link accent" data-testid="preview-apply" @onclick="Apply">@WebStrings.Apply</button>
@@ -46,6 +52,9 @@
 	private static readonly string Revision = typeof(PreviewFooter).Assembly
 		.GetCustomAttributes<AssemblyMetadataAttribute>()
 		.Single(attribute => attribute.Key == "PreviewRevision").Value!;
+	private static readonly bool IsFeature = typeof(PreviewFooter).Assembly
+		.GetCustomAttributes<AssemblyMetadataAttribute>()
+		.Any(attribute => attribute.Key == "PreviewChannel" && attribute.Value == "feature");
 
 	private DotNetObjectReference<PreviewFooter>? _reference;
 	private string _status = "installing";

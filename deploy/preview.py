@@ -22,6 +22,7 @@ import time
 import zipfile
 
 sys.dont_write_bytecode = True
+from payload import CLIPS, MANIFEST, REQUIRED, WORKER, inventory
 from serve import PATH, TYPES
 from trust import issue
 
@@ -29,9 +30,6 @@ from trust import issue
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 PROJECT = "Werewolves.Client.Web/Werewolves.Client.Web.csproj"
-CLIPS = {"Audio/night.wav", "Audio/wolf-howl.mp3", "Audio/bear-growl.mp3"}
-MANIFEST = "service-worker-assets.js"
-WORKER = "service-worker.js"
 
 
 def read_asset(directory, name):
@@ -50,17 +48,10 @@ def package(directory, audio=None):
     directory = directory.resolve(strict=True)
     manifest = read_asset(directory, MANIFEST)
     worker = read_asset(directory, WORKER)
-    match = re.fullmatch(r"\s*self\.assetsManifest\s*=\s*(\{.*\})\s*;\s*",
-                         manifest.decode("utf-8-sig"), re.DOTALL)
-    if not match:
-        raise ValueError("Expected a published .NET service worker inventory")
-    contents = json.loads(match[1])
-    if not contents["version"] or not worker.decode("utf-8-sig").startswith(
-            f"/* Manifest version: {contents['version']} */"):
-        raise ValueError("Worker and manifest versions do not match")
+    assets, _ = inventory(manifest, worker)
 
     files = {WORKER: worker, MANIFEST: manifest}
-    for asset in contents["assets"]:
+    for asset in assets:
         name = asset["url"]
         data = read_asset(directory, name)
         digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
@@ -70,9 +61,7 @@ def package(directory, audio=None):
             if name not in CLIPS or audio is None or read_asset(audio.resolve(), Path(name).name) != data:
                 raise ValueError(f"Provide --audio with the matching local recording for {name}")
         files[name] = data
-    required = {"index.html", "manifest.webmanifest", "_framework/dotnet.js",
-                "_framework/blazor.webassembly.js"}
-    if not required <= files.keys() or not any(name.endswith(".wasm") for name in files):
+    if not REQUIRED <= files.keys() or not any(name.endswith(".wasm") for name in files):
         raise ValueError("Incomplete published WebAssembly app")
 
     # SSH carries one complete archive. No filenames or recording bytes are logged.
@@ -142,12 +131,15 @@ def publish(work, sha, audio):
     return out / "wwwroot"
 
 
-def transfer(options, state, revision, payload=None):
+def ssh_command(host, helper, *arguments):
     command = shlex.join(["sudo", "-n", "/usr/bin/python3", "-I", "-B", "-c",
-                          (HERE / "pi.py").read_text(), options.action, options.ip,
-                          str(options.port), revision])
-    args = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
-            "-o", "ForwardAgent=no", "-o", "ConnectTimeout=12", options.host, command]
+                          (HERE / helper).read_text(), *arguments])
+    return ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+            "-o", "ForwardAgent=no", "-o", "ConnectTimeout=12", host, command]
+
+
+def transfer(options, state, revision, payload=None):
+    args = ssh_command(options.host, "pi.py", options.action, options.ip, str(options.port), revision)
     with tempfile.TemporaryFile() as request:
         if options.action == "install":
             config = {"issuer": hashlib.sha256((state / "ca.crt").read_bytes()).hexdigest(),
@@ -178,6 +170,13 @@ def current(ip, port, ca):
         client.close()
 
 
+def private_address(value):
+    ip = IPv4Address(value or "")
+    if not any(ip in IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
+        raise ValueError("Expected a private IPv4 address")
+    return str(ip)
+
+
 def arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["validate", "trust", "install", "deploy", "sync", "rollback", "check"])
@@ -195,14 +194,11 @@ def arguments(argv):
         parser.error("Provide a trusted SSH alias with --host")
     if opt.action != "validate":
         try:
-            ip = IPv4Address(opt.ip or "")
-            if not any(ip in IPv4Network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")):
-                raise ValueError
+            opt.ip = private_address(opt.ip)
         except ValueError:
             parser.error("--ip must be the private IPv4 address assigned to the Pi by ZeroTier")
         if not 1024 <= opt.port <= 65535:
             parser.error("Use an unprivileged --port")
-        opt.ip = str(ip)
     if opt.action == "validate" and not opt.wwwroot:
         parser.error("validate requires --wwwroot")
     if opt.wwwroot and (opt.action not in ("validate", "deploy", "install") or

@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 
-def issue(state, ip):
+def issue(state, ip, *, leaf_dir=None):
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
     if state.is_symlink() or state.stat().st_uid != os.getuid() or state.stat().st_mode & 0o077:
         raise ValueError("Use a private state directory owned by the current user (mode 0700)")
@@ -53,5 +53,7 @@ def issue(state, ip):
         for name in ("ca.crt", "key.pem", "cert.pem"):
             path = Path(work, name)
             path.chmod(0o600)
-            path.replace(state / name)
-    print("Transfer only the public Android certificate:", state / "ca.crt")
+            directory = leaf_dir if leaf_dir and name != "ca.crt" else state
+            path.replace(directory / name)
+    if leaf_dir is None:
+        print("Transfer only the public Android certificate:", state / "ca.crt")

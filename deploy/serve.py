@@ -58,6 +58,8 @@ class Handler(BaseHTTPRequestHandler):
             # Resolve the current pointer once per request, including the encoding choice.
             release = self.server.current.resolve(strict=True)
             root = release / "wwwroot"
+            if release.parent != self.server.releases or root.is_symlink():
+                raise FileNotFoundError
             file, encoding = representation(root / name, self.headers.get("Accept-Encoding", ""))
             if not file.resolve(strict=True).is_relative_to(root):
                 raise FileNotFoundError
@@ -91,6 +93,7 @@ class Site(ThreadingHTTPServer):
 
     def __init__(self, address, current, cert, key, interface=None):
         self.current = current
+        self.releases = current.parent.resolve(strict=True) / "releases"
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(cert, key)
         super().__init__(address, Handler, bind_and_activate=False)
