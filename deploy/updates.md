@@ -34,7 +34,9 @@ From a terminal, the equivalent request is
 gh workflow run ci.yml --repo JehutyPT/Werewolves --ref main -f branch=feature/my-change
 ```
 
-Selecting a branch pins a single snapshot. New commits to that branch need another explicit request. As soon as GitHub reports a newer request, the updater rejects the earlier one, even if the new run fails. The installed version stays available. Use a fresh dispatch for features. For main, rerun **all** jobs on the current push if necessary. A pull request, tag, fork or arbitrary commit ID cannot publish. The feature path skips the native build and managed suite. It validates the Release output before publication. Main waits for both the regular build and the deployment tests.
+Selecting a branch pins a single snapshot. New commits to that branch need another explicit request. As soon as GitHub reports a newer request, the updater rejects the earlier one, even if the new run fails. The installed version stays available. Use a fresh dispatch for features. For main, rerun **all** jobs on the current push if necessary.
+
+CI runs on Linux. Pull requests build the web client and run checks without publishing. Main waits for the [managed checks](../docs/agents/dotnet.md) and deployment tests. A manual feature run skips those suites and validates the Release output before publication. A tag, fork or arbitrary commit ID cannot publish a preview.
 
 Publishing to the Pi does not force the open app to reload. A complete waiting update can also activate when all windows of that origin close. Keep the current window open during play. A server rollback cannot restore browser data or make a newer save readable by older code.
 

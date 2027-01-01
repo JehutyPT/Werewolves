@@ -36,8 +36,9 @@ integration base, including interactions across tickets.
    with the pinned commit. It [checks the proposed changes](hooks.md),
    exercises the hook, then builds and runs both managed test suites with the
    [repository SDK](dotnet.md). Keep the SDK version, test counts, verified
-   tree ID and any warnings. Fix failures and rerun before handoff. This does
-   not cover the native CI build, browser or device checks.
+   tree ID and any warnings. Fix failures and rerun before handoff. Run the
+   [web or local native build](dotnet.md) and browser or device checks
+   separately when relevant.
 3. Give both reviewers the same base, verified tree, scope and evidence.
    Inspect `git diff <base> <tree> --` and compare against the inventory.
    A committed range alone misses staged changes. After fixes, repeat
