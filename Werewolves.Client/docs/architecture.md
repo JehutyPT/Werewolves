@@ -60,6 +60,13 @@
 *   It sets `pt-PT` culture and keeps Moderator-visible copy resource-backed through the same shared resources as the mobile app.
 *   Query fixtures such as `/?qa=lobby`, `/?qa=dashboard`, and `/?qa=victory` seed shared services and Core public APIs for inspection only. They are not product navigation, accounts, multiplayer, production persistence, or a required CI gate.
 
+### 3.5. Private WebAssembly preview
+
+*   [`Werewolves.Client.Web`](../../Werewolves.Client.Web/README.md) runs the shared `Routes` and Core in a browser on the Moderator's device. The private HTTPS host supplies static files. It has no game API, player accounts or remote simulation. Browser QA remains a separate local inspection host.
+*   Each ordinary document holds an exclusive Web Lock before mounting the scoped session and Lobby graph. The three browser storage adapters keep the recovery envelope, recent setups and current terminal cache in independent origin-local slots. A prepared rehearsal instead gets fresh in-memory stores and a visible exit link.
+*   A module Web Worker runs the existing Core Safety Screening evaluator with the same published assemblies. Only canonical simulation facts and compact evidence cross that boundary. The shared coordinator authorizes the current identity and retains ownership of cache policy and Lobby Exit behavior.
+*   The browser provides audio, visibility, vibration and screen wake adapters. The service worker caches one complete published build for offline play. Only the ordinary Landing footer can request an in-place update with no other windows open.
+
 ## 4. Navigation & Layout
 
 ### 4.1. Pages

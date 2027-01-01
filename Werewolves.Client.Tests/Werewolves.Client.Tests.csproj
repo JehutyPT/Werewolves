@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Werewolves.Client.Web\Device\*.cs" Link="Services\Web\Device\%(Filename)%(Extension)" />
+    <Compile Include="..\Werewolves.Client.Web\Storage\*.cs" Link="Services\Web\Storage\%(Filename)%(Extension)" />
+    <Compile Include="..\Werewolves.Client.Web\Rehearsal\*.cs" Link="Services\Web\Rehearsal\%(Filename)%(Extension)" />
+    <Compile Include="..\Werewolves.Client.Web\Screening\*.cs" Exclude="..\Werewolves.Client.Web\Screening\ScreeningWorker.cs" Link="Services\Web\Screening\%(Filename)%(Extension)" />
     <Compile Include="..\Werewolves.Client\Services\FileGameSessionSaveStore.cs" Link="Services\FileGameSessionSaveStore.cs" />
 	<Compile Include="..\Werewolves.Client\Services\FileRecentSetupStore.cs" Link="Services\FileRecentSetupStore.cs" />
 	<Compile Include="..\Werewolves.Client\Services\FileTerminalLobbyCacheStore.cs" Link="Services\FileTerminalLobbyCacheStore.cs" />
