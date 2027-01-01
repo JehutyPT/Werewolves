@@ -61,7 +61,7 @@
 					var rowKey = $"{seatIndex}:{playerName}";
 
 					<li class="ww-roster-item" @key="rowKey">
-						<div class="ww-seat-number">@(seatIndex + 1)</div>
+						<div class="ww-seat-number">@NecklaceCode.FromSeat(seatIndex + 1)</div>
 						<div class="ww-player-name">@playerName</div>
 						<div class="ww-row-actions">
 							<button type="button"

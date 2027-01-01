@@ -478,6 +478,24 @@
   <data name="Dashboard_AudioMute" xml:space="preserve">
     <value>Silenciar áudio</value>
   </data>
+  <data name="Dashboard_WolfHowl" xml:space="preserve">
+    <value>Uivo dos lobos</value>
+  </data>
+  <data name="Dashboard_BearGrowl" xml:space="preserve">
+    <value>Rosnar do urso</value>
+  </data>
+  <data name="Dashboard_AudioLevels" xml:space="preserve">
+    <value>Ajustar volume</value>
+  </data>
+  <data name="Dashboard_AudioMusic" xml:space="preserve">
+    <value>Ambiente</value>
+  </data>
+  <data name="Dashboard_AudioEffects" xml:space="preserve">
+    <value>Efeitos</value>
+  </data>
+  <data name="Dashboard_BearGrowlGuidance" xml:space="preserve">
+    <value>Usa o botão ou imita o rosnado do urso. Depois, continua.</value>
+  </data>
   <data name="Dashboard_DebateTimerLabel" xml:space="preserve">
     <value>Debate</value>
   </data>

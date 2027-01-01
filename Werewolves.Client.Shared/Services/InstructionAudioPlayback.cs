@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Werewolves.Core.StateModels.Enums;
 using Werewolves.Core.StateModels.Models;
 
 namespace Werewolves.Client.Services;
@@ -7,6 +8,15 @@ namespace Werewolves.Client.Services;
 public interface IInstructionAudioPlayback
 {
 	bool IsMuted { get; }
+	bool IsSupported => false;
+	Guid? CurrentInstructionId => null;
+	IReadOnlyList<SoundEffectsEnum> AvailableEffects => [];
+	double MusicVolume => 0;
+	double EffectsVolume => 0;
+	Task PlayEffectAsync(Guid instructionId, SoundEffectsEnum effect, CancellationToken cancellationToken = default) =>
+		Task.CompletedTask;
+	Task SetVolumesAsync(double musicVolume, double effectsVolume, CancellationToken cancellationToken = default) =>
+		Task.CompletedTask;
 	Task ReconcileAsync(ModeratorInstruction? instruction, CancellationToken cancellationToken = default);
 	Task SetMutedAsync(bool isMuted, ModeratorInstruction? instruction, CancellationToken cancellationToken = default);
 }
@@ -25,6 +35,7 @@ public interface IAudioPlaybackHandle : IDisposable
 {
 	bool IsPlaying { get; }
 	bool Loop { get; set; }
+	double Volume { get => 1; set { } }
 	void Play();
 	void Stop();
 }
@@ -53,9 +64,11 @@ public sealed class InstructionAudioPlayback : IInstructionAudioPlayback, IDispo
 	private readonly IAudioPlayerFactory _playerFactory;
 	private readonly ILogger<InstructionAudioPlayback> _logger;
 	private readonly SemaphoreSlim _gate = new(1, 1);
+	private volatile bool _disposed;
 
-	private IAudioPlaybackHandle? _activePlayer;
-	private string? _activeFileName;
+	private readonly Dictionary<SoundEffectsEnum, IAudioPlaybackHandle> _effects = [];
+	private IAudioPlaybackHandle? _music;
+	private string? _track;
 
 	public InstructionAudioPlayback(
 		IAudioMap audioMap,
@@ -70,6 +83,57 @@ public sealed class InstructionAudioPlayback : IInstructionAudioPlayback, IDispo
 	}
 
 	public bool IsMuted { get; private set; }
+	public bool IsSupported => true;
+	public Guid? CurrentInstructionId { get; private set; }
+	public IReadOnlyList<SoundEffectsEnum> AvailableEffects { get; private set; } = [];
+	public double MusicVolume { get; private set; } = 0.4;
+	public double EffectsVolume { get; private set; } = 0.8;
+
+	public async Task SetVolumesAsync(double musicVolume, double effectsVolume, CancellationToken cancellationToken = default)
+	{
+		await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			MusicVolume = double.IsFinite(musicVolume) ? Math.Clamp(musicVolume, 0, 1) : MusicVolume;
+			EffectsVolume = double.IsFinite(effectsVolume) ? Math.Clamp(effectsVolume, 0, 1) : EffectsVolume;
+			if (_music is not null)
+			{
+				TryAudio(() => _music.Volume = MusicVolume);
+			}
+			foreach (var player in _effects.Values)
+			{
+				TryAudio(() => player.Volume = EffectsVolume);
+			}
+		}
+		finally
+		{
+			_gate.Release();
+		}
+	}
+
+	public async Task PlayEffectAsync(Guid instructionId, SoundEffectsEnum effect, CancellationToken cancellationToken = default)
+	{
+		await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		try
+		{
+			if (_disposed || IsMuted || instructionId != CurrentInstructionId ||
+				!_effects.TryGetValue(effect, out var player))
+			{
+				return;
+			}
+
+			if (!TryAudio(player.Play))
+			{
+				Stop(player);
+				_effects.Remove(effect);
+				AvailableEffects = _effects.Keys.ToArray();
+			}
+		}
+		finally
+		{
+			_gate.Release();
+		}
+	}
 
 	public async Task ReconcileAsync(ModeratorInstruction? instruction, CancellationToken cancellationToken = default)
 	{
@@ -93,13 +157,6 @@ public sealed class InstructionAudioPlayback : IInstructionAudioPlayback, IDispo
 		try
 		{
 			IsMuted = isMuted;
-
-			if (IsMuted)
-			{
-				StopActivePlayer();
-				return;
-			}
-
 			await ReconcileCoreAsync(instruction, cancellationToken).ConfigureAwait(false);
 		}
 		finally
@@ -110,110 +167,158 @@ public sealed class InstructionAudioPlayback : IInstructionAudioPlayback, IDispo
 
 	public void Dispose()
 	{
-		StopActivePlayer();
-		_gate.Dispose();
+		// Serialize cleanup behind any pending package read without blocking the UI.
+		_disposed = true;
+		_ = ReconcileAsync(null);
 	}
 
 	private async Task ReconcileCoreAsync(
 		ModeratorInstruction? instruction,
 		CancellationToken cancellationToken)
 	{
+		if (_disposed || instruction is null)
+		{
+			_track = null;
+			ResetPlayers();
+			return;
+		}
+
+		if (instruction.BackgroundMusic is { } cue)
+		{
+			var next = _audioMap.Resolve(cue);
+			if (_track != next)
+			{
+				Stop(_music);
+				_music = null;
+				_track = next;
+			}
+		}
+
 		if (IsMuted)
 		{
-			StopActivePlayer();
+			ResetPlayers();
 			return;
 		}
 
-		var mappedAudio = instruction is null
-			? null
-			: _audioMap.ResolveFirst(instruction.SoundEffects);
-
-		if (mappedAudio is null)
+		if (_track is not null)
 		{
-			StopActivePlayer();
-			return;
-		}
-
-		if (_activePlayer is not null && _activeFileName == mappedAudio.FileName)
-		{
-			if (!_activePlayer.IsPlaying)
+			_music ??= await OpenPlayerAsync(_track, true, cancellationToken).ConfigureAwait(false);
+			if (_music is null || !TryAudio(ResumeMusic))
 			{
-				_activePlayer.Play();
+				Stop(_music);
+				_music = null;
+				_track = null;
 			}
+		}
 
+		if (_disposed || CurrentInstructionId == instruction.InstructionId)
+		{
 			return;
 		}
 
-		StopActivePlayer();
-
-		Stream? audioStream;
-		try
+		ResetEffects();
+		foreach (var effect in instruction.SoundEffects.Distinct())
 		{
-			audioStream = await _assetLoader
-				.OpenAsync(mappedAudio.FileName, cancellationToken)
-				.ConfigureAwait(false);
-		}
-		catch (Exception exception) when (exception is not OperationCanceledException)
-		{
-			_logger.LogWarning(
-				exception,
-				"Audio file {AudioFileName} mapped from {SoundEffect} could not be opened. Instruction will be treated as silent.",
-				mappedAudio.FileName,
-				mappedAudio.SoundEffect);
-			return;
+			if (_audioMap.Resolve(effect) is { } fileName &&
+				await OpenPlayerAsync(fileName, false, cancellationToken).ConfigureAwait(false) is { } player)
+			{
+				_effects.Add(effect, player);
+			}
 		}
 
-		if (audioStream is null)
-		{
-			_logger.LogWarning(
-				"Audio file {AudioFileName} mapped from {SoundEffect} was not found. Instruction will be treated as silent.",
-				mappedAudio.FileName,
-				mappedAudio.SoundEffect);
-			return;
-		}
+		AvailableEffects = _effects.Keys.ToArray();
+		CurrentInstructionId = instruction.InstructionId;
+	}
 
-		try
+	private void ResumeMusic()
+	{
+		if (!_disposed && _music is { IsPlaying: false })
 		{
-			var player = _playerFactory.Create(audioStream);
-			player.Loop = true;
-			player.Play();
-			_activePlayer = player;
-			_activeFileName = mappedAudio.FileName;
-		}
-		catch (Exception exception)
-		{
-			audioStream.Dispose();
-			_logger.LogWarning(
-				exception,
-				"Audio file {AudioFileName} mapped from {SoundEffect} could not be played. Instruction will be treated as silent.",
-				mappedAudio.FileName,
-				mappedAudio.SoundEffect);
-			StopActivePlayer();
+			_music.Play();
 		}
 	}
 
-	private void StopActivePlayer()
+	private async Task<IAudioPlaybackHandle?> OpenPlayerAsync(
+		string fileName, bool loop, CancellationToken cancellationToken)
 	{
-		var player = _activePlayer;
-		_activePlayer = null;
-		_activeFileName = null;
+		IAudioPlaybackHandle? player = null;
+		try
+		{
+			using var stream = await _assetLoader.OpenAsync(fileName, cancellationToken).ConfigureAwait(false);
+			cancellationToken.ThrowIfCancellationRequested();
+			if (_disposed)
+			{
+				return null;
+			}
+			if (stream is null)
+			{
+				_logger.LogWarning("Audio file {AudioFileName} was not found.", fileName);
+				return null;
+			}
 
+			player = _playerFactory.Create(stream);
+			player.Loop = loop;
+			player.Volume = loop ? MusicVolume : EffectsVolume;
+			return player;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			Stop(player);
+			if (loop)
+			{
+				_track = null;
+			}
+			ResetEffects();
+			throw;
+		}
+		catch (Exception exception)
+		{
+			Stop(player);
+			_logger.LogWarning(exception, "Could not load {AudioFileName}.", fileName);
+			return null;
+		}
+	}
+
+	private void ResetPlayers()
+	{
+		Stop(_music);
+		_music = null;
+		ResetEffects();
+	}
+
+	private void ResetEffects()
+	{
+		CurrentInstructionId = null;
+		AvailableEffects = [];
+		foreach (var player in _effects.Values)
+		{
+			Stop(player);
+		}
+		_effects.Clear();
+	}
+
+	private void Stop(IAudioPlaybackHandle? player)
+	{
 		if (player is null)
 		{
 			return;
 		}
 
+		TryAudio(player.Stop);
+		TryAudio(player.Dispose);
+	}
+
+	private bool TryAudio(Action operation)
+	{
 		try
 		{
-			player.Stop();
+			operation();
+			return true;
 		}
 		catch (Exception exception)
 		{
-			_logger.LogWarning(exception, "Active audio player could not be stopped cleanly.");
-		}
-		finally
-		{
-			player.Dispose();
+			_logger.LogWarning(exception, "Audio player operation failed.");
+			return false;
 		}
 	}
 }

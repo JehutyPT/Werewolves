@@ -13,6 +13,25 @@ namespace Werewolves.Client.Tests.Components;
 public sealed class DashboardRosterViewBunitTests
 {
 	[Fact]
+	public void Roster_ShowsTheOriginalNecklaceCodeForDeadAndLivingPlayers()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var roster = new[]
+		{
+			CreateEntry(PlayerNames.Ana, DashboardRoster.HealthLabel(PlayerHealth.Dead), true, null)
+				with { SeatNumber = 5 },
+			CreateEntry(PlayerNames.Bruno, DashboardRoster.HealthLabel(PlayerHealth.Alive), false, null)
+				with { SeatNumber = 6 }
+		};
+
+		var cut = context.RenderModeratorComponent<DashboardRosterView>(
+			parameters => parameters.Add(component => component.Roster, roster));
+
+		cut.FindAll(".ww-seat-number").Select(seat => seat.TextContent.Trim())
+			.Should().Equal("15", "21");
+	}
+
+	[Fact]
 	public void Roster_DistinguishesLivingZeroVotingPowerFromDeathAndTemporaryRestriction()
 	{
 		using var context = new ModeratorComponentTestContext();

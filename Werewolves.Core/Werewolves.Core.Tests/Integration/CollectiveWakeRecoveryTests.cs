@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using FluentAssertions;
 using Werewolves.Core.GameLogic.RolePowers;
 using Werewolves.Core.GameLogic.Services;
@@ -25,8 +26,11 @@ public sealed class CollectiveWakeRecoveryTests
 	{
 		var (game, seats) = StartAtSecondCollectiveWake();
 		game = Resume(game, restores);
+		game.GetCurrentInstruction()!.SoundEffects.Should().Equal(SoundEffectsEnum.WolfHowl);
 		Attack(game, seats[0], seats[3]);
-		Confirm(game, WakeRole).AffectedPlayerIds.Should().Equal(seats[0]);
+		var individual = Confirm(game, WakeRole);
+		individual.AffectedPlayerIds.Should().Equal(seats[0]);
+		individual.SoundEffects.Should().BeEmpty();
 		Choose(game, ChooseAccursedWolfFatherInfection, AccursedWolfFatherInfectionOptionIds.Decline);
 		Confirm(game, PutRoleToSleep);
 		RevealVillagerAtDawn(game, seats[3]);
@@ -489,6 +493,39 @@ public sealed class CollectiveWakeRecoveryTests
 		Confirm(game, FinishNightActions);
 		game.GetCurrentInstruction()!.Semantic.Should().Be(StartDayDebate);
 		game.GetGameState()!.GetPlayerState(seats[2]).Health.Should().Be(PlayerHealth.Alive);
+	}
+
+	[Fact]
+	public void PrivateVictimSelection_CannotAcquireAPublicCueFromSavedPresentation()
+	{
+		var game = GameTestBuilder.Create().WithSimpleGame(5, 1, includeSeer: false);
+		game.StartGame();
+		var seats = game.GetGameState()!.GetPlayers().Select(player => player.Id).ToArray();
+		game.ConfirmGameStart();
+		game.ConfirmNightStart();
+		Select(game, ObserveWerewolfFactionAgentGroup, seats[0]);
+		var save = JsonNode.Parse(game.SerializeSession())!;
+		save["PendingInstruction"]![nameof(ModeratorInstruction.SoundEffects)] = new JsonArray(nameof(SoundEffectsEnum.WolfHowl));
+
+		var fresh = new GameService();
+		fresh.RehydrateSession(save.ToJsonString()).Should().Be(game.GameId);
+		game = GameTestBuilder.ForExistingGame(fresh, game.GameId);
+		game.GetCurrentInstruction()!.SoundEffects.Should().BeEmpty();
+		Select(game, SelectWerewolfVictim, seats[2]);
+		Confirm(game, PutRoleToSleep);
+	}
+
+	[Fact]
+	public void CollectiveWake_SavedBeforeHowlsWereAvailable_StillAdvancesToVictimSelection()
+	{
+		var (game, seats) = StartAtSecondCollectiveWake();
+		var legacy = RecoveryPayloadTestDriver.Parse(game.SerializeSession())
+			.RewritePendingConfirmationPresentation(null, []);
+		var fresh = new GameService();
+		fresh.RehydrateSession(legacy.Serialize()).Should().Be(game.GameId);
+		game = GameTestBuilder.ForExistingGame(fresh, game.GameId);
+
+		Attack(game, seats[0], seats[3]);
 	}
 
 	[Fact]

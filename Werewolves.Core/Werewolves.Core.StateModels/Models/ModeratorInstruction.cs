@@ -41,11 +41,41 @@ public abstract record ModeratorInstruction
     public IReadOnlyList<Guid>? AffectedPlayerIds { get; }
 
 	/// <summary>
-	/// Placeholder for future sound effects associated with the instruction.
-	/// Allows for multiple sound effects to be specified.
-	/// Only the sound effects in this list should be played. All others should be stopped if playing.
+	/// Optional one-shot effects available to the Moderator on this instruction.
+	/// The initial collective call has its own semantic, so it can safely recover
+	/// the howl without accepting sound effects from arbitrary saved selections.
 	/// </summary>
-	public IReadOnlyList<SoundEffectsEnum> SoundEffects { get; }
+	public IReadOnlyList<SoundEffectsEnum> SoundEffects => Semantic switch
+	{
+		ModeratorInstructionSemantic.ObserveWerewolfFactionAgentGroup => CollectiveCallEffects,
+		// Older growl prompts may omit audio. Never offer an unrelated saved effect.
+		ModeratorInstructionSemantic.AnnounceBearTamerGrowl
+			when _soundEffects is not [SoundEffectsEnum.BearGrowl] => [],
+		_ => _soundEffects,
+	};
+
+	private static readonly IReadOnlyList<SoundEffectsEnum> CollectiveCallEffects =
+		ImmutableArray.Create(SoundEffectsEnum.WolfHowl);
+	private readonly IReadOnlyList<SoundEffectsEnum> _soundEffects;
+
+	/// <summary>
+	/// A change to looping audio, independent of the manual effects. A null cue
+	/// leaves playback untouched. Recovery restores the instruction semantic,
+	/// not the playback state of a previous instruction.
+	/// </summary>
+	[JsonIgnore]
+	public BackgroundMusicCue? BackgroundMusic
+	{
+		get => field ?? Semantic switch
+		{
+			ModeratorInstructionSemantic.StartNight => BackgroundMusicCue.Night,
+			ModeratorInstructionSemantic.StartGame or
+			ModeratorInstructionSemantic.FinishNightActions or
+			ModeratorInstructionSemantic.FinishedGame => BackgroundMusicCue.Silence,
+			_ => null,
+		};
+		init;
+	}
 
     /// <summary>
     /// Initializes a new instance of ModeratorInstruction.
@@ -70,7 +100,7 @@ public abstract record ModeratorInstruction
         PublicAnnouncement = publicAnnouncement;
         PrivateInstruction = privateInstruction;
         AffectedPlayerIds = affectedPlayerIds?.ToImmutableArray();
-        SoundEffects = soundEffects?.ToImmutableArray() ?? ImmutableArray<SoundEffectsEnum>.Empty;
+        _soundEffects = soundEffects?.ToImmutableArray() ?? ImmutableArray<SoundEffectsEnum>.Empty;
 
         // Validate that at least one text field is provided
         if (string.IsNullOrWhiteSpace(publicAnnouncement) && string.IsNullOrWhiteSpace(privateInstruction))

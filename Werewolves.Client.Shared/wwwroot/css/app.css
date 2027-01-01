@@ -1156,6 +1156,61 @@ button.ww-instruction-block {
   background: var(--ww-bottom-scrim);
 }
 
+.ww-audio-mixer summary::-webkit-details-marker {
+  display: none;
+}
+
+.ww-audio-mixer[open] summary {
+  color: var(--ww-accent-bright);
+  border-color: var(--ww-border-strong);
+}
+
+.ww-audio-mixer .ww-audio-levels {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(100%, 320px);
+  padding: 8px 14px;
+  background: var(--ww-surface-hi);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-md);
+  box-shadow: var(--ww-shadow-sticky);
+}
+
+.ww-audio-levels label {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 3.5em;
+  align-items: center;
+  gap: 6px;
+  color: var(--ww-text);
+}
+
+.ww-audio-levels input {
+  margin: 0;
+  min-width: 0;
+  height: 40px;
+  accent-color: var(--ww-accent);
+  cursor: pointer;
+}
+
+.ww-audio-levels span {
+  color: var(--ww-accent-bright);
+  text-align: right;
+}
+
+.ww-audio-effect {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.ww-audio-effect:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .ww-audio-toggle {
   width: 30px;
   height: 30px;

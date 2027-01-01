@@ -47,6 +47,12 @@ public sealed class PluginAudioPlayerFactory : IAudioPlayerFactory
 
 		public bool IsPlaying => _player.IsPlaying;
 
+		public double Volume
+		{
+			get => _player.Volume;
+			set => _player.Volume = value;
+		}
+
 		public bool Loop
 		{
 			get => _player.Loop;

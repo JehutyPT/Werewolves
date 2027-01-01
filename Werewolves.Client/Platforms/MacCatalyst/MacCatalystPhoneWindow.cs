@@ -15,8 +15,6 @@ internal static class MacCatalystPhoneWindow
         window.Width = Width;
         window.Height = Height;
         window.MinimumWidth = Width;
-        window.MaximumWidth = Width;
         window.MinimumHeight = Height;
-        window.MaximumHeight = Height;
     }
 }
