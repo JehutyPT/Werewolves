@@ -37,8 +37,10 @@ The first install creates a private certificate authority for the selected IP. T
 ```sh
 STATE="$HOME/.local/share/werewolves-preview/$PREVIEW_IP"
 openssl x509 -in "$STATE/ca.crt" -inform DER -noout -fingerprint -sha256
-curl --cacert "$STATE/ca.pem" --fail --head "https://$PREVIEW_IP:8443/"
+python3 deploy/preview.py check --ip "$PREVIEW_IP"
 ```
+
+Run `check` after installation. It verifies the server certificate and prints the deployed revision. Use Python linked to OpenSSL 3 or later for these checks. The macOS version of curl linked to LibreSSL 3.3.6 can reject the CA's IP constraint with a “permitted subtree violation”.
 
 1. Transfer only `ca.crt` from that directory to Android using a trusted channel, for example a USB cable. Confirm its SHA-256 fingerprint against the Mac. The CLI reports this fingerprint when it prepares the certificate.
 2. On Android, open **Settings → Security & privacy → More security settings → Encryption & credentials → Install a certificate → CA certificate**. Labels vary by device. Choose the transferred file and confirm the system prompts. This is a device trust decision. The CA is limited to server authentication and carries an exact-IP constraint, but platform trust anchors may ignore constraints. Keep the signing key private even on a trusted network. Remove this CA from the device when retiring the preview.
@@ -97,10 +99,27 @@ The installer owns `/opt/werewolves-preview` and `/etc/systemd/system/werewolves
 ```sh
 ssh -o StrictHostKeyChecking=yes "$PREVIEW_HOST" \
   'systemctl is-active werewolves-preview.service; sudo -n journalctl -u werewolves-preview.service -n 15 --no-pager'
-curl --cacert "$STATE/ca.pem" --fail --compressed --head "https://$PREVIEW_IP:8443/_framework/dotnet.js"
-curl --cacert "$STATE/ca.pem" --fail --head "https://$PREVIEW_IP:8443/service-worker.js"
 ```
 
-Expect HTTP 200, the selected revision, JavaScript MIME type and revalidation headers. Confirm a missing file returns 404. If staging fails, run `check` to confirm the previous revision. If the SSH connection drops during activation, check the current revision before retrying. To take the site offline without deleting releases or certificates, use `sudo systemctl disable --now werewolves-preview.service` on the Pi.
+Check the HTTPS headers with the same `STATE` directory as above. Replace 8443 if you chose a different port.
+
+```sh
+python3 - "$PREVIEW_IP" 8443 "$STATE/ca.pem" <<'PY'
+import http.client, ssl, sys
+
+ip, port, ca = sys.argv[1:]
+tls = ssl.create_default_context(cafile=ca)
+for path in ("/_framework/dotnet.js", "/service-worker.js", "/missing.js"):
+    client = http.client.HTTPSConnection(ip, int(port), context=tls, timeout=12)
+    client.request("HEAD", path, headers={"Accept-Encoding": "gzip, br"})
+    response = client.getresponse()
+    print(path, response.status)
+    for name in ("X-Preview-Revision", "Content-Type", "Content-Encoding", "Cache-Control"):
+        print(name, response.getheader(name))
+    client.close()
+PY
+```
+
+Expect HTTP 200, the selected revision, `text/javascript` and `no-cache, must-revalidate` for both scripts. Expect 404 for `/missing.js`. If staging fails, run `check` to confirm the previous revision. If the SSH connection drops during activation, check the current revision before retrying. To take the site offline without deleting releases or certificates, use `sudo systemctl disable --now werewolves-preview.service` on the Pi.
 
 Run `python3 -B deploy/test_preview.py -v` for isolated tests. They use temporary local keys and a verified loopback TLS connection. They do not check a physical phone, private network connectivity, real SSH access or systemd startup. Record those observations separately when deploying.
