@@ -445,6 +445,100 @@ button {
   background: var(--ww-surface);
 }
 
+.ww-roster-item[data-player-id] {
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+}
+
+.ww-roster-grip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding-inline: 3px;
+  color: var(--ww-text-muted);
+}
+
+.ww-roster-list:has(li + li) .ww-roster-grip {
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ww-roster-grip::before {
+  content: "";
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 1.7px) 0 0 / 6px 6px;
+}
+
+.ww-roster-item:only-child .ww-roster-grip::before {
+  visibility: hidden;
+}
+
+.ww-roster-grip:hover,
+.ww-roster-grip:hover .ww-seat-number {
+  color: var(--ww-accent-bright);
+}
+
+.ww-roster-list.is-reordering {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ww-roster-item.is-dragging {
+  position: relative;
+  z-index: 1;
+}
+
+.ww-roster-item.is-dragging > * {
+  opacity: 0.45;
+}
+
+.ww-roster-item.is-dragging::after {
+  content: attr(data-drag-name);
+  position: absolute;
+  right: 6px;
+  max-width: 45%;
+  padding: 8px 12px;
+  border-radius: var(--ww-radius-sm);
+  transform: translateY(var(--drag-offset));
+  background: var(--ww-accent);
+  color: var(--ww-bg);
+  box-shadow: var(--ww-shadow-sticky);
+  font-size: 15px;
+  font-weight: 800;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ww-roster-item.is-dragging .ww-roster-grip {
+  cursor: grabbing;
+}
+
+.ww-roster-item.drop-before,
+.ww-roster-item.drop-after {
+  position: relative;
+  background: var(--ww-accent-soft);
+}
+
+.ww-roster-item.drop-before::before,
+.ww-roster-item.drop-after::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 3px;
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-accent);
+}
+
+.ww-roster-item.drop-before::before { top: -6px; }
+.ww-roster-item.drop-after::after { bottom: -6px; }
+
 .ww-roster-item-static {
   grid-template-columns: 34px minmax(0, 1fr);
 }

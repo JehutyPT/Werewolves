@@ -97,6 +97,9 @@
   <data name="LobbyRoster_EmptyState" xml:space="preserve">
     <value>You have not added players yet.</value>
   </data>
+  <data name="LobbyRoster_DragTitle" xml:space="preserve">
+    <value>Drag to change seats</value>
+  </data>
   <data name="LobbyRoster_MoveUpTitle" xml:space="preserve">
     <value>Move up</value>
   </data>
