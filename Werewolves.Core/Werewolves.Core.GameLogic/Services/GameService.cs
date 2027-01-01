@@ -36,6 +36,7 @@ public class GameService
 	// Simple in-memory storage for game sessions. Replaceable with DI.
 	private readonly ConcurrentDictionary<Guid, GameSession> _sessions = new();
 	private readonly RoleAdmissionCatalog _roleAdmissions;
+	private readonly RolePowerAvailabilityGateway _availabilityGateway;
 	private readonly IReadOnlyList<EliminationCascadeReactionBinding>
 		_eliminationCascadeReactionExtensions;
 
@@ -53,10 +54,9 @@ public class GameService
 		ArgumentNullException.ThrowIfNull(rolePowerAvailabilityPolicy);
 		ArgumentNullException.ThrowIfNull(
 			eliminationCascadeReactionExtensions);
-		_roleAdmissions = SupportedRoleCatalog.CreateAdmissions(
-			new RolePowerAvailabilityGateway(
-				new VillagerRolePowerSuppressionPolicy(
-					rolePowerAvailabilityPolicy)));
+		_availabilityGateway = new RolePowerAvailabilityGateway(
+			new VillagerRolePowerSuppressionPolicy(rolePowerAvailabilityPolicy));
+		_roleAdmissions = SupportedRoleCatalog.CreateAdmissions(_availabilityGateway);
 		_eliminationCascadeReactionExtensions =
 			eliminationCascadeReactionExtensions.ToArray();
 	}
@@ -395,6 +395,15 @@ public class GameService
 		_sessions.TryGetValue(gameId, out var session);
 		return session; // Or throw GameNotFoundException, or return a dedicated DTO
 	}
+
+	/// <summary>
+	/// Identifies the Player whose signal the Moderator should watch for.
+	/// This is private guidance and does not reveal the Player's Role.
+	/// </summary>
+	public Guid? GetPendingStutteringJudgePlayerId(Guid gameId) =>
+		_sessions.TryGetValue(gameId, out var session)
+			? StutteringJudgeRole.GetPendingSignalPlayerId(session, _availabilityGateway)
+			: null;
 
 	/// <summary>
 	/// Gets the printed Roles still possible for one Player from committed facts.

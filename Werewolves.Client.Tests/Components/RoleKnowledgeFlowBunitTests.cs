@@ -405,16 +405,19 @@ public sealed class RoleKnowledgeFlowBunitTests
 		revealedLabel.ParentElement!.QuerySelector("strong")!.TextContent.Trim().Should().Be("0");
 	}
 
-	[Fact]
-	public async Task StutteringJudgeSignalFlow_RendersLocalizedSetupAndObservationWithDeliberateHolds()
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task StutteringJudgeSignalFlow_RendersLocalizedSetupAndObservationWithDeliberateHolds(bool sawSignal)
 	{
 		var timing = new ControlledHoldButtonTiming();
 		using var context = new ModeratorComponentTestContext();
 		context.Services.AddSingleton<IHoldButtonTiming>(timing);
 		var manager = context.Services.GetRequiredService<GameClientManager>();
 		var start = manager.StartPreparedGame(
-			PlayerNames.DefaultFive,
+			[.. PlayerNames.DefaultFive, PlayerNames.Eva],
 			[
+				MainRoleType.SimpleVillager,
 				MainRoleType.StutteringJudge,
 				MainRoleType.SimpleWerewolf,
 				MainRoleType.SimpleVillager,
@@ -426,7 +429,7 @@ public sealed class RoleKnowledgeFlowBunitTests
 			.Should().BeOfType<ConfirmationInstruction>().Subject;
 		manager.ProcessInput(startNight.CreateResponse()).IsSuccess.Should().BeTrue();
 		var players = manager.CurrentSession!.GetPlayers().ToArray();
-		var judge = players[0];
+		var judge = players[5];
 		var werewolf = players[1];
 		var victim = players[4];
 		var identification = manager.CurrentInstruction
@@ -441,6 +444,22 @@ public sealed class RoleKnowledgeFlowBunitTests
 
 		var cut = context.RenderModeratorComponent<DashboardPage>();
 
+		void AssertReminder(string message)
+		{
+			var footer = cut.Find($"footer.{ClientTestReferences.Css.Classes.DashboardActionZone}");
+			footer.TextContent.Should().Contain(ClientStrings.Dashboard_JudgeAttention)
+				.And.Contain(GameStrings.StutteringJudgeRoleName)
+				.And.Contain(message)
+				.And.Contain(ClientStrings.Dashboard_JudgeNecklace)
+				.And.Contain("21"); // Seat six keeps its printed code after a lower seat dies.
+			cut.FindAll(PublicInstructionSelector).Should().NotContain(element =>
+				element.TextContent.Contains(GameStrings.StutteringJudgeRoleName) ||
+				element.TextContent.Contains(message));
+			cut.Find(PrivateInstructionSelector).TextContent.Should().NotContain(message);
+		}
+
+		cut.Find("main").TextContent.Should().NotContain(ClientStrings.Dashboard_JudgeAttention);
+
 		cut.FindAll(PublicInstructionSelector).Should().BeEmpty();
 		cut.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel)
 			.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.True);
@@ -451,11 +470,12 @@ public sealed class RoleKnowledgeFlowBunitTests
 			cut.Find(HoldButtonSelector),
 			timing);
 
-		AdvanceToFirstDayDebate(manager, werewolf.Id, victim.Id);
+		AdvanceToDayDebate(manager, werewolf.Id, victim.Id);
 		var debate = manager.CurrentInstruction
 			.Should().BeOfType<ConfirmationInstruction>().Subject;
 		debate.Semantic.Should().Be(ModeratorInstructionSemantic.StartDayDebate);
-		manager.ProcessInput(debate.CreateResponse()).IsSuccess.Should().BeTrue();
+		AssertReminder(ClientStrings.Dashboard_JudgeDebate);
+		await RenderedHoldButtonDriver.CompleteHoldAsync(cut, cut.Find(HoldButtonSelector), timing);
 		var conductVote = manager.CurrentInstruction
 			.Should().BeOfType<ConfirmationInstruction>().Subject;
 		conductVote.Semantic.Should().Be(
@@ -464,6 +484,7 @@ public sealed class RoleKnowledgeFlowBunitTests
 			.Contain(GameStrings.VoteStartsPublicInstruction);
 		cut.Find(PrivateInstructionSelector).TextContent.Should()
 			.Contain(GameStrings.DayVoteConductInstruction);
+		AssertReminder(ClientStrings.Dashboard_JudgeVoting);
 
 		await RenderedHoldButtonDriver.CompleteHoldAsync(
 			cut,
@@ -484,22 +505,32 @@ public sealed class RoleKnowledgeFlowBunitTests
 		cut.FindAll(PublicInstructionSelector).Should().BeEmpty();
 		cut.Find(PrivateInstructionSelector).TextContent.Should()
 			.Contain(GameStrings.StutteringJudgeSignalObservationInstruction);
-		var occurredOption = cut.FindAll(Html.Selectors.Button)
-			.Single(button => button.TextContent.Trim() ==
-				GameStrings.StutteringJudgeSignalOccurredOption);
-		var didNotOccurOption = cut.FindAll(Html.Selectors.Button)
-			.Single(button => button.TextContent.Trim() ==
-				GameStrings.StutteringJudgeSignalDidNotOccurOption);
-		occurredOption.GetAttribute(Html.Attributes.AriaPressed)
+		AssertReminder(ClientStrings.Dashboard_JudgeObservation);
+		cut.Find(HoldButtonSelector).HasAttribute(Html.Attributes.Disabled).Should().BeTrue();
+		await RenderedHoldButtonDriver.CompleteHoldAsync(cut, cut.Find(HoldButtonSelector), timing);
+		manager.CurrentInstruction!.InstructionId.Should().Be(signal.InstructionId);
+
+		IElement Option(string label) => cut.FindAll(Html.Selectors.Button)
+			.Single(button => button.TextContent.Trim() == label);
+		Option(GameStrings.StutteringJudgeSignalOccurredOption).GetAttribute(Html.Attributes.AriaPressed)
 			.Should().Be(Html.AriaValues.False);
-		didNotOccurOption.GetAttribute(Html.Attributes.AriaPressed)
+		Option(GameStrings.StutteringJudgeSignalDidNotOccurOption).GetAttribute(Html.Attributes.AriaPressed)
 			.Should().Be(Html.AriaValues.False);
-		occurredOption.Click();
-		occurredOption = cut.FindAll(Html.Selectors.Button)
-			.Single(button => button.TextContent.Trim() ==
-				GameStrings.StutteringJudgeSignalOccurredOption);
-		occurredOption.GetAttribute(Html.Attributes.AriaPressed)
-			.Should().Be(Html.AriaValues.True);
+		// Changing the selection invalidates the hold that began on the previous answer.
+		Option(sawSignal
+			? GameStrings.StutteringJudgeSignalDidNotOccurOption
+			: GameStrings.StutteringJudgeSignalOccurredOption).Click();
+		var staleHold = RenderedHoldButtonDriver.StartHoldAsync(cut.Find(HoldButtonSelector));
+		await RenderedHoldButtonDriver.FlushAsync(cut);
+		var chosen = sawSignal
+			? GameStrings.StutteringJudgeSignalOccurredOption
+			: GameStrings.StutteringJudgeSignalDidNotOccurOption;
+		Option(chosen).Click();
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration);
+		await RenderedHoldButtonDriver.FlushAsync(cut);
+		manager.CurrentInstruction!.InstructionId.Should().Be(signal.InstructionId);
+		await staleHold;
+		Option(chosen).GetAttribute(Html.Attributes.AriaPressed).Should().Be(Html.AriaValues.True);
 		var pendingInstructionId = signal.InstructionId;
 		var holdButton = cut.Find(HoldButtonSelector);
 		holdButton.HasAttribute(Html.Attributes.Disabled).Should().BeFalse();
@@ -514,6 +545,14 @@ public sealed class RoleKnowledgeFlowBunitTests
 
 		manager.CurrentInstruction!.InstructionId.Should().Be(
 			pendingInstructionId);
+		AssertReminder(ClientStrings.Dashboard_JudgeObservation);
+
+		using var recovered = new ModeratorComponentTestContext();
+		recovered.Services.AddSingleton(context.Services.GetRequiredService<IGameSessionSaveStore>());
+		var restored = recovered.RenderModeratorComponent<DashboardPage>();
+		restored.Find($"footer.{ClientTestReferences.Css.Classes.DashboardActionZone}")
+			.TextContent.Should().Contain(ClientStrings.Dashboard_JudgeObservation).And.Contain("21");
+		restored.Find(HoldButtonSelector).HasAttribute(Html.Attributes.Disabled).Should().BeTrue();
 
 		await RenderedHoldButtonDriver.CompleteHoldAsync(
 			cut,
@@ -524,6 +563,27 @@ public sealed class RoleKnowledgeFlowBunitTests
 			pendingInstructionId);
 		manager.CurrentInstruction.Semantic.Should().Be(
 			ModeratorInstructionSemantic.RecordDayVote);
+		cut.Find("main").TextContent.Should().NotContain(ClientStrings.Dashboard_JudgeAttention);
+		var vote = (SelectPlayersInstruction)manager.CurrentInstruction;
+		manager.ProcessInput(vote.CreateResponse([])).IsSuccess.Should().BeTrue();
+		if (sawSignal)
+		{
+			var consecutiveVote = manager.CurrentInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+			consecutiveVote.Semantic.Should().Be(ModeratorInstructionSemantic.RecordDayVote);
+			cut.Find("main").TextContent.Should().NotContain(ClientStrings.Dashboard_JudgeAttention);
+			manager.ProcessInput(consecutiveVote.CreateResponse([])).IsSuccess.Should().BeTrue();
+		}
+
+		AdvanceToDayDebate(manager, werewolf.Id, players[3].Id);
+		manager.TurnNumber.Should().Be(2);
+		if (sawSignal)
+		{
+			cut.Find("main").TextContent.Should().NotContain(ClientStrings.Dashboard_JudgeAttention);
+		}
+		else
+		{
+			AssertReminder(ClientStrings.Dashboard_JudgeDebate);
+		}
 	}
 
 	[Fact]
@@ -1638,7 +1698,7 @@ public sealed class RoleKnowledgeFlowBunitTests
 			"The scenario did not reach Night 2.");
 	}
 
-	private static void AdvanceToFirstDayDebate(
+	private static void AdvanceToDayDebate(
 		GameClientManager manager,
 		Guid werewolfId,
 		Guid victimId)
@@ -1683,6 +1743,6 @@ public sealed class RoleKnowledgeFlowBunitTests
 		}
 
 		throw new InvalidOperationException(
-			"The Stuttering Judge game did not reach the first Day debate.");
+			"The Stuttering Judge game did not reach Day debate.");
 	}
 }

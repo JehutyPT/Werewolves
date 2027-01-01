@@ -59,6 +59,9 @@ public sealed class GameClientManager
 	public GamePhase? CurrentPhase => CurrentSession?.GetCurrentPhase();
 	public int? TurnNumber => CurrentSession?.TurnNumber;
 	public IReadOnlyList<DashboardRosterEntry> CurrentRoster => DashboardRoster.FromSession(CurrentSession);
+	internal Guid? PendingStutteringJudgePlayerId => ActiveGameId is { } gameId
+		? _gameService.GetPendingStutteringJudgePlayerId(gameId)
+		: null;
 	public bool IsAudioMuted => _audioPlayback.IsMuted;
 	internal bool HasAudioControls => _audioPlayback.IsSupported;
 	internal double MusicVolume => _audioPlayback.MusicVolume;

@@ -71,7 +71,7 @@
 				break;
 			case InstructionResponseSurface.SelectOptions:
 				var selectOptionsInstruction = (SelectOptionsInstruction)Instruction!;
-				<SelectOptionsView Instruction="selectOptionsInstruction" OnResponse="OnResponse" />
+				<SelectOptionsView Instruction="selectOptionsInstruction" OnResponse="OnResponse" ActionReminder="ActionReminder" />
 				break;
 			case InstructionResponseSurface.AssignRoles:
 				var assignRolesInstruction = (AssignRolesInstruction)Instruction!;
@@ -84,6 +84,7 @@
 @if (ShouldRenderDashboardActionZone)
 {
 	<footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
+		@ActionReminder
 		@if (_presentation.HasInstruction)
 		{
 			switch (_presentation.ResponseSurface)
@@ -113,6 +114,9 @@
 
 	[Parameter]
 	public EventCallback<ModeratorResponse> OnResponse { get; set; }
+
+	[Parameter]
+	public RenderFragment? ActionReminder { get; set; }
 
 	[Parameter]
 	public IReadOnlyList<DashboardRosterEntry> Roster { get; set; } = [];

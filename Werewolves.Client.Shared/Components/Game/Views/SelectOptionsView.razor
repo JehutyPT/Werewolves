@@ -19,6 +19,7 @@
 <span class="ww-selection-count">@SelectionCountLabel</span>
 
 <footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
+	@ActionReminder
 	<HoldButton @key="_holdVersion"
 				Label="@ClientStrings.Dashboard_ContinueButton"
 				Disabled="@(!IsSelectionValid)"
@@ -34,6 +35,9 @@
 
 	[Parameter]
 	public EventCallback<ModeratorResponse> OnResponse { get; set; }
+
+	[Parameter]
+	public RenderFragment? ActionReminder { get; set; }
 
 	private bool IsSelectionValid => Instruction.SelectionRange.IsValid(_selectedOptionIds);
 

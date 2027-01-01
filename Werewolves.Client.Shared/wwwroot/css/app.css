@@ -1156,6 +1156,91 @@ button.ww-instruction-block {
   background: var(--ww-bottom-scrim);
 }
 
+/* Keep focused choices clear of the fixed warning and confirmation button. */
+[data-production-dashboard]:has(.ww-judge-alert) {
+  scroll-padding-bottom: calc(var(--ww-dashboard-action-height) + 128px);
+}
+
+@media (max-height: 640px) {
+  .ww-action-panel:has(.ww-judge-alert) .ww-announcement {
+    font-size: 19px;
+  }
+}
+
+.ww-judge-alert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 19px 15px 11px;
+  background: var(--ww-judge-yellow);
+  color: var(--ww-judge-ink);
+  -webkit-user-select: none;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ww-judge-alert::before {
+  /* One repeat of the 18px diagonal pattern projected onto the horizontal axis. */
+  --stripe-width: 20.785px;
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: repeating-linear-gradient(120deg, currentColor 0 9px, transparent 9px 18px);
+  background-size: var(--stripe-width) 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ww-judge-alert::before {
+    animation: ww-judge-stripes 0.9s linear infinite;
+  }
+}
+
+@keyframes ww-judge-stripes {
+  to { background-position: var(--stripe-width) 0; }
+}
+
+.ww-judge-alert-label,
+.ww-judge-alert-marker span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.ww-judge-alert-title {
+  display: block;
+  margin: 4px 0 2px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.ww-judge-alert-marker {
+  border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  padding-left: 13px;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.ww-judge-alert-marker span {
+  font-size: 10px;
+  letter-spacing: 1.3px;
+}
+
+.ww-judge-alert-marker strong {
+  display: block;
+  font-size: 35px;
+  font-weight: 900;
+}
+
 .ww-audio-mixer summary::-webkit-details-marker {
   display: none;
 }

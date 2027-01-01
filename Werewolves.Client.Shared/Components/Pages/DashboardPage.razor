@@ -4,6 +4,10 @@
 @inject IServiceProvider Services
 @inject IHapticFeedbackService Haptic
 
+@{
+	var roster = Game.CurrentRoster;
+}
+
 <main @key="DisplayedInstruction?.InstructionId"
 	  class="ww-dashboard-shell" inert="@(_showAbandonConfirmation || Game.SavePaused)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
@@ -78,7 +82,7 @@
 			<span>@PlayerCountLabel</span>
 		</div>
 
-		<DashboardRosterView Roster="RosterEntries" />
+		<DashboardRosterView Roster="roster" />
 	</section>
 
 	<section class="ww-dashboard-panel ww-action-panel" inert="@_responseAccepted" style="@PanelStyle(DashboardTab.Action)" aria-hidden="@(_activeTab != DashboardTab.Action)">
@@ -91,8 +95,26 @@
 		}
 		<CascadingValue Name="@nameof(HoldButton.ResponseAccepted)" Value="@((bool?)_responseAccepted)">
 			<CascadingValue Name="@nameof(HoldButton.ActionHidden)" Value="@ActionHidden">
-				<InstructionRenderer Instruction="DisplayedInstruction" Roster="RosterEntries" OnResponse="ProcessResponse"
+				<InstructionRenderer Instruction="DisplayedInstruction" Roster="roster" OnResponse="ProcessResponse"
 									 AudioGuidance="@(AudioGuidance)">
+					<ActionReminder>
+						@if (JudgeReminderMessage is { } message &&
+							Game.PendingStutteringJudgePlayerId is { } judgeId &&
+							roster.FirstOrDefault(entry => entry.PlayerId == judgeId) is { } judge)
+						{
+							<aside class="ww-judge-alert">
+								<div class="ww-judge-alert-copy">
+									<span class="ww-judge-alert-label">@ClientStrings.Dashboard_JudgeAttention</span>
+									<strong class="ww-judge-alert-title">@GameStrings.StutteringJudgeRoleName</strong>
+									<span class="ww-judge-alert-message">@message</span>
+								</div>
+								<div class="ww-judge-alert-marker">
+									<span>@ClientStrings.Dashboard_JudgeNecklace</span>
+									<strong>@NecklaceCode.FromSeat(judge.SeatNumber)</strong>
+								</div>
+							</aside>
+						}
+					</ActionReminder>
 					<AudioControls>
 						@if (!ActionHidden && _submittedInstruction is null && DisplayedInstruction is { } instruction)
 						{
@@ -255,7 +277,6 @@ else if (_showAbandonConfirmation)
 	}
 
 	private IReadOnlyList<IPlayer> Players => Game.CurrentSession?.GetPlayers().ToList() ?? [];
-	private IReadOnlyList<DashboardRosterEntry> RosterEntries => Game.CurrentRoster;
 
 	private int AliveCount => Players.Count(player => player.State.Health == PlayerHealth.Alive);
 	private int EliminatedCount => Players.Count(player => player.State.Health == PlayerHealth.Dead);
@@ -317,6 +338,14 @@ else if (_showAbandonConfirmation)
 	}
 
 	private Task ToggleAudioMute() => Game.ToggleAudioMuteAsync();
+
+	private string? JudgeReminderMessage => DisplayedInstruction?.Semantic switch
+	{
+		ModeratorInstructionSemantic.StartDayDebate => ClientStrings.Dashboard_JudgeDebate,
+		ModeratorInstructionSemantic.ConductDayVote => ClientStrings.Dashboard_JudgeVoting,
+		ModeratorInstructionSemantic.ObserveStutteringJudgeSignal => ClientStrings.Dashboard_JudgeObservation,
+		_ => null
+	};
 
 	private string? AudioGuidance =>
 		!ActionHidden && _submittedInstruction is null && !Game.IsAudioMuted &&

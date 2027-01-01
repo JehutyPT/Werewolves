@@ -24,6 +24,10 @@
   --ww-accent-soft: rgba(63, 224, 200, 0.12);
   --ww-accent-dim: rgba(63, 224, 200, 0.40);
 
+  /* ── Private Judge warning ── */
+  --ww-judge-yellow: #FFEB00;
+  --ww-judge-ink: #000000;
+
   /* ── Factions ── */
   --ww-faction-werewolf: #FF6478;
   --ww-faction-werewolf-soft: rgba(255, 100, 120, 0.12);
