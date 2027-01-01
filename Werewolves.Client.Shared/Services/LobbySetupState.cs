@@ -710,14 +710,15 @@ public class LobbySetupState
 			change.ToIndex < 0 ||
 			change.FromIndex >= _current.PlayerRoster.Count ||
 			change.ToIndex >= _current.PlayerRoster.Count ||
-			Math.Abs(change.FromIndex - change.ToIndex) != 1)
+			change.FromIndex == change.ToIndex)
 		{
 			return null;
 		}
 
-		var roster = _current.PlayerRoster.ToArray();
-		(roster[change.FromIndex], roster[change.ToIndex]) =
-			(roster[change.ToIndex], roster[change.FromIndex]);
+		var roster = _current.PlayerRoster.ToList();
+		var player = roster[change.FromIndex];
+		roster.RemoveAt(change.FromIndex);
+		roster.Insert(change.ToIndex, player);
 		var nextAggregate = new LobbySetupAggregate(
 			roster,
 			_current.IssuedPlayerIds,

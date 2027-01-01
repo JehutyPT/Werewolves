@@ -251,20 +251,18 @@ public sealed class GameClientManager
 			new LobbyChange.ReplacePublicGroupPartition(replacement));
 	}
 
-	public bool TryMoveStagedPlayerDown(LobbySetupState lobby, int index)
-	{
-		ArgumentNullException.ThrowIfNull(lobby);
-		return TryAcceptLobbyChange(
-			lobby,
-			new LobbyChange.MovePlayer(index, index + 1));
-	}
+	public bool TryMoveStagedPlayerDown(LobbySetupState lobby, int index) =>
+		TryMoveStagedPlayer(lobby, index, index + 1);
 
-	public bool TryMoveStagedPlayerUp(LobbySetupState lobby, int index)
+	public bool TryMoveStagedPlayerUp(LobbySetupState lobby, int index) =>
+		TryMoveStagedPlayer(lobby, index, index - 1);
+
+	public bool TryMoveStagedPlayer(LobbySetupState lobby, int fromIndex, int toIndex)
 	{
 		ArgumentNullException.ThrowIfNull(lobby);
 		return TryAcceptLobbyChange(
 			lobby,
-			new LobbyChange.MovePlayer(index, index - 1));
+			new LobbyChange.MovePlayer(fromIndex, toIndex));
 	}
 
 	public bool TryAddStagedPlayer(

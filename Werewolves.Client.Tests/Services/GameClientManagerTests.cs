@@ -1104,6 +1104,50 @@ public class GameClientManagerTests
 		store.Load().Should().Be(stagedBytes);
 	}
 
+	[Theory]
+	[InlineData(0, 4, new[] { 1, 2, 3, 4, 0 })]
+	[InlineData(4, 0, new[] { 4, 0, 1, 2, 3 })]
+	[InlineData(1, 3, new[] { 0, 2, 3, 1, 4 })]
+	public void MoveStagedPlayer_ToFinalSeat_PersistsAndRestoresOneReorder(
+		int fromIndex,
+		int toIndex,
+		int[] expectedOrder)
+	{
+		var store = new RecordingSaveStore();
+		var lobby = CreateActorAndPrejudicedManipulatorLobby();
+		var manager = new GameClientManager(new GameService(), saveStore: store);
+		var partition = ConfigureAcceptedActorAndPrejudicedManipulatorLobby(lobby, manager);
+		var roleLockIn = lobby.AcceptedRoleLockIn;
+		var actorCards = lobby.AcceptedActorSetupCards;
+		var roles = lobby.GetSelectedRoles().ToArray();
+		var original = lobby.PlayerRoster.Select(player => (player.Id, player.Name)).ToArray();
+		var expected = expectedOrder.Select(index => original[index]).ToArray();
+		var savesBeforeMove = store.SavedPayloads.Count;
+		var scenarioChanges = 0;
+		lobby.SimulationScenarioChanged += (_, _) => scenarioChanges++;
+
+		manager.TryMoveStagedPlayer(lobby, fromIndex, toIndex).Should().BeTrue();
+
+		lobby.PlayerRoster.Select(player => (player.Id, player.Name)).Should().Equal(expected);
+		lobby.GetSelectedRoles().Should().Equal(roles);
+		lobby.AcceptedRoleLockIn.Should().BeSameAs(roleLockIn);
+		lobby.AcceptedActorSetupCards.Should().BeSameAs(actorCards);
+		lobby.AcceptedPublicGroupPartition.Should().BeSameAs(partition);
+		scenarioChanges.Should().Be(1);
+		store.SavedPayloads.Should().HaveCount(savesBeforeMove + 1);
+		store.ClearCount.Should().Be(0);
+
+		var restored = CreateActorAndPrejudicedManipulatorLobby(withPlayers: false);
+		_ = new GameClientManager(new GameService(), saveStore: store, lobbySetupState: restored);
+		restored.PlayerRoster.Select(player => (player.Id, player.Name)).Should().Equal(expected);
+		restored.GetSelectedRoles().Should().Equal(roles);
+		restored.AcceptedRoleLockIn!.RoleComposition.Select(card => card.Id)
+			.Should().Equal(roleLockIn!.RoleComposition.Select(card => card.Id));
+		restored.AcceptedActorSetupCards.Should().Be(actorCards);
+		restored.AcceptedPublicGroupPartition.Should().Be(partition);
+		store.SavedPayloads.Should().HaveCount(savesBeforeMove + 1);
+	}
+
 	[Fact]
 	public void MoveStagedPlayerDown_WithAcceptedAggregate_PersistsExactReorderedRoster()
 	{
@@ -1210,8 +1254,10 @@ public class GameClientManagerTests
 			.Should().Equal(expectedIds);
 	}
 
-	[Fact]
-	public void MoveStagedPlayerUp_WhenPersistenceFails_ChangesNothing()
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void MoveStagedPlayer_WhenPersistenceFails_ChangesNothing(bool useArrow)
 	{
 		var store = new ToggleThrowSaveStore();
 		var lobby = CreatePrejudicedManipulatorLobby();
@@ -1234,10 +1280,18 @@ public class GameClientManagerTests
 			.Select(player => (player.Id, player.Name))
 			.ToArray();
 		var storedBytes = store.Load();
+		var savesBeforeMove = store.SaveCount;
+		var scenarioChanges = 0;
+		lobby.SimulationScenarioChanged += (_, _) => scenarioChanges++;
 		store.ThrowOnSave = true;
 
-		manager.TryMoveStagedPlayerUp(lobby, index: 1).Should().BeFalse();
+		var accepted = useArrow
+			? manager.TryMoveStagedPlayerUp(lobby, index: 1)
+			: manager.TryMoveStagedPlayer(lobby, fromIndex: 4, toIndex: 0);
 
+		accepted.Should().BeFalse();
+		store.SaveCount.Should().Be(savesBeforeMove + 1);
+		scenarioChanges.Should().Be(0);
 		lobby.PlayerRoster
 			.Select(player => (player.Id, player.Name))
 			.Should().Equal(originalRoster);
@@ -1266,6 +1320,13 @@ public class GameClientManagerTests
 		manager.TryMoveStagedPlayerDown(
 			lobby,
 			index: lobby.PlayerRoster.Count - 1).Should().BeFalse();
+		manager.TryMoveStagedPlayer(lobby, fromIndex: 2, toIndex: 2).Should().BeFalse();
+		manager.TryMoveStagedPlayer(lobby, fromIndex: -1, toIndex: 2).Should().BeFalse();
+		manager.TryMoveStagedPlayer(lobby, fromIndex: 2, toIndex: -1).Should().BeFalse();
+		manager.TryMoveStagedPlayer(lobby, fromIndex: lobby.PlayerRoster.Count, toIndex: 2)
+			.Should().BeFalse();
+		manager.TryMoveStagedPlayer(lobby, fromIndex: 2, toIndex: lobby.PlayerRoster.Count)
+			.Should().BeFalse();
 
 		lobby.PlayerRoster
 			.Select(player => (player.Id, player.Name))
