@@ -39,3 +39,5 @@ Daylight asks for a different kind of attention. The conversation belongs to the
 The companion never chooses a target, recommends a strategy, interprets a player’s intentions, or quietly tips the balance towards one side. It does not replace the physical cards, conduct the debate, or turn the players into users of an app. Those boundaries are deliberate, because the pleasure of Werewolves lives in voices around a table: in the pause before an accusation, the confidence of a convincing lie, and the Moderator’s ability to make a roomful of friends feel, for a while, like a village with something moving in the dark.
 
 When the companion is doing its job well, the Moderator looks down only long enough to know what comes next, then looks back up and continues the story.
+
+To rehearse a game on Android, see the [private web preview guide](Werewolves.Client.Web/README.md).

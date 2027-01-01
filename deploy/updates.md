@@ -7,6 +7,8 @@
 
 Both use the same ZeroTier IP and certificate authority. Install them separately in Android Chrome. Each origin keeps its own saves, offline cache and rollback history. All feature branches share the test origin. Use fictional games there. Only preview code you trust to run on your phone, with access to that origin's storage and the clips served to the browser.
 
+On the original Mac, look for the optional local guide at `~/.local/share/werewolves-preview/guides/Lobisomem-operations.md` and the Android setup sheet `Lobisomem-Android.pdf` beside it. Keep both files outside Git and accessible only to the owner. The installer neither creates nor requires them.
+
 ## Install on an existing Pi
 
 On the original Mac, use a trusted checkout of the merged code and the same SSH alias and trust directory used for the [first install](README.md). If this is a new installation, first configure the GitHub environment and public certificate below. With those ready, the handoff is one command from the repository root.
