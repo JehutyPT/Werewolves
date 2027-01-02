@@ -53,15 +53,17 @@
 		}
 		else
 		{
-			<ol class="ww-roster-list">
+			<ol class="ww-roster-list" @onrosterdrop="Reorder">
 				@for (var index = 0; index < Lobby.PlayerNames.Count; index++)
 				{
 					var seatIndex = index;
 					var playerName = Lobby.PlayerNames[seatIndex];
-					var rowKey = $"{seatIndex}:{playerName}";
+					var playerId = Lobby.PlayerRoster[seatIndex].Id;
 
-					<li class="ww-roster-item" @key="rowKey">
-						<div class="ww-seat-number">@(seatIndex + 1)</div>
+					<li class="ww-roster-item" @key="playerId" data-player-id="@playerId">
+						<div class="ww-roster-grip" title="@ClientStrings.LobbyRoster_DragTitle">
+							<span class="ww-seat-number">@NecklaceCode.FromSeat(seatIndex + 1)</span>
+						</div>
 						<div class="ww-player-name">@playerName</div>
 						<div class="ww-row-actions">
 							<button type="button"
@@ -177,6 +179,14 @@
 			AddPlayerResult.PlayerLimitReached => ClientStrings.Validation_PlayerLimitReached,
 			_ => null
 		};
+	}
+
+	private void Reorder(RosterDropEventArgs drop)
+	{
+		if (Lobby.PlayerRoster.Select(player => player.Id).SequenceEqual(drop.Order))
+		{
+			Game.TryMoveStagedPlayer(Lobby, drop.From, drop.To);
+		}
 	}
 
 	private void MovePlayerUp(int index)

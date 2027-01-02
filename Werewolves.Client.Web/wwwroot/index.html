@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-PT" translate="no" spellcheck="false">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+	<meta name="theme-color" content="#070C12" />
+	<meta name="google" content="notranslate" />
+	<base href="/" />
+	<title>Moderador de Lobisomem</title>
+	<link rel="manifest" href="manifest.webmanifest" />
+	<link rel="icon" href="icon.svg" type="image/svg+xml" />
+	<link rel="stylesheet" href="_content/Werewolves.Client.Shared/css/design-tokens.css" />
+	<link rel="stylesheet" href="_content/Werewolves.Client.Shared/css/app.css" />
+	<link rel="stylesheet" href="preview.css" />
+</head>
+<body>
+	<div id="app">
+		<div class="preview-boot" role="status">
+			<img src="icon.svg" width="92" height="92" alt="" />
+			<p>A preparar a aldeia…</p>
+			<progress aria-label="A carregar"></progress>
+		</div>
+	</div>
+	<div id="blazor-error-ui" role="alert">
+		Não foi possível abrir o jogo. Verifique a ligação e tente novamente.
+		<a href="/" target="_top">Recarregar</a>
+	</div>
+	<script src="device.js"></script>
+	<script src="screening.js"></script>
+	<script src="_framework/blazor.webassembly.js" autostart="false"></script>
+	<script src="_content/Werewolves.Client.Shared/roster-drag.js"></script>
+	<script src="_content/Werewolves.Client.Shared/hold-gesture.js"></script>
+	<script src="preview.js"></script>
+</body>
+</html>

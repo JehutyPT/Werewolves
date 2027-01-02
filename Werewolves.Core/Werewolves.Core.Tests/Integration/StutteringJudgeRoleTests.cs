@@ -180,6 +180,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 		var debate = InstructionAssert.ExpectType<ConfirmationInstruction>(
 			builder.GetCurrentInstruction());
 
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().Be(judge.Id);
 		var conductVote =
 			InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
 				builder.Process(debate.CreateResponse()));
@@ -194,6 +196,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 			.OfType<VoteOutcomeReportedLogEntry>()
 			.Should().BeEmpty();
 
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().Be(judge.Id);
 		var signal =
 			InstructionAssert.ExpectSuccessWithType<SelectOptionsInstruction>(
 				builder.Process(conductVote.CreateResponse()));
@@ -214,11 +218,15 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 				StutteringJudgeSignalOptionIds.DidNotOccur,
 				GameStrings.StutteringJudgeSignalDidNotOccurOption));
 
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().Be(judge.Id);
 		var voteResult =
 			InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
 				builder.Process(signal.CreateResponse(
 					StutteringJudgeSignalOptionIds.DidNotOccur)));
 
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().BeNull();
 		voteResult.Semantic.Should().Be(
 			ModeratorInstructionSemantic.RecordDayVote);
 		voteResult.PublicAnnouncement.Should().BeNull();
@@ -349,6 +357,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 		var debate = InstructionAssert.ExpectType<ConfirmationInstruction>(
 			builder.GetCurrentInstruction());
 
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().BeNull();
 		var nextNight = builder.Process(debate.CreateResponse());
 
 		nextNight.IsSuccess.Should().BeTrue();
@@ -436,6 +446,7 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 		recovered.PrivateInstruction.Should().Be(
 			GameStrings.StutteringJudgeSignalObservationInstruction);
 		recovered.AffectedPlayerIds.Should().Equal(judge.Id);
+		service.GetPendingStutteringJudgePlayerId(gameId).Should().Be(judge.Id);
 		var result = service.ProcessInstruction(
 			gameId,
 			recovered.CreateResponse(
@@ -464,6 +475,7 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 			service.GetCurrentInstruction(gameId));
 
 		recovered.InstructionId.Should().Be(result.InstructionId);
+		service.GetPendingStutteringJudgePlayerId(gameId).Should().BeNull();
 		var afterVote = service.ProcessInstruction(
 			gameId,
 			recovered.CreateResponse([]));
@@ -497,12 +509,14 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 			service.GetCurrentInstruction(gameId));
 
 		recovered.InstructionId.Should().Be(result.InstructionId);
+		service.GetPendingStutteringJudgePlayerId(gameId).Should().BeNull();
 		var repeatedVote =
 			InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
 				service.ProcessInstruction(
 					gameId,
 					recovered.CreateResponse([])));
 
+		service.GetPendingStutteringJudgePlayerId(gameId).Should().BeNull();
 		repeatedVote.Semantic.Should().Be(
 			ModeratorInstructionSemantic.RecordDayVote);
 		repeatedVote.PublicAnnouncement.Should().Be(
@@ -636,6 +650,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 		var debate = InstructionAssert.ExpectType<ConfirmationInstruction>(
 			builder.GetCurrentInstruction());
 
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().BeNull();
 		var vote =
 			InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
 				builder.Process(debate.CreateResponse()));
@@ -675,6 +691,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 		var debate = InstructionAssert.ExpectType<ConfirmationInstruction>(
 			builder.GetCurrentInstruction());
 
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().BeNull();
 		var vote =
 			InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
 				builder.Process(debate.CreateResponse()));
@@ -687,6 +705,44 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 			GameStrings.VoteStartsModeratorInstruction);
 		builder.GetGameState()!.GameHistoryLog.Should().NotContain(entry =>
 				entry is OneUseRolePowerDayActionCommittedLogEntry);
+		MarkTestCompleted();
+	}
+
+	[Theory]
+	[InlineData(StutteringJudgeSignalOptionIds.DidNotOccur, false)]
+	[InlineData(StutteringJudgeSignalOptionIds.DidNotOccur, true)]
+	[InlineData(StutteringJudgeSignalOptionIds.Occurred, false)]
+	public void DayTwo_OnlyALivingJudgeWithUnspentPowerCanSignal(
+		string answer, bool eliminateJudge)
+	{
+		var (builder, judge, _, _) = CreateGameAtFirstDay();
+		var signal = ReachSignalObservation(builder);
+		var first = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
+			builder.Process(signal.CreateResponse(answer)));
+		var result = builder.Process(first.CreateResponse([]));
+		if (answer == StutteringJudgeSignalOptionIds.Occurred)
+		{
+			var consecutive = InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(result);
+			result = builder.Process(consecutive.CreateResponse([]));
+		}
+
+		result.ModeratorInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.StartNight);
+		builder.ConfirmNightStart();
+		var victim = eliminateJudge ? judge : builder.GetGameState()!.GetPlayers().ElementAt(2);
+		builder.CompleteWerewolfNightActionSubsequentNight(victim.Id);
+		builder.CompleteDawnPhase(new()
+		{
+			[victim.Id] = eliminateJudge ? MainRoleType.StutteringJudge : MainRoleType.SimpleVillager
+		});
+
+		var debate = InstructionAssert.ExpectType<ConfirmationInstruction>(
+			builder.GetCurrentInstruction());
+		debate.Semantic.Should().Be(ModeratorInstructionSemantic.StartDayDebate);
+		var eligible = !eliminateJudge && answer == StutteringJudgeSignalOptionIds.DidNotOccur;
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().Be(eligible ? judge.Id : null);
+		builder.Process(debate.CreateResponse()).ModeratorInstruction!.Semantic.Should().Be(
+			eligible ? ModeratorInstructionSemantic.ConductDayVote : ModeratorInstructionSemantic.RecordDayVote);
 		MarkTestCompleted();
 	}
 
@@ -789,6 +845,8 @@ public sealed class StutteringJudgeRoleTests : DiagnosticTestBase
 
 		var secondDayDebate = InstructionAssert.ExpectType<ConfirmationInstruction>(
 			builder.GetCurrentInstruction());
+		builder.GameService.GetPendingStutteringJudgePlayerId(builder.GameId)
+			.Should().BeNull();
 		var directSecondDayVote =
 			InstructionAssert.ExpectSuccessWithType<SelectPlayersInstruction>(
 				builder.Process(secondDayDebate.CreateResponse()));

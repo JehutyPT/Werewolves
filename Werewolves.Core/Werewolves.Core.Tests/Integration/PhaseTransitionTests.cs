@@ -77,17 +77,21 @@ public class PhaseTransitionTests : DiagnosticTestBase
         // Werewolves already control the vote, so an early victory check would be observable.
         var builder = CreateBuilder()
             .WithSimpleGame(playerCount: 5, werewolfCount: 3, includeSeer: false);
-        builder.StartGame();
-        builder.ConfirmGameStart();
+        builder.StartGame().BackgroundMusic.Should().Be(BackgroundMusicCue.Silence);
+        builder.ConfirmGameStart().ModeratorInstruction!.BackgroundMusic.Should().Be(BackgroundMusicCue.Night);
         var session = builder.GetGameState()!;
         var players = session.GetPlayers().ToArray();
         var victim = players[3];
         var turn = session.TurnNumber;
         var observation = builder.ConfirmNightStart()
             .ModeratorInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+        observation.BackgroundMusic.Should().BeNull();
+        observation.SoundEffects.Should().Equal(SoundEffectsEnum.WolfHowl);
         var targetSelection = builder.Process(observation.CreateResponse(
                 players.Take(3).Select(player => player.Id).ToHashSet()))
             .ModeratorInstruction.Should().BeOfType<SelectPlayersInstruction>().Subject;
+        targetSelection.BackgroundMusic.Should().BeNull();
+        targetSelection.SoundEffects.Should().BeEmpty();
         var sleep = builder.Process(targetSelection.CreateResponse([victim.Id]))
             .ModeratorInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
         session.GetCurrentPhase().Should().Be(GamePhase.Night);
@@ -95,7 +99,11 @@ public class PhaseTransitionTests : DiagnosticTestBase
         var finishNight = builder.Process(sleep.CreateResponse())
             .ModeratorInstruction.Should().BeOfType<ConfirmationInstruction>().Subject;
 
+        sleep.BackgroundMusic.Should().BeNull();
+        sleep.SoundEffects.Should().BeEmpty();
         finishNight.Semantic.Should().Be(ModeratorInstructionSemantic.FinishNightActions);
+        finishNight.BackgroundMusic.Should().Be(BackgroundMusicCue.Silence);
+        finishNight.SoundEffects.Should().BeEmpty();
         builder.GetCurrentInstruction()!.InstructionId.Should().Be(finishNight.InstructionId);
         session.GetCurrentPhase().Should().Be(GamePhase.Dawn);
         session.TurnNumber.Should().Be(turn);

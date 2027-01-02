@@ -20,6 +20,31 @@ namespace Werewolves.Client.Tests.Components;
 public sealed class LandingNavigationBunitTests
 {
 	[Fact]
+	public void HostControls_AreOnlyAvailableOnLanding()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var cut = context.RenderModeratorComponent<Routes>(parameters => parameters
+			.Add(component => component.LandingFooter, "<output></output>"));
+
+		cut.FindAll("output").Should().ContainSingle();
+		cut.Find(TestId(ModeratorUiTestIds.LandingNewGameButton)).Click();
+		cut.FindAll("output").Should().BeEmpty();
+		cut.Find(TestId(ModeratorUiTestIds.LobbyRosterBack)).Click();
+		cut.FindAll("output").Should().ContainSingle();
+	}
+
+	[Fact]
+	public void ExplicitPreparedLobby_OpensTheRosterWithoutLanding()
+	{
+		using var context = new ModeratorComponentTestContext();
+		var cut = context.RenderModeratorComponent<Routes>(parameters => parameters
+			.Add(component => component.OpenPreparedSession, true));
+
+		cut.FindAll(TestId(ModeratorUiTestIds.LandingShell)).Should().BeEmpty();
+		cut.FindAll(TestId(ModeratorUiTestIds.LobbyRosterBack)).Should().ContainSingle();
+	}
+
+	[Fact]
 	public void EmptyRecovery_RendersLandingBeforeAnyLobbySurface()
 	{
 		using var context = new ModeratorComponentTestContext();

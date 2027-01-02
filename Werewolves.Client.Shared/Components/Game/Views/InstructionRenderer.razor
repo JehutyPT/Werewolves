@@ -31,6 +31,8 @@
 			</button>
 		}
 
+		@AudioControls
+
 		if (_presentation.HasPrivateGuidance)
 		{
 			var privateExpanded = IsExpanded(InstructionSection.Private);
@@ -43,7 +45,7 @@
 					@onclick="() => Toggle(InstructionSection.Private)">
 				<span class="ww-label">@ClientStrings.Dashboard_ModeratorLabel</span>
 				<span class="@InstructionTextClass(InstructionSection.Private, privateExpanded)">
-					@InstructionText(Instruction!.PrivateInstruction, privateExpanded)
+					@InstructionText(AudioGuidance ?? Instruction!.PrivateInstruction, privateExpanded)
 				</span>
 				@if (!privateExpanded)
 				{
@@ -69,7 +71,7 @@
 				break;
 			case InstructionResponseSurface.SelectOptions:
 				var selectOptionsInstruction = (SelectOptionsInstruction)Instruction!;
-				<SelectOptionsView Instruction="selectOptionsInstruction" OnResponse="OnResponse" />
+				<SelectOptionsView Instruction="selectOptionsInstruction" OnResponse="OnResponse" ActionReminder="ActionReminder" />
 				break;
 			case InstructionResponseSurface.AssignRoles:
 				var assignRolesInstruction = (AssignRolesInstruction)Instruction!;
@@ -82,11 +84,7 @@
 @if (ShouldRenderDashboardActionZone)
 {
 	<footer class="ww-dashboard-action-zone" data-testid="@ModeratorUiTestIds.DashboardActionZone">
-		@if (AudioControls is not null)
-		{
-			@AudioControls
-		}
-
+		@ActionReminder
 		@if (_presentation.HasInstruction)
 		{
 			switch (_presentation.ResponseSurface)
@@ -118,10 +116,16 @@
 	public EventCallback<ModeratorResponse> OnResponse { get; set; }
 
 	[Parameter]
+	public RenderFragment? ActionReminder { get; set; }
+
+	[Parameter]
 	public IReadOnlyList<DashboardRosterEntry> Roster { get; set; } = [];
 
 	[Parameter]
 	public RenderFragment? AudioControls { get; set; }
+
+	[Parameter]
+	public string? AudioGuidance { get; set; }
 
 	protected override void OnParametersSet()
 	{
@@ -138,7 +142,6 @@
 		_presentation.HasInstruction ? _transitionVersion : null;
 
 	private bool ShouldRenderDashboardActionZone =>
-		AudioControls is not null ||
 		_presentation.ResponseSurface is
 			InstructionResponseSurface.Confirmation or
 			InstructionResponseSurface.Unavailable;

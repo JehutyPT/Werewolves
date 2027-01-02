@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the private Werewolves %i preview every five minutes
+
+[Timer]
+OnActiveSec=5min
+OnUnitInactiveSec=5min
+AccuracySec=15s
+RandomizedDelaySec=15s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Domador de Ursos</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 312h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 471.9h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 164) scale(0.9)" fill="#153f39">
+    <path d="M50 20Q40 19 32 23C17 3 0 24 14 38L9 58 13 57 11 67 22 78 21 73Q32 92 50 91Z"/>
+    <path fill="#fff" d="M19 32Q12 21 23 22L28 26ZM24 45Q32 40 38 47L31 50Z"/>
+    <g transform="translate(100 0) scale(-1 1)"><path d="M50 20Q40 19 32 23C17 3 0 24 14 38L9 58 13 57 11 67 22 78 21 73Q32 92 50 91Z"/><path fill="#fff" d="M19 32Q12 21 23 22L28 26ZM24 45Q32 40 38 47L31 50Z"/></g>
+    <path fill="#fff" d="M50 48Q40 47 32 63C27 74 40 84 50 84S73 74 68 63Q60 47 50 48Z"/>
+    <path d="M38 60Q50 55 62 60L53 69 52 73 60 76Q54 79 50 76 46 79 40 76L48 73 47 69Z"/>
+    <g transform="translate(50 30) scale(0.8)"><path fill="#b57937" d="M0-11 2.8-2.8 10 0 2.8 2.8 0 11-2.8 2.8-10 0-2.8-2.8Z"/></g>
+  </g>
+  <g font-family="Georgia, serif" font-size="49.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="174" textLength="229.8" lengthAdjust="spacingAndGlyphs">Domador</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="49.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="226.3" textLength="208.5" lengthAdjust="spacingAndGlyphs">de Ursos</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="277.4" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="277.4" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="377.4" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="433.1" textLength="358.8" lengthAdjust="spacingAndGlyphs">Na primeira noite, abre</text>
+    <text x="120" y="476.1" textLength="288.3" lengthAdjust="spacingAndGlyphs">os olhos quando o</text>
+    <text x="120" y="519.1" textLength="419.5" lengthAdjust="spacingAndGlyphs">Moderador te chamar. Não</text>
+    <text x="120" y="562.1" textLength="294.1" lengthAdjust="spacingAndGlyphs">escolhes ninguém.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="625.1" textLength="331.3" lengthAdjust="spacingAndGlyphs">Ao amanhecer, se o</text>
+    <text x="120" y="668.1" textLength="405.7" lengthAdjust="spacingAndGlyphs">Moderador rosnar como</text>
+    <text x="120" y="711.1" textLength="417.4" lengthAdjust="spacingAndGlyphs">um urso, pelo menos um</text>
+    <text x="120" y="754.1" textLength="395.9" lengthAdjust="spacingAndGlyphs">dos teus vizinhos vivos</text>
+    <text x="120" y="797.1" textLength="326.1" lengthAdjust="spacingAndGlyphs">age com a Alcateia.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="244.9" textLength="435.4" lengthAdjust="spacingAndGlyphs">Quem são os vizinhos?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="300.7" textLength="425.4" lengthAdjust="spacingAndGlyphs">São as pessoas vivas mais</text>
+    <text x="680" y="343.7" textLength="452.9" lengthAdjust="spacingAndGlyphs">próximas, uma de cada lado.</text>
+    <text x="680" y="386.7" textLength="403.8" lengthAdjust="spacingAndGlyphs">Se alguém morrer, volta a</text>
+    <text x="680" y="429.7" textLength="425.5" lengthAdjust="spacingAndGlyphs">ver quem ficou ao teu lado.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="532.9" textLength="272.6" lengthAdjust="spacingAndGlyphs">Como ganha a</text>
+    <text x="680" y="576.4" textLength="258.8" lengthAdjust="spacingAndGlyphs">minha fação?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="632.1" textLength="405.9" lengthAdjust="spacingAndGlyphs">A Aldeia vence quando só</text>
+    <text x="680" y="675.1" textLength="433.3" lengthAdjust="spacingAndGlyphs">restam em jogo pessoas da</text>
+    <text x="680" y="718.1" textLength="162.8" lengthAdjust="spacingAndGlyphs">sua fação.</text>
+  </g>
+</svg>

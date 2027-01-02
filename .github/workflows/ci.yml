@@ -5,38 +5,169 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Existing feature branch in this repository (run the workflow on main)
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
-  build-and-test:
-    runs-on: macos-26
-
-    steps:
+  cardinality:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    env:
+      PARTITION: cardinality
+    steps: &managed-steps
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: Select Xcode 26.4
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.4.1.app/Contents/Developer
-          xcodebuild -version
-          xcrun --sdk macosx --show-sdk-path
-          xcrun --sdk macosx --find actool
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
-      - name: Install MAUI workload
-        run: dotnet workload install maui --version 10.0.300.1
-
-      - name: Restore
-        run: dotnet restore Werewolves.sln
-
-      - name: Build app (maccatalyst)
-        run: dotnet build Werewolves.Client/Werewolves.UI.MobileClient.csproj -f net10.0-maccatalyst --no-restore
+      - name: Ensure xmllint is available for change checks
+        run: |
+          if ! command -v xmllint >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libxml2-utils
+          fi
 
       - name: Verify the proposed changes and run managed tests
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: docs/agents/scripts/verify.sh "$BASE_SHA"
+        run: docs/agents/scripts/verify.sh "$BASE_SHA" "$PARTITION"
+
+      - name: Build the WebAssembly client
+        if: github.event_name == 'pull_request' && env.PARTITION == 'cardinality'
+        run: dotnet build Werewolves.Client.Web/Werewolves.Client.Web.csproj -c Release -p:PreviewAudioDirectory=
+
+  remaining:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    env:
+      PARTITION: remaining
+    steps: *managed-steps
+
+  # Branch protection requires this exact name. A skipped job can count as passing.
+  build-and-test:
+    needs: [cardinality, remaining]
+    if: always() && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require both managed partitions
+        env:
+          CARDINALITY: ${{ needs.cardinality.result }}
+          REMAINING: ${{ needs.remaining.result }}
+        run: |
+          echo "cardinality=$CARDINALITY remaining=$REMAINING"
+          test "$CARDINALITY" = success && test "$REMAINING" = success
+
+  preview-tests:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s deploy -v
+
+  select-preview:
+    needs: [build-and-test, preview-tests]
+    if: >-
+      !cancelled() && github.repository == 'JehutyPT/Werewolves' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      ((github.event_name == 'push' && needs.build-and-test.result == 'success' &&
+        needs.preview-tests.result == 'success') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    outputs:
+      channel: ${{ steps.select.outputs.channel }}
+      sha: ${{ steps.select.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_BRANCH: ${{ inputs.branch }}
+        run: python3 -IB deploy/publish.py select
+
+  build-preview:
+    needs: select-preview
+    if: ${{ !cancelled() && needs.select-preview.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      release-id: ${{ steps.package.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: trusted
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ needs.select-preview.outputs.sha }}
+          path: source
+      - name: Publish the exact snapshot without credentials, local audio or access to the packager
+        env:
+          CHANNEL: ${{ needs.select-preview.outputs.channel }}
+          REVISION: ${{ needs.select-preview.outputs.sha }}
+        run: |
+          test "$(git -C source rev-parse HEAD)" = "$REVISION"
+          mkdir "$RUNNER_TEMP/preview"
+          docker run --rm --cap-drop=ALL --security-opt=no-new-privileges \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -e DOTNET_CLI_HOME=/tmp -e DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+            -v "$GITHUB_WORKSPACE/source:/src" -v "$RUNNER_TEMP/preview:/out" -w /src \
+            mcr.microsoft.com/dotnet/sdk:10.0.300@sha256:c0790639332692a0d56cdd81ed581cfd24d040d9839764c138994866df89a3b6 \
+            dotnet publish Werewolves.Client.Web/Werewolves.Client.Web.csproj -c Release -o /out \
+              "-p:PreviewRevision=${REVISION:0:12}" "-p:PreviewChannel=$CHANNEL" -p:PreviewAudioDirectory=
+      - name: Validate and encrypt before uploading
+        id: package
+        env:
+          PREVIEW_RECIPIENT: ${{ vars.PREVIEW_RECIPIENT }}
+          PREVIEW_BRANCH: ${{ inputs.branch }}
+          PREVIEW_SHA: ${{ needs.select-preview.outputs.sha }}
+        run: |
+          python3 -IB trusted/deploy/publish.py seal "$RUNNER_TEMP/preview/wwwroot" \
+            "$RUNNER_TEMP/payload-$GITHUB_RUN_ATTEMPT.cms"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/payload-${{ github.run_attempt }}.cms
+          if-no-files-found: error
+          archive: false
+          retention-days: 1
+
+  publish-preview:
+    needs: [select-preview, build-preview]
+    if: ${{ !cancelled() && needs.select-preview.result == 'success' && needs.build-preview.result == 'success' }}
+    # The Pi checks this exact successful job in GitHub's run-attempt record.
+    # Its ID commits to the source selection, run and encrypted bytes.
+    name: Publish ${{ needs.select-preview.outputs.channel }} ${{ needs.build-preview.outputs.release-id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: preview-delivery
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: payload-${{ github.run_attempt }}.cms
+          path: ${{ runner.temp }}/sealed
+          skip-decompress: true
+          digest-mismatch: error
+      - name: Verify the release ID and atomically publish the selected encrypted channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_BRANCH: ${{ inputs.branch }}
+          PREVIEW_SHA: ${{ needs.select-preview.outputs.sha }}
+          PREVIEW_RELEASE_ID: ${{ needs.build-preview.outputs.release-id }}
+        run: python3 -IB deploy/publish.py publish "$RUNNER_TEMP/sealed"

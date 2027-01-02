@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using FluentAssertions;
 using Werewolves.Core.GameLogic.RolePowers;
 using Werewolves.Core.GameLogic.Services;
@@ -121,8 +122,11 @@ public sealed class BearTamerRoleTests : DiagnosticTestBase
 		MarkTestCompleted();
 	}
 
-	[Fact]
-	public void DawnGrowl_RecoveryIgnoresPresentationChangesAndDoesNotReplayCommittedFact()
+	[Theory]
+	[InlineData(null)]
+	[InlineData(SoundEffectsEnum.WolfHowl)]
+	public void DawnGrowl_RecoveryIgnoresPresentationChangesAndDoesNotReplayCommittedFact(
+		SoundEffectsEnum? replacement)
 	{
 		var builder = CreateBuilder()
 			.WithPlayers(5)
@@ -157,6 +161,12 @@ public sealed class BearTamerRoleTests : DiagnosticTestBase
 				changedPrivateInstruction,
 				soundEffects: null)
 			.Serialize();
+		if (replacement is { } effect)
+		{
+			var payload = JsonNode.Parse(changedSnapshot)!;
+			payload["PendingInstruction"]![nameof(ModeratorInstruction.SoundEffects)] = new JsonArray(effect.ToString());
+			changedSnapshot = payload.ToJsonString();
+		}
 
 		var recoveredService = new GameService();
 		var recoveredGameId = recoveredService.RehydrateSession(

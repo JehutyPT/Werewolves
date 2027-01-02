@@ -14,6 +14,7 @@
 @if (_currentStep == LobbyStep.Landing)
 {
 	<LandingPage CanContinue="Game.HasActiveSession"
+				 Footer="LandingFooter"
 				 RecoveryReadFailed="Game.RecoveryReadFailed"
 				 OnRetryRecovery="Game.RetryRecovery"
 				 HasUnsavedProgress="@(Game.SaveFailure is not null)"
@@ -64,6 +65,9 @@ else
 @using Werewolves.Client.Services
 
 @code {
+	[Parameter] public RenderFragment? LandingFooter { get; set; }
+	[Parameter] public bool OpenPreparedSession { get; set; }
+
 	private LobbyStep _currentStep = LobbyStep.Landing;
 	private GameResult? _gameResult;
 	private VictoryCheckWindow? _victoryCheckWindow;
@@ -92,7 +96,10 @@ else
 	{
 		Game.StateChanged += HandleGameStateChanged;
 		RefreshRecentSetups();
-		MoveTo(LobbyStep.Landing);
+		if (OpenPreparedSession)
+			MoveToInitialStep();
+		else
+			MoveTo(LobbyStep.Landing);
 	}
 
 	private void MoveToInitialStep()

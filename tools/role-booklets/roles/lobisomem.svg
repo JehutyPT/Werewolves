@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Lobisomem</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 306h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 474.6h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 180.5) scale(0.9)" fill="#153f39">
+    <path d="M50 94 43 90 34 82 25 80 28 77 15 71 21 70 9 62 12 55 5 58 14 41 8 12 22 17 34 27 44 22 43 26 50 23 57 26 56 22 66 27 78 17 92 12 86 41 95 58 88 55 91 62 79 70 85 71 72 77 75 80 66 82 57 90Z"/>
+    <path fill="#fff" d="M15 20 30 31 20 39 22 33 18 34ZM14 56 21 47 36 50 43 58 39 56 45 74 49 79 49 86 41 83 30 71 23 69 26 67 15 62 23 62 20 57 28 60 37 69 30 57 24 54 32 55 23 51Z"/>
+    <path fill="#fff" d="M32 40 42 46 46 55 43 41 48 47 48 34 45 39 39 32 41 42ZM25 28 18 24 21 30Z"/>
+    <path fill="#b57937" d="M26 44 39 47Q35 53 26 44Z"/>
+    <g transform="translate(100 0) scale(-1 1)"><path fill="#fff" d="M15 20 30 31 20 39 22 33 18 34ZM14 56 21 47 36 50 43 58 39 56 45 74 49 79 49 86 41 83 30 71 23 69 26 67 15 62 23 62 20 57 28 60 37 69 30 57 24 54 32 55 23 51Z"/><path fill="#fff" d="M32 40 42 46 46 55 43 41 48 47 48 34 45 39 39 32 41 42ZM25 28 18 24 21 30Z"/><path fill="#b57937" d="M26 44 39 47Q35 53 26 44Z"/></g>
+    <path fill="#fff" d="M50 51 53 63 59 75 50 81 41 75 47 63Z"/>
+    <path d="M43 73 46 71H54L57 73 50 80Z"/>
+    <path fill="#b57937" transform="translate(50 11) scale(0.83)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="218.2" textLength="324.9" lengthAdjust="spacingAndGlyphs">Lobisomem</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="271.4" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="271.4" textLength="121.8" lengthAdjust="spacingAndGlyphs">Alcateia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="381.4" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="437.2" textLength="456.9" lengthAdjust="spacingAndGlyphs">À noite, quando o Moderador</text>
+    <text x="120" y="480.2" textLength="376.4" lengthAdjust="spacingAndGlyphs">acordar os Lobisomens,</text>
+    <text x="120" y="523.2" textLength="323.5" lengthAdjust="spacingAndGlyphs">apontem em silêncio</text>
+    <text x="120" y="566.2" textLength="396" lengthAdjust="spacingAndGlyphs">para uma vítima viva fora</text>
+    <text x="120" y="609.2" textLength="182.4" lengthAdjust="spacingAndGlyphs">da Alcateia.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="672.1" textLength="380.3" lengthAdjust="spacingAndGlyphs">Cheguem a acordo. Se</text>
+    <text x="120" y="715.1" textLength="339" lengthAdjust="spacingAndGlyphs">fores o último Lobo,</text>
+    <text x="120" y="758.1" textLength="203.9" lengthAdjust="spacingAndGlyphs">escolhes tu.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="151.2" textLength="444.5" lengthAdjust="spacingAndGlyphs">E se me perguntarem o</text>
+    <text x="680" y="194.7" textLength="169.9" lengthAdjust="spacingAndGlyphs">que sou?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="250.4" textLength="326.8" lengthAdjust="spacingAndGlyphs">Podes fazer bluff. Se</text>
+    <text x="680" y="293.4" textLength="409.8" lengthAdjust="spacingAndGlyphs">disseres que és a vidente,</text>
+    <text x="680" y="336.4" textLength="407.8" lengthAdjust="spacingAndGlyphs">podem perguntar-te quem</text>
+    <text x="680" y="379.4" textLength="313.7" lengthAdjust="spacingAndGlyphs">investigaste e o que</text>
+    <text x="680" y="422.4" textLength="190.2" lengthAdjust="spacingAndGlyphs">descobriste.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="540.7" textLength="407.6" lengthAdjust="spacingAndGlyphs">Como ganha a minha</text>
+    <text x="680" y="584.1" textLength="123.8" lengthAdjust="spacingAndGlyphs">fação?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="639.9" textLength="382.3" lengthAdjust="spacingAndGlyphs">A Alcateia vence se ficar</text>
+    <text x="680" y="682.9" textLength="411.8" lengthAdjust="spacingAndGlyphs">sozinha. Se só enfrentar a</text>
+    <text x="680" y="725.9" textLength="454.9" lengthAdjust="spacingAndGlyphs">Aldeia, basta ter tantos votos</text>
+    <text x="680" y="768.9" textLength="396" lengthAdjust="spacingAndGlyphs">como ela ou mais. Ignora</text>
+    <text x="680" y="811.9" textLength="368.6" lengthAdjust="spacingAndGlyphs">mudanças temporárias.</text>
+  </g>
+</svg>

@@ -264,7 +264,7 @@ internal sealed class StutteringJudgeRole
 			}
 
 			if (session.TurnNumber != 1 ||
-			    HasEstablishedSignal(session))
+			    GetJudgeWithEstablishedSignal(session) != null)
 			{
 				return HookListenerActionResult.Skip();
 			}
@@ -291,7 +291,7 @@ internal sealed class StutteringJudgeRole
 					: ExecuteCore(session, input);
 			}
 
-			if (!HasEstablishedSignal(session))
+			if (GetJudgeWithEstablishedSignal(session) == null)
 			{
 				return HookListenerActionResult.Skip();
 			}
@@ -501,7 +501,7 @@ internal sealed class StutteringJudgeRole
 			return instruction.AffectedPlayerIds == null &&
 			       session.TurnNumber == 1 &&
 			       GetLivingHolderIds(session).Count > 0 &&
-			       !HasEstablishedSignal(session);
+			       GetJudgeWithEstablishedSignal(session) == null;
 		}
 
 		return instruction.PublicAnnouncement == GameStrings.RoleWakesUp.Format(GameStrings.ActorRoleName) ||
@@ -560,7 +560,7 @@ internal sealed class StutteringJudgeRole
 		    instruction.AffectedPlayerIds != null ||
 		    GetLivingHolderIds(session).Count == 0 ||
 		    session.TurnNumber != 1 ||
-		    HasEstablishedSignal(session))
+		    GetJudgeWithEstablishedSignal(session) != null)
 		{
 			throw new InvalidOperationException(
 				"The Stuttering Judge wake instruction has invalid workflow context.");
@@ -678,7 +678,7 @@ internal sealed class StutteringJudgeRole
 		ModeratorResponse input,
 		RecoverableWait<StutteringJudgeRoleState, ConfirmationInstruction>
 			voteConductWait) =>
-		IsSignalOpportunityAvailable(session)
+		GetSignalOpportunityPlayerId(session, _availabilityGateway) != null
 			? voteConductWait.Execute(session, input)
 			: HookListenerActionResult.Complete(
 				StutteringJudgeRoleState.DayComplete);
@@ -813,7 +813,7 @@ internal sealed class StutteringJudgeRole
 	{
 		if (TryResolveBorrowedDayExecution(session, out var borrowedExecution))
 		{
-			if (!IsSignalOpportunityAvailable(session, borrowedExecution))
+			if (!IsSignalOpportunityAvailable(session, borrowedExecution, _availabilityGateway))
 			{
 				throw new InvalidOperationException(
 					"The Actor borrowed Stuttering Judge signal opportunity is no longer available.");
@@ -836,7 +836,7 @@ internal sealed class StutteringJudgeRole
 		var judge = GetAliveRolePlayers(session)?.SingleOrDefault()
 			?? throw new InvalidOperationException(
 				"No living Stuttering Judge is available for signal observation.");
-		if (!IsSignalOpportunityAvailable(session, judge))
+		if (!IsSignalOpportunityAvailable(session, judge, _availabilityGateway))
 		{
 			throw new InvalidOperationException(
 				"The Stuttering Judge signal opportunity is no longer available.");
@@ -927,20 +927,44 @@ internal sealed class StutteringJudgeRole
 		return selectedOptionId;
 	}
 
-	private bool IsSignalOpportunityAvailable(GameSession session)
+	internal static Guid? GetPendingSignalPlayerId(
+		GameSession session,
+		RolePowerAvailabilityGateway availabilityGateway)
+	{
+		if (session.Execution.PendingInstruction?.Semantic is not (
+			    ModeratorInstructionSemantic.StartDayDebate or
+			    ModeratorInstructionSemantic.ConductDayVote or
+			    ModeratorInstructionSemantic.ObserveStutteringJudgeSignal) ||
+		    !DayPhaseHandlers.CanConductVote(session) ||
+		    GameSessionQueries.GetCurrentDayVoteOutcome(session) != null)
+		{
+			return null;
+		}
+
+		return GetSignalOpportunityPlayerId(session, availabilityGateway);
+	}
+
+	private static Guid? GetSignalOpportunityPlayerId(
+		GameSession session,
+		RolePowerAvailabilityGateway availabilityGateway)
 	{
 		if (TryResolveBorrowedDayExecution(session, out var borrowedExecution))
 		{
-			return IsSignalOpportunityAvailable(session, borrowedExecution);
+			return IsSignalOpportunityAvailable(session, borrowedExecution, availabilityGateway)
+				? borrowedExecution.Actor.Id
+				: null;
 		}
 
-		var judge = GetAliveRolePlayers(session)?.SingleOrDefault();
-		return judge != null && IsSignalOpportunityAvailable(session, judge);
+		var judge = GetJudgeWithEstablishedSignal(session);
+		return judge != null && IsSignalOpportunityAvailable(session, judge, availabilityGateway)
+			? judge.Id
+			: null;
 	}
 
-	private bool IsSignalOpportunityAvailable(
+	private static bool IsSignalOpportunityAvailable(
 		GameSession session,
-		IPlayer judge)
+		IPlayer judge,
+		RolePowerAvailabilityGateway availabilityGateway)
 	{
 		var instance = RolePowerInstance.CreateCurrent(
 			session,
@@ -953,7 +977,7 @@ internal sealed class StutteringJudgeRole
 		{
 			return false;
 		}
-		return _availabilityGateway.Evaluate(
+		return availabilityGateway.Evaluate(
 				new RolePowerAttempt(
 					session,
 					judge,
@@ -966,9 +990,10 @@ internal sealed class StutteringJudgeRole
 			.AvailabilityResult.IsAvailable;
 	}
 
-	private bool IsSignalOpportunityAvailable(
+	private static bool IsSignalOpportunityAvailable(
 		GameSession session,
-		ActorBorrowedRolePowerUse execution)
+		ActorBorrowedRolePowerUse execution,
+		RolePowerAvailabilityGateway availabilityGateway)
 	{
 		var resourceIdentity = CreateResourceIdentity(execution);
 		if (GameSessionQueries
@@ -982,7 +1007,7 @@ internal sealed class StutteringJudgeRole
 			return false;
 		}
 
-		return _availabilityGateway.Evaluate(
+		return availabilityGateway.Evaluate(
 				execution.CreateAttempt(
 					ConsecutiveVoteResourceId))
 			.AvailabilityResult.IsAvailable;
@@ -1086,13 +1111,16 @@ internal sealed class StutteringJudgeRole
 		}
 	}
 
-	private bool HasEstablishedSignal(GameSession session)
+	private static IPlayer? GetJudgeWithEstablishedSignal(GameSession session)
 	{
-		var judge = GetAliveRolePlayers(session)?.SingleOrDefault();
-		return judge is not null &&
-		       GameSessionQueries.HasStutteringJudgeSignalBeenEstablished(
-			       session,
-			       judge.Id);
+		var judge = session.GetPlayers()
+			.WithRole(MainRoleType.StutteringJudge)
+			.WithHealth(PlayerHealth.Alive)
+			.SingleOrDefault();
+		return judge != null &&
+		       GameSessionQueries.HasStutteringJudgeSignalBeenEstablished(session, judge.Id)
+			? judge
+			: null;
 	}
 
 	/// <summary>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Vidente</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 327.5h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 517.6h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 202) scale(0.9)" fill="#153f39">
+    <path d="M3 51Q20 21 50 26L50 34Q30 29 11 51Q30 71 50 68V76Q24 78 3 51ZM10 42 4 29 17 35ZM20 32 13 17 28 28ZM33 24 29 7 40 23ZM12 63 6 76 20 69ZM23 72 17 86 31 76ZM34 78 32 92 41 79Z"/>
+    <g transform="translate(100 0) scale(-1 1)"><path d="M3 51Q20 21 50 26L50 34Q30 29 11 51Q30 71 50 68V76Q24 78 3 51ZM10 42 4 29 17 35ZM20 32 13 17 28 28ZM33 24 29 7 40 23ZM12 63 6 76 20 69ZM23 72 17 86 31 76ZM34 78 32 92 41 79Z"/></g>
+    <path d="M30 50A20 20 0 1 0 70 50A20 20 0 1 0 30 50ZM18 47Q29 36 38 35L30 39ZM82 47Q71 36 62 35L70 39Z"/>
+    <path fill="#fff" d="M50 34A16 16 0 1 0 50 66A16 16 0 1 0 50 34Z"/>
+    <path d="M50 38A12 12 0 1 0 50 62A12 12 0 1 0 50 38Z"/>
+    <path fill="#fff" d="M47 40A4 4 0 1 0 47 48A4 4 0 1 0 47 40Z"/>
+    <path fill="#b57937" transform="translate(50 13) scale(1.08)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+    <path fill="#b57937" transform="translate(50 87) scale(0.95)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="239.7" textLength="212.5" lengthAdjust="spacingAndGlyphs">Vidente</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="292.9" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="292.9" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="402.9" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="458.7" textLength="392.1" lengthAdjust="spacingAndGlyphs">Descobre se alguém age</text>
+    <text x="120" y="501.7" textLength="368.6" lengthAdjust="spacingAndGlyphs">com a Alcateia. À noite,</text>
+    <text x="120" y="544.7" textLength="366.7" lengthAdjust="spacingAndGlyphs">quando o Moderador te</text>
+    <text x="120" y="587.7" textLength="415.7" lengthAdjust="spacingAndGlyphs">acordar, aponta para outro</text>
+    <text x="120" y="630.7" textLength="200" lengthAdjust="spacingAndGlyphs">jogador vivo.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="693.6" textLength="456.7" lengthAdjust="spacingAndGlyphs">Polegar para cima significa</text>
+    <text x="120" y="736.6" textLength="350.9" lengthAdjust="spacingAndGlyphs">sim. Para baixo, não.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="194.2" textLength="401.7" lengthAdjust="spacingAndGlyphs">E se eu descobrir um</text>
+    <text x="680" y="237.7" textLength="118.7" lengthAdjust="spacingAndGlyphs">Lobo?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="293.4" textLength="423.5" lengthAdjust="spacingAndGlyphs">De dia, podes contar o que</text>
+    <text x="680" y="336.4" textLength="390.2" lengthAdjust="spacingAndGlyphs">descobriste ou guardar o</text>
+    <text x="680" y="379.4" textLength="456.8" lengthAdjust="spacingAndGlyphs">segredo. Tu decides se dizes</text>
+    <text x="680" y="422.4" textLength="386.3" lengthAdjust="spacingAndGlyphs">que és a vidente (só não</text>
+    <text x="680" y="465.4" textLength="411.7" lengthAdjust="spacingAndGlyphs">podes revelar a tua carta).</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="583.7" textLength="407.6" lengthAdjust="spacingAndGlyphs">Como ganha a minha</text>
+    <text x="680" y="627.1" textLength="123.8" lengthAdjust="spacingAndGlyphs">fação?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="682.9" textLength="405.9" lengthAdjust="spacingAndGlyphs">A Aldeia vence quando só</text>
+    <text x="680" y="725.9" textLength="433.3" lengthAdjust="spacingAndGlyphs">restam em jogo pessoas da</text>
+    <text x="680" y="768.9" textLength="162.8" lengthAdjust="spacingAndGlyphs">sua fação.</text>
+  </g>
+</svg>

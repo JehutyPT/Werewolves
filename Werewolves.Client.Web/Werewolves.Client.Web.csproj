@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- JSExport exposes the evaluator to the worker. Recovery DTOs need JSON metadata. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TrimMode>partial</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
+    <PreviewRevision Condition="'$(PreviewRevision)' == ''">local</PreviewRevision>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Resources/WebStrings.resx">
+      <StronglyTypedClassName>WebStrings</StronglyTypedClassName>
+      <StronglyTypedNamespace>Werewolves.Client.Web.Resources</StronglyTypedNamespace>
+      <StronglyTypedFileName>$(IntermediateOutputPath)WebStrings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>C#</StronglyTypedLanguage>
+    </EmbeddedResource>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <ProjectReference Include="..\Werewolves.Client.Shared\Werewolves.Client.Shared.csproj" />
+    <AssemblyMetadata Include="PreviewRevision" Value="$(PreviewRevision)" />
+    <!-- System.Text.Json uses ImmutableHashSet.CreateRange for pending player choices. -->
+    <TrimmerRootDescriptor Include="..\Werewolves.Client\TrimmerRoots.xml" />
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
+
+  <!-- Select install assets before the SDK hashes the offline inventory. Keep the same URLs on each origin. -->
+  <ItemGroup Condition="'$(PreviewChannel)' == 'feature'">
+    <AssemblyMetadata Include="PreviewChannel" Value="feature" />
+    <Content Remove="wwwroot/index.html;wwwroot/manifest.webmanifest;wwwroot/icon.svg;wwwroot/icon-*.png" />
+    <Content Include="Feature/manifest.webmanifest;Feature/icon.svg;Feature/icon-*.png" Link="wwwroot/%(Filename)%(Extension)" />
+    <Content Include="$(IntermediateOutputPath)feature/index.html" Link="wwwroot/index.html" />
+  </ItemGroup>
+
+  <Target Name="PrepareFeaturePage" BeforeTargets="PrepareForBuild" Condition="'$(PreviewChannel)' == 'feature'">
+    <WriteLinesToFile File="$(IntermediateOutputPath)feature/index.html" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="$([MSBuild]::Escape($([System.IO.File]::ReadAllText('wwwroot/index.html').Replace('&lt;/title&gt;', ' · Testes&lt;/title&gt;'))))" />
+  </Target>
+
+  <ItemGroup Condition="'$(PreviewAudioDirectory)' != ''">
+    <Content Include="$(PreviewAudioDirectory)/night.wav" Condition="Exists('$(PreviewAudioDirectory)/night.wav')" Link="wwwroot/Audio/night.wav" />
+    <Content Include="$(PreviewAudioDirectory)/wolf-howl.mp3" Condition="Exists('$(PreviewAudioDirectory)/wolf-howl.mp3')" Link="wwwroot/Audio/wolf-howl.mp3" />
+    <Content Include="$(PreviewAudioDirectory)/bear-growl.mp3" Condition="Exists('$(PreviewAudioDirectory)/bear-growl.mp3')" Link="wwwroot/Audio/bear-growl.mp3" />
+  </ItemGroup>
+</Project>

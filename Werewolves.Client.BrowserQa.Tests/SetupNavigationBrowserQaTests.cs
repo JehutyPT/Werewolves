@@ -64,6 +64,51 @@ public sealed class SetupNavigationBrowserQaTests : PlaywrightTest, IClassFixtur
 	}
 
 	[Fact]
+	public async Task Roster_DragReordersSeatsWithoutRemovingPlayersOrLosingTheDraft()
+	{
+		await using var browser = await Playwright.Chromium.LaunchAsync();
+		var page = await OpenRosterAsync(browser);
+		await BrowserQaPage.SetWideViewportAsync(page);
+		var draft = page.GetByRole(AriaRole.Textbox);
+		await draft.FillAsync("Filipe");
+		await draft.PressAsync("Enter");
+		var rows = page.GetByRole(AriaRole.Listitem);
+		await Expect(rows).ToHaveCountAsync(6);
+		await draft.FillAsync("Gabriela");
+
+		var names = rows.Locator(".ww-player-name");
+		var grips = rows.Locator(".ww-roster-grip");
+		await Expect(grips.First).ToBeVisibleAsync();
+		await grips.First.DragToAsync(rows.Last.GetByTitle(ClientStrings.LobbyRoster_RemoveTitle));
+		await Expect(names).ToHaveTextAsync(["Bruno", "Catarina", "Diana", "Eduardo", "Filipe", "Ana"]);
+		await Expect(rows.Locator(".ww-seat-number")).ToHaveTextAsync(["11", "12", "13", "14", "15", "21"]);
+		await Expect(draft).ToHaveValueAsync("Gabriela");
+
+		await grips.Last.DragToAsync(rows.Nth(1));
+		await Expect(names).ToHaveTextAsync(["Bruno", "Ana", "Catarina", "Diana", "Eduardo", "Filipe"]);
+		await Expect(draft).ToHaveValueAsync("Gabriela");
+	}
+
+	[Fact]
+	public async Task Roster_EscapeCancelsDragAndLeavesMoveButtonsUsable()
+	{
+		await using var browser = await Playwright.Chromium.LaunchAsync();
+		var page = await OpenRosterAsync(browser);
+		await BrowserQaPage.SetWideViewportAsync(page);
+		var rows = page.GetByRole(AriaRole.Listitem);
+		var grip = rows.First.Locator(".ww-roster-grip");
+		await Expect(grip).ToBeVisibleAsync();
+		await grip.HoverAsync();
+		await page.Mouse.DownAsync();
+		await rows.Last.HoverAsync();
+		await page.Keyboard.PressAsync("Escape");
+		await page.Mouse.UpAsync();
+
+		await rows.First.GetByTitle(ClientStrings.LobbyRoster_MoveDownTitle).ClickAsync();
+		await Expect(rows.Locator(".ww-player-name")).ToHaveTextAsync(["Bruno", "Ana", "Catarina", "Diana", "Eduardo"]);
+	}
+
+	[Fact]
 	public async Task ActorSetup_IncompleteSelectionLeavesLastCardVisibleAndSelectable()
 	{
 		await using var browser = await Playwright.Chromium.LaunchAsync();

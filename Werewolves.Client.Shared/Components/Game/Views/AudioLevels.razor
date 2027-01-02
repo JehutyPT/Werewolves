@@ -1,0 +1,29 @@
+@inject GameClientManager Game
+
+<div class="ww-audio-levels">
+	<label>
+		@ClientStrings.Dashboard_AudioMusic
+		<input type="range" min="0" max="100" aria-label="@ClientStrings.Dashboard_AudioMusic"
+			   @bind="_music" @bind:event="oninput" @bind:after="ApplyLevels" />
+		<span aria-hidden="true">@_music%</span>
+	</label>
+	<label>
+		@ClientStrings.Dashboard_AudioEffects
+		<input type="range" min="0" max="100" aria-label="@ClientStrings.Dashboard_AudioEffects"
+			   @bind="_effects" @bind:event="oninput" @bind:after="ApplyLevels" />
+		<span aria-hidden="true">@_effects%</span>
+	</label>
+</div>
+
+@code {
+	private int _music;
+	private int _effects;
+
+	protected override void OnInitialized()
+	{
+		_music = (int)Math.Round(Game.MusicVolume * 100);
+		_effects = (int)Math.Round(Game.EffectsVolume * 100);
+	}
+
+	private Task ApplyLevels() => Game.SetVolumesAsync(_music / 100d, _effects / 100d);
+}

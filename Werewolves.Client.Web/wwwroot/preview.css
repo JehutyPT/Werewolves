@@ -1,0 +1,143 @@
+.preview-boot {
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: var(--ww-page-px);
+    text-align: center;
+}
+
+.preview-boot progress {
+    width: 9rem;
+    height: 6px;
+    accent-color: var(--ww-accent);
+}
+
+.preview-boot h1, .preview-boot p, .preview-footer p {
+    margin: 0;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    z-index: 99;
+    inset: auto 0 0;
+    background: var(--ww-surface-hi);
+    padding: var(--ww-page-px);
+}
+
+.preview-footer {
+    max-width: 52rem;
+    padding-top: 6px;
+    border-top: 1px solid var(--ww-border-neutral);
+    font-size: 13px;
+    color: var(--ww-text-dim);
+}
+
+.preview-footer summary {
+    padding-block: 14px;
+    color: var(--ww-text);
+    font-size: 15px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.preview-footer nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 8px;
+    padding-block: 12px;
+}
+
+.preview-footer nav a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 8px;
+    border-radius: var(--ww-radius-sm);
+    background: var(--ww-surface-hi);
+    text-decoration: none;
+}
+
+.preview-version, .rehearsal {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+}
+
+.preview-version code {
+    color: var(--ww-text);
+    overflow-wrap: anywhere;
+}
+
+.preview-feature {
+    display: inline-block;
+    margin-inline-end: 6px;
+    padding: 3px 7px;
+    border-radius: var(--ww-radius-sm);
+    color: var(--ww-bg);
+    background: var(--ww-faction-ambiguous);
+}
+
+.preview-footer p {
+    line-height: 1.5;
+    max-width: 34em;
+}
+
+.preview-footer p + p { margin-top: 10px; }
+.preview-footer .preview-warning {
+    padding-block: 10px;
+    color: var(--ww-faction-ambiguous);
+}
+.preview-footer .preview-status { color: var(--ww-text); }
+.preview-link, .preview-footer a, .rehearsal a, #blazor-error-ui a {
+    color: var(--ww-accent);
+    font-weight: 650;
+}
+
+.preview-link {
+    min-height: 44px;
+    padding: 8px 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.preview-link:disabled { opacity: 0.6; }
+.preview-link.accent {
+    color: var(--ww-bg);
+    background: var(--ww-accent);
+    padding-inline: 14px;
+    border-radius: var(--ww-radius-sm);
+}
+
+.rehearsal {
+    --bar: 44px;
+    position: fixed;
+    z-index: 45;
+    inset: 0 0 auto;
+    min-height: var(--bar);
+    padding: env(safe-area-inset-top) var(--ww-page-px) 0;
+    background: var(--ww-surface-hi);
+    color: var(--ww-faction-ambiguous);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.rehearsal a { padding-block: 14px; }
+#app:has(.rehearsal) {
+    --offset: calc(44px + env(safe-area-inset-top));
+    padding-top: var(--offset);
+}
+.rehearsal ~ .ww-app-shell { min-height: calc(100dvh - var(--offset)); }
+.rehearsal ~ .ww-landing, .rehearsal ~ [data-production-dashboard] {
+    height: calc(100dvh - var(--offset));
+}
+.rehearsal ~ * .ww-lobby-header,
+.rehearsal ~ * .ww-dashboard-tabs--compact { top: var(--offset); }
+.rehearsal ~ [data-production-dashboard] .ww-dashboard-status-bar {
+    top: calc(var(--offset) + var(--ww-dashboard-tabs-height));
+}

@@ -47,7 +47,7 @@
 *   `ModeratorSessionAndLobbyServiceCollectionExtensions` in the shared RCL is the sole registration owner for `GameService`, `LobbySetupMetadata`, `LobbySetupState`, `LobbyEvaluationCoordinator`, and `GameClientManager`. Each host supplies the graph lifetime, its own `LobbySetupState` factory, and explicit audio, persistence, Lobby Evaluation, and clock dependencies. MAUI DEBUG seeding, Browser QA fixture seeding, and the blank bUnit Lobby remain host-owned factory choices.
 *   **Complete Lobby Exit attempt:** `GameClientManager.AttemptLobbyExit` owns ordinary setup validation, transactional implicit Role Lock-In acceptance, required Actor Setup Cards then Public Group Partition progression, exact-current evaluation authorization, and durable start. It uses the composed Lobby and evaluator and returns host-agnostic semantic outcomes. Role Selection renders the outcome; Routes maps required configuration or successful start to its destination. Pending evaluation accelerates fallback and returns without starting; evaluation completion only updates presentation. Prepared Browser QA and test Game Sessions use explicitly separate fixture access.
 *   Monolithic for v1 — audio, persistence, and session management live in one class. The seams for future decomposition are clear (audio, persistence, session) but splitting is deferred until complexity warrants it.
-*   **Audio:** Coordinates `IInstructionAudioPlayback`. The shared implementation maps Core sound effects and delegates stream loading/player creation to host adapters. The mobile host uses app-package audio files and `Plugin.Maui.Audio`; tests use no-op or fake services.
+*   **Audio:** Coordinates `IInstructionAudioPlayback`. The shared implementation maps Core cues to local files. Host adapters load streams and create separate players for a looping background track and manual effects. A missing recording leaves gameplay available. Ending the session clears playback. The mobile host uses app-package audio files and `Plugin.Maui.Audio`; tests use no-op or fake services.
 *   **Persistence:** `GameClientManager` requests the stable Game Session export through `GameService.SerializeSession`, wraps it in the client recovery envelope and writes it through `IGameSessionSaveStore`. Lobby Exit requires the first write to succeed before publishing the Game Session. During play, the Core commits a successful Moderator Response before the client tries to save it. A failed export or write leaves the accepted effects and next instruction intact. The mobile host injects `FileGameSessionSaveStore` rooted at `FileSystem.AppDataDirectory`. Shared UI tests and the browser QA host can inject in-memory or intentionally disabled storage.
 *   **Recent setups:** `IRecentSetupStore` is a second, independent store containing only ordered Player names, normalized Role counts, and capture times. `Werewolves.Client.Shared` owns the stateless recent-setup collection policy; store adapters retain capture-time acquisition through `TimeProvider` and persistence I/O, including filesystem access. A successful Lobby Exit captures through this seam only after the blocking start/recovery/publication boundary has completed, and that final capture is best-effort. Loading a recent setup reuses the existing atomic Lobby decision/persistence/publication boundary with fresh Player identities and no accepted artifacts; deletion commits the recent-setups store before the Landing row is removed. The native file store uses its own current-schema payload and atomic file, never the Game Session recovery slot.
 *   **Recoverable Lobby:** Every public recoverable Lobby operation is coordinated through `LobbySetupState.Decide(LobbyChange)`, its `Keep`/`Clear`/`Replace` persistence instruction, opaque complete-aggregate publication, and one staged-recovery, evaluation, and notification reconciliation path. Staged-Lobby Rehydration is a separate input path: it decodes and validates one complete current-schema aggregate before visibility, publishes it once through the same assignment-only boundary, and only then reconciles staged recovery memory; it neither enters `LobbyChange` nor re-saves the decoded payload. Lobby Exit remains separate and irreversible: it persists the active Game Session before client publication and finalizes the latest accepted Role Lock-In.
@@ -59,6 +59,13 @@
 *   It registers browser-safe substitutes for native-only contracts: no-op haptics, no-op wake lock effect, disabled/no-op audio playback, and in-memory local QA save storage.
 *   It sets `pt-PT` culture and keeps Moderator-visible copy resource-backed through the same shared resources as the mobile app.
 *   Query fixtures such as `/?qa=lobby`, `/?qa=dashboard`, and `/?qa=victory` seed shared services and Core public APIs for inspection only. They are not product navigation, accounts, multiplayer, production persistence, or a required CI gate.
+
+### 3.5. Private WebAssembly preview
+
+*   [`Werewolves.Client.Web`](../../Werewolves.Client.Web/README.md) runs the shared `Routes` and Core in a browser on the Moderator's device. The private HTTPS host supplies static files. It has no game API, player accounts or remote simulation. Browser QA remains a separate local inspection host.
+*   Each ordinary document holds an exclusive Web Lock before mounting the scoped session and Lobby graph. The three browser storage adapters keep the recovery envelope, recent setups and current terminal cache in independent origin-local slots. A prepared rehearsal instead gets fresh in-memory stores and a visible exit link.
+*   A module Web Worker runs the existing Core Safety Screening evaluator with the same published assemblies. Only canonical simulation facts and compact evidence cross that boundary. The shared coordinator authorizes the current identity and retains ownership of cache policy and Lobby Exit behavior.
+*   The browser provides audio, visibility, vibration and screen wake adapters. The service worker caches one complete published build for offline play. Only the ordinary Landing footer can request an in-place update with no other windows open.
 
 ## 4. Navigation & Layout
 
@@ -74,6 +81,10 @@
 
 ### 4.3. Phase & Turn Indicator
 *   Persistent bar visible across all tabs and pages showing current phase and turn number (e.g., "Night 3", "Day 2").
+
+### 4.4. Seat labels
+*   The Lobby, Dashboard and player choices display the two digits on the necklace. Read the top digit first. Seats 1–5 use 11–15, seats 6–10 use 21–25, and the pattern continues through seat 30 (65).
+*   `NecklaceCode` converts between these labels and one-based seat numbers in the client. A filtered list keeps the original seats. Selection submits the existing player IDs, and counts and turn numbers stay decimal.
 
 ## 5. Instruction Rendering
 
@@ -129,7 +140,7 @@
 ### 7.2. Action Tab
 *   Renders the current `ModeratorInstruction` through the single-screen presentation seam.
 *   Houses the count-up timer.
-*   Audio controls (mute/unmute).
+*   A contextual play button offers an available effect on the active instruction. Repeated presses replay it without advancing the game. The Moderator can mute all audio or adjust the background and effects levels separately.
 
 ### 7.3. Stats Tab
 *   Roles remaining per faction (list/table).

@@ -134,6 +134,7 @@
 			</ul>
 		</section>
 	}
+	@Footer
 </main>
 
 @if (_showNewGameConfirmation)
@@ -146,6 +147,9 @@
 
 @code {
 	private bool _showNewGameConfirmation;
+
+	[Parameter]
+	public RenderFragment? Footer { get; set; }
 
 	[Parameter]
 	public bool RecoveryReadFailed { get; set; }

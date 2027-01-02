@@ -8,6 +8,7 @@ Standards and Spec reviews, including routine fixes.
 
 - **Werewolves.Core** — Game engine (C#). Architecture: `Werewolves.Core/docs/architecture.md`, vision: `Werewolves.Core/docs/product-vision.md`
 - **Werewolves.Client** — Mobile client (.NET MAUI). Architecture: `Werewolves.Client/docs/architecture.md`, vision: `Werewolves.Client/docs/product-vision.md`
+- **Werewolves.Client.Web** — Private Blazor WebAssembly preview. See the [Android and deployment guide](Werewolves.Client.Web/README.md).
 
 ## Agent skills
 

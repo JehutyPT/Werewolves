@@ -278,21 +278,17 @@ public sealed class LobbyEvaluationCoordinator : IDisposable
 				PublishIfCurrent(request, LobbyEvaluationState.SimulatorUnavailable());
 				return;
 			}
-			if (evaluation is not TerminalLobbyEvaluation terminal)
+			var record = evaluation switch
 			{
-				PublishIfCurrent(request, LobbyEvaluationState.CouldNotEvaluate(request.Identity));
-				return;
-			}
-
-			TerminalLobbyCacheRecord record;
-			try
-			{
-				record = TerminalLobbyCache.Capture(
-					request.Scenario,
-					_capability,
-					terminal);
-			}
-			catch (ArgumentException)
+				TerminalLobbyEvaluation terminal =>
+					TerminalLobbyCache.Capture(request.Scenario, _capability, terminal),
+				CapturedSafetyEvaluation captured
+					when _depth == LobbyEvaluationDepth.DegenerateScreeningOnly
+						&& captured.Record.CompatibilityIdentity == request.Identity =>
+					captured.Record,
+				_ => null
+			};
+			if (record is null)
 			{
 				PublishIfCurrent(request, LobbyEvaluationState.CouldNotEvaluate(request.Identity));
 				return;

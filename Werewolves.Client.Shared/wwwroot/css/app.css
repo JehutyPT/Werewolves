@@ -445,6 +445,100 @@ button {
   background: var(--ww-surface);
 }
 
+.ww-roster-item[data-player-id] {
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+}
+
+.ww-roster-grip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 38px;
+  padding-inline: 3px;
+  color: var(--ww-text-muted);
+}
+
+.ww-roster-list:has(li + li) .ww-roster-grip {
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ww-roster-grip::before {
+  content: "";
+  width: 12px;
+  height: 18px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 1.7px) 0 0 / 6px 6px;
+}
+
+.ww-roster-item:only-child .ww-roster-grip::before {
+  visibility: hidden;
+}
+
+.ww-roster-grip:hover,
+.ww-roster-grip:hover .ww-seat-number {
+  color: var(--ww-accent-bright);
+}
+
+.ww-roster-list.is-reordering {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ww-roster-item.is-dragging {
+  position: relative;
+  z-index: 1;
+}
+
+.ww-roster-item.is-dragging > * {
+  opacity: 0.45;
+}
+
+.ww-roster-item.is-dragging::after {
+  content: attr(data-drag-name);
+  position: absolute;
+  right: 6px;
+  max-width: 45%;
+  padding: 8px 12px;
+  border-radius: var(--ww-radius-sm);
+  transform: translateY(var(--drag-offset));
+  background: var(--ww-accent);
+  color: var(--ww-bg);
+  box-shadow: var(--ww-shadow-sticky);
+  font-size: 15px;
+  font-weight: 800;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ww-roster-item.is-dragging .ww-roster-grip {
+  cursor: grabbing;
+}
+
+.ww-roster-item.drop-before,
+.ww-roster-item.drop-after {
+  position: relative;
+  background: var(--ww-accent-soft);
+}
+
+.ww-roster-item.drop-before::before,
+.ww-roster-item.drop-after::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 3px;
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-accent);
+}
+
+.ww-roster-item.drop-before::before { top: -6px; }
+.ww-roster-item.drop-after::after { bottom: -6px; }
+
 .ww-roster-item-static {
   grid-template-columns: 34px minmax(0, 1fr);
 }
@@ -1154,6 +1248,146 @@ button.ww-instruction-block {
   gap: 10px;
   padding: 14px var(--ww-page-px) max(14px, env(safe-area-inset-bottom));
   background: var(--ww-bottom-scrim);
+}
+
+/* Keep focused choices clear of the fixed warning and confirmation button. */
+[data-production-dashboard]:has(.ww-judge-alert) {
+  scroll-padding-bottom: calc(var(--ww-dashboard-action-height) + 128px);
+}
+
+@media (max-height: 640px) {
+  .ww-action-panel:has(.ww-judge-alert) .ww-announcement {
+    font-size: 19px;
+  }
+}
+
+.ww-judge-alert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  padding: 19px 15px 11px;
+  background: var(--ww-judge-yellow);
+  color: var(--ww-judge-ink);
+  -webkit-user-select: none;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ww-judge-alert::before {
+  /* One repeat of the 18px diagonal pattern projected onto the horizontal axis. */
+  --stripe-width: 20.785px;
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: repeating-linear-gradient(120deg, currentColor 0 9px, transparent 9px 18px);
+  background-size: var(--stripe-width) 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ww-judge-alert::before {
+    animation: ww-judge-stripes 0.9s linear infinite;
+  }
+}
+
+@keyframes ww-judge-stripes {
+  to { background-position: var(--stripe-width) 0; }
+}
+
+.ww-judge-alert-label,
+.ww-judge-alert-marker span {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.ww-judge-alert-title {
+  display: block;
+  margin: 4px 0 2px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.ww-judge-alert-marker {
+  border-left: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  padding-left: 13px;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.ww-judge-alert-marker span {
+  font-size: 10px;
+  letter-spacing: 1.3px;
+}
+
+.ww-judge-alert-marker strong {
+  display: block;
+  font-size: 35px;
+  font-weight: 900;
+}
+
+.ww-audio-mixer summary::-webkit-details-marker {
+  display: none;
+}
+
+.ww-audio-mixer[open] summary {
+  color: var(--ww-accent-bright);
+  border-color: var(--ww-border-strong);
+}
+
+.ww-audio-mixer .ww-audio-levels {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(100%, 320px);
+  padding: 8px 14px;
+  background: var(--ww-surface-hi);
+  border: 1px solid var(--ww-border-strong);
+  border-radius: var(--ww-radius-md);
+  box-shadow: var(--ww-shadow-sticky);
+}
+
+.ww-audio-levels label {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 3.5em;
+  align-items: center;
+  gap: 6px;
+  color: var(--ww-text);
+}
+
+.ww-audio-levels input {
+  margin: 0;
+  min-width: 0;
+  height: 40px;
+  accent-color: var(--ww-accent);
+  cursor: pointer;
+}
+
+.ww-audio-levels span {
+  color: var(--ww-accent-bright);
+  text-align: right;
+}
+
+.ww-audio-effect {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.ww-audio-effect:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .ww-audio-toggle {

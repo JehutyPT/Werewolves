@@ -23,6 +23,38 @@ and unreachable code (CS0162). A clean example and an unused local (CS0219)
 still built. SDK analyzers, project nullable settings and NuGet audit remain
 in effect.
 
+## What CI verifies
+
+For a complete local check, stage the entire candidate in a clean checkout
+and run `docs/agents/scripts/verify.sh <base-commit>`. This runs the
+[Git and XML checks](hooks.md), exercises the hook and runs both managed
+suites without filters.
+
+On pull requests to `main` and pushes to `main`, two Ubuntu runners use the
+same proposal base and run the change checks in parallel. To reproduce a
+runner's managed tests locally, append its partition to the command.
+
+- `cardinality` runs the Core role cardinality cases and all Client tests.
+  On pull requests this runner also builds the WebAssembly client in Release
+  mode as a separate step.
+- `remaining` runs every other Core case using the inverse of the same filter.
+
+An empty selection fails verification. The required `build-and-test` check
+passes only when both runners succeed. Main publication also requires the
+deployment tests. Manual [feature previews](../../deploy/updates.md)
+skip these test jobs.
+
+For changes to the native host, build locally on a Mac with the matching
+MAUI workload and Xcode. For example, to check Mac Catalyst, run
+
+```sh
+dotnet build Werewolves.Client/Werewolves.UI.MobileClient.csproj -f net10.0-maccatalyst
+```
+
+GitHub CI does not build the native targets. Follow the
+[device checklist](../../Werewolves.Client/docs/native-device-qa-checklist.md)
+for platform behavior and installation.
+
 ## Formatting baseline
 
 On an isolated copy of all 513 tracked C# files and `.editorconfig` at

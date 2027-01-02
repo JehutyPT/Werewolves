@@ -430,7 +430,8 @@ internal class SimpleWerewolfRole
 			privateInstruction: _littleGirlGuidanceAllowed == true
 				? GameStrings.LittleGirlOpeningGuidance
 				: null,
-			affectedPlayerIds: agents.Select(player => player.Id).ToArray());
+			affectedPlayerIds: agents.Select(player => player.Id).ToArray(),
+			soundEffects: [SoundEffectsEnum.WolfHowl]);
 	}
 
 	private SelectPlayersInstruction CreateVictimSelectionInstruction(
@@ -511,7 +512,8 @@ internal class SimpleWerewolfRole
 		ConfirmationInstruction instruction)
 	{
 		if (!HasExpectedWakeShape(session, instruction) ||
-		    instruction.SoundEffects.Count != 0 ||
+		    // Earlier sessions recorded the same public wake without a sound.
+		    instruction.SoundEffects is not ([] or [SoundEffectsEnum.WolfHowl]) ||
 		    instruction.PrivateInstruction != null &&
 		    (instruction.PrivateInstruction != GameStrings.LittleGirlOpeningGuidance ||
 		     !LittleGirlRole.TryCreateSpyingAttempt(session, out _)))
