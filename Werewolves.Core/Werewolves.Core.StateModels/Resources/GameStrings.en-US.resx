@@ -175,4 +175,61 @@
   <data name="ActorBorrowedVillageIdiotPardonAnnouncement" xml:space="preserve">
     <value>{0} is pardoned. They remain alive but permanently lose the right and power to vote.</value>
   </data>
+  <data name="AccursedWolfFatherRoleName" xml:space="preserve">
+    <value>Accursed Wolf-Father</value>
+  </data>
+  <data name="ActorRoleName" xml:space="preserve">
+    <value>Actor</value>
+  </data>
+  <data name="AngelRoleName" xml:space="preserve">
+    <value>Angel</value>
+  </data>
+  <data name="BearTamerRoleName" xml:space="preserve">
+    <value>Bear Tamer</value>
+  </data>
+  <data name="BigBadWolfRoleName" xml:space="preserve">
+    <value>Big Bad Wolf</value>
+  </data>
+  <data name="CupidRoleName" xml:space="preserve">
+    <value>Cupid</value>
+  </data>
+  <data name="DevotedServantRoleName" xml:space="preserve">
+    <value>Devoted Servant</value>
+  </data>
+  <data name="ElderRoleName" xml:space="preserve">
+    <value>Elder</value>
+  </data>
+  <data name="FoxRoleName" xml:space="preserve">
+    <value>Fox</value>
+  </data>
+  <data name="GypsyRoleName" xml:space="preserve">
+    <value>Gypsy</value>
+  </data>
+  <data name="KnightWithRustySwordRoleName" xml:space="preserve">
+    <value>Knight with the Rusty Sword</value>
+  </data>
+  <data name="PiperRoleName" xml:space="preserve">
+    <value>Piper</value>
+  </data>
+  <data name="PrejudicedManipulatorRoleName" xml:space="preserve">
+    <value>Prejudiced Manipulator</value>
+  </data>
+  <data name="ThiefRoleName" xml:space="preserve">
+    <value>Thief</value>
+  </data>
+  <data name="VillageIdiotRoleName" xml:space="preserve">
+    <value>Village Idiot</value>
+  </data>
+  <data name="VillagerVillagerRoleName" xml:space="preserve">
+    <value>Villager-Villager</value>
+  </data>
+  <data name="WhiteWerewolfRoleName" xml:space="preserve">
+    <value>White Werewolf</value>
+  </data>
+  <data name="WildChildRoleName" xml:space="preserve">
+    <value>Wild Child</value>
+  </data>
+  <data name="WolfHoundRoleName" xml:space="preserve">
+    <value>Wolf Hound</value>
+  </data>
 </root>

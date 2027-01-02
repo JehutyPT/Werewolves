@@ -1,0 +1,1473 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Basic.Dawn.Title" xml:space="preserve">
+    <value>Amanhecer e eliminações</value>
+  </data>
+  <data name="Basic.Dawn.Essentials" xml:space="preserve">
+    <value>Quando a aldeia acorda, o moderador anuncia o resultado da noite. Espera que o moderador te peça para revelares a carta. Se fores eliminado, termina as ações que o teu papel exigir e deixa o debate e a votação para quem continua em jogo.</value>
+  </data>
+  <data name="Basic.Dawn.Details" xml:space="preserve">
+    <value>Um ataque durante a noite pode falhar. O Protetor, por exemplo, pode proteger a vítima da Alcateia.
+
+Se várias pessoas forem eliminadas ao mesmo tempo, resolvem-se primeiro todas essas eliminações. Se um dos Amantes morrer, o outro morre de desgosto antes de o Caçador escolher o alvo. Mesmo que morra de desgosto, o Caçador tem de dar o último tiro se tiver o poder disponível e houver outra pessoa viva. Só depois de todas as reações se verifica se alguém ganhou.</value>
+  </data>
+  <data name="Basic.Night.Title" xml:space="preserve">
+    <value>Noite e sinais</value>
+  </data>
+  <data name="Basic.Night.Essentials" xml:space="preserve">
+    <value>À noite, todos os jogadores fecham os olhos. Quando o moderador chamar o teu papel ou o teu grupo, abre os olhos e segue as instruções em silêncio. Para escolheres alguém, aponta ou indica o número dessa pessoa com as mãos. Volta a fechar os olhos quando o moderador pedir.</value>
+  </data>
+  <data name="Basic.Night.Details" xml:space="preserve">
+    <value>Se um gesto deixar dúvidas entre duas pessoas, o moderador pode apontar para a pessoa que julga ter sido escolhida e esperar que confirmes com a cabeça. Os nomes e as respostas ficam em segredo.
+
+Os Lobisomens escolhem em conjunto uma vítima, em silêncio. A Menina só pode espreitar enquanto os Lobisomens estiverem acordados em grupo. Mesmo que escolham a Vidente como vítima, ela ainda pode investigar alguém nessa noite quando for chamada.</value>
+  </data>
+  <data name="Basic.Secrecy.Title" xml:space="preserve">
+    <value>Segredo e bluff</value>
+  </data>
+  <data name="Basic.Secrecy.Essentials" xml:space="preserve">
+    <value>Vê a tua carta em segredo. Durante o debate, podes dizer a verdade, guardar o teu papel para ti ou fazer bluff. Só podes mostrar a tua carta quando o moderador pedir.</value>
+  </data>
+  <data name="Basic.Secrecy.Details" xml:space="preserve">
+    <value>Podes dizer que és a Vidente. Os outros podem perguntar-te quem investigaste e o que descobriste, mas tens de manter a carta escondida.
+
+A carta do Aldeão-Aldeão mostra o papel dos dois lados, por isso todos o veem logo na distribuição. Mesmo quando se mostra uma carta, pode ficar um segredo por revelar. A carta do Cão-Lobo não indica a fação que escolheu.</value>
+  </data>
+  <data name="Basic.Voting.Title" xml:space="preserve">
+    <value>Votação e empates</value>
+  </data>
+  <data name="Basic.Voting.Essentials" xml:space="preserve">
+    <value>Depois do debate, quem tem direito a voto escolhe uma pessoa viva para eliminar. O moderador conta os votos e regista a pessoa mais votada ou um empate no primeiro lugar. Em caso de empate, normalmente ninguém é eliminado.</value>
+  </data>
+  <data name="Basic.Voting.Details" xml:space="preserve">
+    <value>Se o Bode Expiatório tiver o poder ativo, é eliminado em caso de empate. Escolhe quem poderá votar no dia seguinte. Esta restrição não afeta uma segunda votação no mesmo dia.
+
+Uma vez por partida, o Juiz Gago pode fazer um sinal secreto ao moderador durante a primeira votação do dia, antes do resultado. Depois de resolver a primeira votação e todas as suas consequências, o moderador abre uma segunda votação. Entre as duas, não há novo debate nem se verifica se alguém ganhou. Isto vale mesmo que tenha havido empate ou que o Juiz tenha sido eliminado. Se já ninguém puder votar, não se realiza a segunda votação e não há empate.</value>
+  </data>
+  <data name="Basic.Winning.Title" xml:space="preserve">
+    <value>Como ganhar</value>
+  </data>
+  <data name="Basic.Winning.Essentials" xml:space="preserve">
+    <value>Cada fação tem um objetivo. Descobre em quem podes confiar e ajuda a tua fação a ganhar. Algumas personagens têm objetivos próprios e há acontecimentos que podem mudar a tua fação durante a partida.</value>
+  </data>
+  <data name="Basic.Winning.Details" xml:space="preserve">
+    <value>Por exemplo, a Criança Selvagem começa com os Aldeões e escolhe um modelo na primeira noite. Se o modelo for eliminado e a Criança Selvagem continuar viva, ela junta-se aos Lobisomens em segredo.
+
+O moderador verifica se alguém ganhou depois de resolver tudo o que acontece ao amanhecer e volta a fazê-lo depois das votações do dia e das suas consequências. Se vários objetivos forem cumpridos na mesma altura, os vencedores partilham a vitória. Se ninguém sobreviver e nenhuma fação tiver alcançado o seu objetivo, a partida termina sem vencedor.</value>
+  </data>
+  <data name="Faction.Angel.Title" xml:space="preserve">
+    <value>Vitória do Anjo</value>
+  </data>
+  <data name="Faction.Angel.Essentials" xml:space="preserve">
+    <value>Quem tiver a carta do Anjo ganha se for eliminado na primeira noite, em qualquer altura do primeiro dia ou na segunda noite. Sobreviver a um ataque deixa o objetivo por cumprir.</value>
+  </data>
+  <data name="Faction.Angel.Details" xml:space="preserve">
+    <value>Uma segunda votação ou uma morte por desgosto também contam. Termina todas as votações e reações antes de verificar a vitória. O Anjo pode partilhar a vitória. Se a carta mudar de mãos, o novo titular dispõe do tempo que restar para cumprir o objetivo.
+
+O Anjo começa do lado da aldeia. Mesmo que mude de fação, o objetivo especial da carta mantém-se durante o prazo indicado. Depois da verificação de vitória ao amanhecer após a segunda noite, a carta funciona como a de um Aldeão. Mantém-se a mesma carta física.</value>
+  </data>
+  <data name="Faction.CrossFactionLovers.Title" xml:space="preserve">
+    <value>Vitória dos Amantes de fações diferentes</value>
+  </data>
+  <data name="Faction.CrossFactionLovers.Essentials" xml:space="preserve">
+    <value>Se os dois jogadores forem de fações diferentes quando o Cupido os une, só vencem como Amantes se forem os dois últimos sobreviventes. Se nessa altura forem da mesma fação, cada um mantém o seu objetivo.</value>
+  </data>
+  <data name="Faction.CrossFactionLovers.Details" xml:space="preserve">
+    <value>O Cupido age antes de o Cão-Lobo escolher um lado. Se o unir a um Lobisomem nessa altura, o Cão-Lobo ainda conta como Aldeão. Os dois têm de ser os últimos sobreviventes mesmo que o Cão-Lobo depois se junte à Alcateia.
+
+Uma infeção posterior também mantém este objetivo comum. Um dos Amantes pode passar a acordar com os Lobisomens e continuar a ter de ganhar com o outro.
+
+O objetivo especial da carta do Anjo continua válido dentro do seu prazo, mesmo que o Anjo seja um dos Amantes.</value>
+  </data>
+  <data name="Faction.Piper.Title" xml:space="preserve">
+    <value>Vitória do Flautista</value>
+  </data>
+  <data name="Faction.Piper.Essentials" xml:space="preserve">
+    <value>O Flautista ganha se continuar vivo e todos os outros jogadores vivos estiverem encantados.</value>
+  </data>
+  <data name="Faction.Piper.Details" xml:space="preserve">
+    <value>Verifica a vitória depois de todas as eliminações e reações. Se o último adversário por encantar morrer, o Flautista pode ficar apenas com jogadores encantados. Se o Flautista também morrer, perde.
+
+Se mudar de fação por infeção ou por ser um dos Amantes de fações diferentes, o Flautista continua a encantar, mas passa a ter o objetivo da nova fação.</value>
+  </data>
+  <data name="Faction.PrejudicedManipulator.Title" xml:space="preserve">
+    <value>Vitória do Manipulador</value>
+  </data>
+  <data name="Faction.PrejudicedManipulator.Essentials" xml:space="preserve">
+    <value>O Manipulador tem de sobreviver até todos os jogadores do outro grupo público serem eliminados. Os jogadores do seu grupo podem sobreviver, seja qual for a sua fação.</value>
+  </data>
+  <data name="Faction.PrejudicedManipulator.Details" xml:space="preserve">
+    <value>O moderador anuncia dois grupos antes da partida. Podem ter tamanhos diferentes. Cada jogador mantém o seu grupo mesmo que um papel mude de mãos. O novo Manipulador quer eliminar o grupo oposto ao seu.
+
+Se o último adversário for o Caçador e eliminar o Manipulador com o último tiro, o Manipulador perde.
+
+Este objetivo só conta para quem ainda joga pela fação do Manipulador. Uma infeção ou uma ligação entre Amantes de fações diferentes pode mudar o objetivo sem mudar a carta.</value>
+  </data>
+  <data name="Faction.Villager.Title" xml:space="preserve">
+    <value>Vitória dos Aldeões</value>
+  </data>
+  <data name="Faction.Villager.Essentials" xml:space="preserve">
+    <value>Os Aldeões ganham quando há pelo menos uma pessoa viva e todos os sobreviventes ganham com a aldeia.</value>
+  </data>
+  <data name="Faction.Villager.Details" xml:space="preserve">
+    <value>Confirma a fação atual de cada sobrevivente. Um Aldeão encantado continua a ganhar com a aldeia. Um Aldeão infetado normalmente ganha com os Lobisomens.
+
+Mesmo depois de eliminado o último Lobisomem, pode haver outro adversário em jogo. Por exemplo, enquanto o Flautista estiver vivo e a tentar ganhar por conta própria, a aldeia ainda não pode ganhar.</value>
+  </data>
+  <data name="Faction.Werewolf.Title" xml:space="preserve">
+    <value>Vitória dos Lobisomens</value>
+  </data>
+  <data name="Faction.Werewolf.Essentials" xml:space="preserve">
+    <value>Os Lobisomens ganham se, ao verificar a vitória, só restarem jogadores da sua fação. Se os únicos adversários vivos forem Aldeões, basta aos Lobisomens terem tantos votos como os Aldeões ou mais, contando apenas as alterações permanentes.</value>
+  </data>
+  <data name="Faction.Werewolf.Details" xml:space="preserve">
+    <value>A perda definitiva do voto do Idiota da Aldeia conta para este cálculo. O voto duplo do Capitão conta à mesa, mas a aplicação não regista a eleição do Capitão. Ignora limitações temporárias como a escolha de votantes pelo Bode Expiatório. Dois Lobisomens com um voto cada podem vencer três Aldeões se um deles for o Idiota da Aldeia perdoado e os outros dois tiverem um voto cada.
+
+Confirma quem ganha com a Alcateia. Enquanto o Lobisomem Branco estiver a tentar ganhar sozinho, esta regra dos votos não se aplica.</value>
+  </data>
+  <data name="Faction.WhiteWerewolf.Title" xml:space="preserve">
+    <value>Vitória do Lobisomem Branco</value>
+  </data>
+  <data name="Faction.WhiteWerewolf.Essentials" xml:space="preserve">
+    <value>O Lobisomem Branco tem de ser o único sobrevivente. Até os outros membros da Alcateia têm de ser eliminados.</value>
+  </data>
+  <data name="Faction.WhiteWerewolf.Details" xml:space="preserve">
+    <value>O Lobisomem Branco caça com a Alcateia e pode atacar sozinho outro membro nas noites 2, 4, 6 e assim por diante. A Vidente continua a vê-lo como Lobisomem.
+
+Espera pelo fim de todas as reações. Se o último adversário for o Caçador e eliminar o Lobisomem Branco com o último tiro, ninguém sobrevive para conquistar esta vitória.</value>
+  </data>
+  <data name="Role.AccursedWolfFather.Essentials" xml:space="preserve">
+    <value>O Infecto-Pai dos Lobos joga pelos Lobisomens e caça com a Alcateia. Uma vez por partida, pode infetar a vítima que a Alcateia escolheu e poupá-la a esse ataque. O jogador infetado conserva o papel e os poderes e passa a caçar com a Alcateia a partir da noite seguinte.</value>
+  </data>
+  <data name="Role.AccursedWolfFather.Details" xml:space="preserve">
+    <value>O Infecto-Pai dos Lobos decide em segredo. Se recusar, guarda o poder para outra noite. Se o usar, gasta-o mesmo que o Ancião resista à infeção. O Protetor não consegue impedir a infeção e a poção de cura da Feiticeira não a elimina.
+
+Em regra, o jogador infetado vence com os Lobisomens. Se for um dos Amantes de fações diferentes, mantém o objetivo que partilha com o outro Amante, mesmo quando caça com a Alcateia.</value>
+  </data>
+  <data name="Role.Actor.Essentials" xml:space="preserve">
+    <value>Em cada noite, o Ator pode passar a vez ou pedir emprestado em segredo o poder de uma das três cartas reservadas para a partida. Cada carta só pode ser escolhida uma vez, mesmo que o poder nunca chegue a ter efeito. O empréstimo dura até à chamada do Ator no início da noite seguinte. O Ator mantém a personagem e a fação.</value>
+  </data>
+  <data name="Role.Actor.Details" xml:space="preserve">
+    <value>O moderador reserva três cartas diferentes de personagens da aldeia com poderes individuais e coloca-as viradas para baixo. Escolhe personagens que não façam parte das cartas a distribuir nem das duas opções do Ladrão. Prepara estas cartas mesmo que o Ator seja uma das opções do Ladrão.
+
+O poder emprestado usa-se no momento habitual. Mesmo numa noite posterior à primeira, o Ator pode unir Amantes como o Cupido ou combinar um sinal como o Juiz Gago. Efeitos como a ligação entre Amantes mantêm-se depois de o empréstimo terminar. Se a aldeia perder os poderes por causa do Ancião, o Ator também os perde.
+
+O Ator também assume os custos do poder. Se for perdoado como Idiota da Aldeia, perde o voto até ao fim. Se for eliminado por votação enquanto usa o poder do Ancião, a aldeia perde os poderes. Quando tiver de mostrar a carta, revela apenas a do Ator.</value>
+  </data>
+  <data name="Role.Angel.Essentials" xml:space="preserve">
+    <value>O Anjo tenta ser eliminado na primeira noite, em qualquer momento do primeiro dia ou na segunda noite. Sobreviver a um ataque não conta. Se for eliminado a tempo, o Anjo ganha na verificação de vitória seguinte e pode partilhar a vitória com outra fação.</value>
+  </data>
+  <data name="Role.Angel.Details" xml:space="preserve">
+    <value>Também conta a eliminação numa segunda votação, por um disparo do Caçador ou por desgosto de um Amante. O Anjo começa do lado da aldeia. Mesmo que mude de fação, o objetivo especial da carta mantém-se durante o prazo indicado. O Anjo não tem uma chamada própria durante a noite.
+
+A oportunidade de vencer acompanha a carta. Se a Serventa Devotada a receber, só dispõe do tempo que resta. Após a verificação de vitória no segundo amanhecer, a carta passa a funcionar como a de um Aldeão. Fica com o mesmo jogador e não é preciso mostrá-la nessa altura.</value>
+  </data>
+  <data name="Role.BearTamer.Essentials" xml:space="preserve">
+    <value>Ao amanhecer, se o Domador de Ursos estiver vivo, o moderador verifica o vizinho vivo mais próximo de cada lado. Se pelo menos um deles atuar com os lobisomens, o moderador rosna para todos ouvirem. O Domador de Ursos não precisa de escolher ninguém.</value>
+  </data>
+  <data name="Role.BearTamer.Details" xml:space="preserve">
+    <value>Antes de identificar os vizinhos, resolvem-se todas as mortes do amanhecer e as suas consequências, incluindo um eventual tiro do Caçador. Ignoram-se os jogadores eliminados. O rosnado não indica de que lado estão os lobisomens nem quantos são. Se o Domador de Ursos tiver morrido, não há rosnado.</value>
+  </data>
+  <data name="Role.BigBadWolf.Essentials" xml:space="preserve">
+    <value>O Grande Mau Lobo joga pelos Lobisomens e caça com a Alcateia. Todas as noites volta a acordar sozinho para atacar outro jogador vivo fora da Alcateia. Este segundo ataque é obrigatório se houver um alvo disponível. Perde esse poder assim que um membro permanente da Alcateia for eliminado.</value>
+  </data>
+  <data name="Role.BigBadWolf.Details" xml:space="preserve">
+    <value>O Lobisomem Branco e os jogadores infetados contam como membros permanentes. Os membros temporários do evento Nascer da Lua Cheia, da expansão Lua Nova, são uma exceção. Se o Lobisomem Branco escolher o Grande Mau Lobo como alvo, o Grande Mau Lobo ainda age nessa noite. O ataque só se resolve ao amanhecer.
+
+A Feiticeira vê os alvos da Alcateia e do Grande Mau Lobo em conjunto, sem saber qual é qual. O Protetor pode bloquear qualquer dos ataques.</value>
+  </data>
+  <data name="Role.Cupid.Essentials" xml:space="preserve">
+    <value>Na primeira noite, o Cupido escolhe dois jogadores vivos distintos para serem Amantes e pode incluir-se no par. Os Amantes mantêm as suas personagens, não podem votar um contra o outro e morrem juntos. Se forem da mesma fação, mantêm os objetivos habituais. Se forem de fações diferentes, passam a ter um objetivo comum como Amantes e têm de ser os dois últimos jogadores vivos.</value>
+  </data>
+  <data name="Role.Cupid.Details" xml:space="preserve">
+    <value>Depois de o Cupido fechar os olhos, o moderador acorda discretamente os Amantes para que se reconheçam. As fações no momento da união determinam o objetivo do par. Uma infeção posterior não anula o objetivo especial dos Amantes de fações diferentes. Se o Ator usar o poder do Cupido, a ligação mantém-se mesmo depois de o empréstimo terminar.</value>
+  </data>
+  <data name="Role.Defender.Essentials" xml:space="preserve">
+    <value>Todas as noites, se houver alguém que possa proteger, o Protetor escolhe um jogador vivo, que pode ser ele próprio. Essa pessoa fica a salvo de todos os ataques físicos dos Lobisomens nessa noite. O Protetor não pode escolher a Menina nem proteger a mesma pessoa em duas noites seguidas.</value>
+  </data>
+  <data name="Role.Defender.Details" xml:space="preserve">
+    <value>Uma noite sem proteger ninguém interrompe a sequência. A proteção abrange o ataque da alcateia, o ataque adicional do Grande Mau Lobo e o ataque a solo do Lobisomem Branco. Atua antes de o Ancião gastar a sua resistência. A infeção, o veneno, o tiro do Caçador e o encanto do Flautista podem afetar um jogador protegido.
+
+Quem receber este poder numa troca de cartas começa sem a restrição da escolha anterior.</value>
+  </data>
+  <data name="Role.DevotedServant.Essentials" xml:space="preserve">
+    <value>A Serventa Devotada começa com os Aldeões. Se a votação escolher outro jogador cuja carta ainda esteja oculta, a Serventa pode revelar e descartar a sua carta para ficar com a dele. Assume logo o novo papel e o alvo é eliminado sem mostrar a carta. A Serventa não pode usar este poder se fizer parte do par de Amantes.</value>
+  </data>
+  <data name="Role.DevotedServant.Details" xml:space="preserve">
+    <value>A Serventa decide antes de o alvo mostrar a carta, mesmo numa segunda votação no mesmo dia. Um empate não lhe dá essa oportunidade. Se deixar passar a vez, pode agir noutra votação. Só a Serventa e o moderador leem a nova carta no momento da troca.
+
+Os poderes que o alvo tinha já não se ativam. Por exemplo, se a Serventa ficar com a carta do Idiota da Aldeia, o alvo não recebe o perdão. A Serventa pode beneficiar dele noutra votação, mesmo nesse dia. Não herda as relações do alvo. Na troca perde qualquer encanto e os cargos que ocupar, seja o de Capitão ou o de Pregoeiro da expansão Lua Nova. A Serventa conserva a infeção e as restrições de voto que já tinha.</value>
+  </data>
+  <data name="Role.Elder.Essentials" xml:space="preserve">
+    <value>O Ancião resiste em segredo ao primeiro ataque dos lobisomens que ultrapasse a proteção, incluindo uma tentativa de infeção. Um ataque posterior tem o efeito habitual. Uma votação, o veneno ou o tiro do Caçador podem matá-lo de imediato. Só a eliminação direta do Ancião por votação da aldeia retira os poderes a todas as personagens da aldeia.</value>
+  </data>
+  <data name="Role.Elder.Details" xml:space="preserve">
+    <value>Um ataque físico travado pelo Protetor deixa a resistência do Ancião intacta. A cura após o primeiro ataque repõe a resistência, mesmo após uma tentativa de infeção a que o Ancião tenha resistido. Se a cura o salvar de um ataque fatal posterior, a resistência continua gasta.
+
+Se a aldeia votar pela eliminação do Ancião, resolvem-se primeiro todas as mortes e tiros daí resultantes. Os poderes desaparecem antes de uma eventual segunda votação. A perda afeta as personagens da aldeia presentes e futuras, incluindo o Ator, seja qual for a fação que ajudam a vencer. As ligações entre Amantes e uma segunda votação já pedida mantêm-se.</value>
+  </data>
+  <data name="Role.Fox.Essentials" xml:space="preserve">
+    <value>Todas as noites, a Raposa pode escolher qualquer jogador vivo, incluindo ela própria, para o centro de um grupo. O moderador verifica esse jogador e o vizinho vivo mais próximo de cada lado. Se alguém do grupo atuar com os lobisomens, a Raposa fica a sabê-lo em segredo e mantém o poder. Caso contrário, perde-o até ao fim da partida.</value>
+  </data>
+  <data name="Role.Fox.Details" xml:space="preserve">
+    <value>A Raposa pode passar a vez e guardar o poder sem receber uma pista. Ao procurar os vizinhos, ignoram-se os lugares vazios e os jogadores eliminados. Se só restarem dois jogadores, cada um conta uma vez. Uma resposta positiva não revela quantos lobisomens há no grupo nem quem são.</value>
+  </data>
+  <data name="Role.Gypsy.Essentials" xml:space="preserve">
+    <value>Todas as noites, a Cigana pode escolher uma pergunta de uma carta de Espiritismo e indicar quem vai ser o Médium. Na manhã seguinte, o Médium faz a pergunta em voz alta. O moderador responde em nome da primeira pessoa eliminada, dizendo apenas «sim» ou «não», conforme a verdade.</value>
+  </data>
+  <data name="Role.Gypsy.Details" xml:space="preserve">
+    <value>O moderador guarda as cinco cartas físicas. Chama a Cigana depois da Feiticeira e antes do Flautista. Se ela quiser usar o poder, lê as quatro perguntas de uma carta e deixa-a escolher uma por gestos.
+
+Ao amanhecer, o Médium fala depois do Domador de Ursos e antes do anúncio do Pregoeiro. Descarta a carta usada. A aplicação não permite selecionar este papel nem fornece as perguntas.</value>
+  </data>
+  <data name="Role.Hunter.Essentials" xml:space="preserve">
+    <value>Quando morre, o Caçador tem de dar um último tiro e eliminar outro jogador vivo, se ainda houver alguém. Também dispara se morrer por ter perdido o seu Amante.</value>
+  </data>
+  <data name="Role.Hunter.Details" xml:space="preserve">
+    <value>Se a morte ocorrer durante a noite, o tiro fica para o amanhecer. Antes de o Caçador escolher o alvo, resolvem-se todas as mortes simultâneas e as mortes de Amantes que delas resultem. Se sobreviver ao ataque, o Caçador não dispara. Se a aldeia já tiver perdido os poderes devido à morte do Ancião, o Caçador já não pode disparar.</value>
+  </data>
+  <data name="Role.KnightWithRustySword.Essentials" xml:space="preserve">
+    <value>Quando um ataque físico dos lobisomens mata o Cavaleiro ao amanhecer, adoece o primeiro sobrevivente que atue com os lobisomens, a contar do lugar do Cavaleiro no sentido dos ponteiros do relógio. Se a partida continuar, esse jogador morre ao amanhecer seguinte.</value>
+  </data>
+  <data name="Role.KnightWithRustySword.Details" xml:space="preserve">
+    <value>Antes de procurar um lobisomem, resolvem-se todas as mortes do amanhecer e as respetivas consequências. Um jogador acabado de infetar pode adoecer. Se nenhum lobisomem sobreviver, ninguém adoece. A doença mantém-se mesmo que o jogador mude de lado. Se morrer mais cedo, ninguém o substitui.
+
+O ataque a solo do Lobisomem Branco conta. O veneno, a perda de um Amante, um ataque travado ou uma infeção por si só não ativam a espada.
+
+Na expansão Lua Nova, também contam os membros temporários da Alcateia durante o evento Nascer da Lua Cheia.</value>
+  </data>
+  <data name="Role.LittleGirl.Essentials" xml:space="preserve">
+    <value>A Menina pode espreitar discretamente enquanto os lobisomens acordam em conjunto para escolher a vítima. Cabe-lhe tirar as suas próprias conclusões sobre o que vê. O Protetor não a pode proteger.</value>
+  </data>
+  <data name="Role.LittleGirl.Details" xml:space="preserve">
+    <value>Na primeira noite, o moderador pode precisar de identificar a Menina em segredo. Ela tem de manter os olhos fechados durante as ações individuais dos lobisomens, incluindo o ataque adicional do Grande Mau Lobo e a caçada a solo do Lobisomem Branco. O moderador não lhe confirma o que viu.
+
+O Protetor pode proteger o Ator mesmo que este tenha pedido emprestado o poder da Menina.</value>
+  </data>
+  <data name="Role.Piper.Essentials" xml:space="preserve">
+    <value>Todas as noites, o Flautista tem de encantar dois outros jogadores vivos que ainda não estejam encantados. Se só restar um, encanta esse jogador. O Flautista ganha se estiver vivo na verificação de vitória e todos os outros sobreviventes estiverem encantados.</value>
+  </data>
+  <data name="Role.Piper.Details" xml:space="preserve">
+    <value>Se não houver alvos elegíveis, o moderador salta a escolha. Depois de o Flautista voltar a adormecer, todos os Encantados vivos acordam juntos, reconhecem-se e voltam a dormir. Mantêm os seus papéis, poderes e objetivos.
+
+Nem o Protetor nem a Feiticeira conseguem impedir o encantamento. Encantar um dos Amantes não afeta o outro. Se o Flautista for eliminado antes da verificação de vitória, perde a oportunidade de vencer pelo encantamento.
+
+Este objetivo só conta para quem ainda joga pela fação do Flautista. Uma infeção ou uma ligação entre Amantes de fações diferentes pode mudar o objetivo sem mudar a carta.</value>
+  </data>
+  <data name="Role.PrejudicedManipulator.Essentials" xml:space="preserve">
+    <value>Antes de distribuir as cartas, o moderador anuncia um critério que divide os jogadores em dois grupos públicos. O Manipulador ganha se, na verificação de vitória, ainda estiver vivo e todos os jogadores do grupo oposto tiverem sido eliminados. Este papel não tem poderes especiais.</value>
+  </data>
+  <data name="Role.PrejudicedManipulator.Details" xml:space="preserve">
+    <value>Os grupos podem ter tamanhos diferentes, com pelo menos um jogador em cada um. O moderador forma os grupos mesmo que a carta seja apenas uma oferta do Ladrão. Na primeira noite, identifica em privado quem tem a carta, se esta estiver em jogo e ainda não souber a quem pertence.
+
+Os grupos mantêm-se até ao fim. Se a carta mudar de mãos, o novo Manipulador joga contra o grupo oposto ao seu. Se o Manipulador e o último jogador do grupo oposto forem ambos eliminados antes da verificação de vitória, o Manipulador perde.
+
+Este objetivo só conta para quem ainda joga pela fação do Manipulador. Uma infeção ou uma ligação entre Amantes de fações diferentes pode mudar o objetivo sem mudar a carta.</value>
+  </data>
+  <data name="Role.Scapegoat.Essentials" xml:space="preserve">
+    <value>Se a votação da aldeia terminar empatada, o Bode Expiatório revela a carta e morre. Indica de imediato um ou mais dos restantes jogadores vivos. Só esses jogadores podem votar no dia seguinte.</value>
+  </data>
+  <data name="Role.Scapegoat.Details" xml:space="preserve">
+    <value>O moderador anuncia a lista em voz alta. No dia seguinte, só vota quem estiver na lista, continuar vivo e ainda tiver direito a voto. O Idiota da Aldeia perdoado não recupera o voto por estar na lista. Ninguém substitui quem morrer. Uma segunda votação pedida pelo Juiz Gago no dia do empate ainda faz parte desse dia, pelo que a nova restrição só se aplica mais tarde.</value>
+  </data>
+  <data name="Role.Seer.Essentials" xml:space="preserve">
+    <value>Todas as noites, a Vidente aponta para outro jogador vivo. O moderador indica-lhe em segredo se esse jogador atua com os lobisomens naquele momento. A carta exata do jogador permanece em segredo.</value>
+  </data>
+  <data name="Role.Seer.Details" xml:space="preserve">
+    <value>O Lobisomem Branco e os jogadores que se juntaram à alcateia por infeção também dão uma resposta positiva. Uma resposta anterior pode ficar desatualizada se alguém se juntar à alcateia mais tarde. A Vidente ainda pode agir se tiver sido alvo de um ataque que só terá efeito ao amanhecer. A infeção só se concretiza ao amanhecer. Enquanto estiver pendente, a Vidente ainda não a deteta.</value>
+  </data>
+  <data name="Role.SimpleVillager.Essentials" xml:space="preserve">
+    <value>O Aldeão ajuda a aldeia a eliminar todos os adversários. Sem poderes especiais nem chamada individual à noite, tem de ouvir os outros jogadores, fazer perguntas e votar.</value>
+  </data>
+  <data name="Role.SimpleVillager.Details" xml:space="preserve">
+    <value>Vários jogadores podem receber esta carta. Outras personagens, como a Vidente, também começam do lado da aldeia. Quem diz estar do lado da aldeia pode ter qualquer uma dessas personagens ou estar a fazer bluff.</value>
+  </data>
+  <data name="Role.SimpleWerewolf.Essentials" xml:space="preserve">
+    <value>Todas as noites, o Lobisomem acorda com a Alcateia. O grupo escolhe em silêncio um jogador vivo fora da Alcateia para atacar. De dia, o Lobisomem tenta evitar suspeitas e vencer com os Lobisomens.</value>
+  </data>
+  <data name="Role.SimpleWerewolf.Details" xml:space="preserve">
+    <value>Quando o moderador regista a Alcateia pela primeira vez, inclui todos os que caçam com ela, até o Lobisomem Branco. O papel exato de cada jogador fica em segredo. A Menina só pode espreitar enquanto a Alcateia está toda acordada.
+
+O ataque resolve-se ao amanhecer. O Protetor pode bloqueá-lo, o Ancião pode resistir e a Feiticeira pode curar a vítima. Se já não houver membros vivos na Alcateia, o moderador omite a chamada. Se todos os sobreviventes fizerem parte da Alcateia, não há alvo.</value>
+  </data>
+  <data name="Role.StutteringJudge.Essentials" xml:space="preserve">
+    <value>Na primeira noite, o Juiz Gago combina um gesto secreto com o moderador. Uma vez por partida, durante a primeira votação do dia e antes do resultado, pode fazer o sinal para pedir uma segunda votação. Resolvem-se a primeira votação e todas as suas consequências, e a aldeia volta a votar sem novo debate.</value>
+  </data>
+  <data name="Role.StutteringJudge.Details" xml:space="preserve">
+    <value>Um empate, um perdão ou até a morte do Juiz Gago na primeira votação não anulam a segunda. Entre as duas votações não se verifica se alguém venceu. Só podem voltar a votar os sobreviventes que ainda tenham direito de voto. Se ninguém puder votar, a segunda votação termina sem recolha de votos, empate ou eliminação.</value>
+  </data>
+  <data name="Role.Thief.Essentials" xml:space="preserve">
+    <value>Antes de distribuir as cartas, o moderador reserva duas cartas extra como ofertas e deixa o Ladrão no monte de distribuição. Na primeira noite, o Ladrão vê as duas ofertas em segredo. Pode aceitar uma e assumir esse papel ou manter a carta de Ladrão e jogar pelos Aldeões. Se ambas tiverem alinhamento fixo com os Lobisomens, é obrigado a aceitar uma.</value>
+  </data>
+  <data name="Role.Thief.Details" xml:space="preserve">
+    <value>Só o Lobisomem, o Grande Mau Lobo e o Infecto-Pai dos Lobos contam para a escolha obrigatória. As ofertas são duas cartas distintas e podem ter o mesmo papel. O Ladrão, as Duas Irmãs e os Três Irmãos ficam excluídos das ofertas. Mesmo entre as ofertas, o Ator exige três cartas à parte e o Manipulador exige dois grupos públicos.
+
+Na troca, o moderador põe de parte, viradas para baixo, a carta do Ladrão e a oferta que sobrou. O jogador assume logo o novo papel, a fação e os poderes. Seguem-se as chamadas que faltam. Se o Ladrão recusar, as duas ofertas ficam de parte, viradas para baixo. O resultado fica em segredo.</value>
+  </data>
+  <data name="Role.ThreeBrothers.Essentials" xml:space="preserve">
+    <value>Os Três Irmãos acordam juntos na primeira noite para se reconhecerem. Enquanto pelo menos dois estiverem vivos, os sobreviventes podem voltar a reunir-se em segredo e comunicar brevemente por gestos.</value>
+  </data>
+  <data name="Role.ThreeBrothers.Details" xml:space="preserve">
+    <value>Distribuem-se sempre as três cartas na mesma partida. Nenhuma pode ficar de parte como opção para o Ladrão ou o Ator. A aplicação pede ao moderador que chame os Irmãos sobreviventes na terceira noite, na quinta, na sétima e assim sucessivamente. Se morrer um Irmão, os outros dois podem continuar a reunir-se. Se a aldeia perder os poderes, os encontros acabam.</value>
+  </data>
+  <data name="Role.TwoSisters.Essentials" xml:space="preserve">
+    <value>As Duas Irmãs acordam juntas na primeira noite para se reconhecerem. Enquanto ambas estiverem vivas, podem voltar a reunir-se em segredo e comunicar brevemente por gestos.</value>
+  </data>
+  <data name="Role.TwoSisters.Details" xml:space="preserve">
+    <value>Distribuem-se sempre as duas cartas na mesma partida. Nenhuma pode ficar de parte como opção para o Ladrão ou o Ator. A aplicação pede ao moderador que volte a chamar as Irmãs na terceira noite, na quinta, na sétima e assim sucessivamente. Se a aldeia perder os poderes, os encontros acabam e as Irmãs conservam o que aprenderam.</value>
+  </data>
+  <data name="Role.VillageIdiot.Essentials" xml:space="preserve">
+    <value>Na primeira vez em que seria eliminado por votação, o Idiota da Aldeia revela a carta e a aldeia perdoa-lhe. Pode continuar a participar no debate, mas perde o direito de votar até ao fim da partida.</value>
+  </data>
+  <data name="Role.VillageIdiot.Details" xml:space="preserve">
+    <value>Uma segunda votação pode eliminar o Idiota da Aldeia, mesmo no próprio dia. O jogador perdoado já não pode votar. O perdão não dá proteção à noite. Se a Serventa Devotada trocar as cartas antes da revelação, o alvo original morre e quem ficou com a carta do Idiota da Aldeia pode receber o perdão numa votação posterior.</value>
+  </data>
+  <data name="Role.VillagerVillager.Essentials" xml:space="preserve">
+    <value>Esta carta mostra o mesmo Aldeão dos dois lados. Assim que as cartas são distribuídas, todos veem quem a recebeu. O Aldeão-Aldeão participa no debate e vota como qualquer outro Aldeão.</value>
+  </data>
+  <data name="Role.VillagerVillager.Details" xml:space="preserve">
+    <value>A aldeia começa com uma informação que todos conhecem. O Aldeão-Aldeão não precisa de voltar a mostrar a carta. Uma infeção posterior pode levar este jogador a juntar-se à alcateia sem que a carta mude.</value>
+  </data>
+  <data name="Role.WhiteWerewolf.Essentials" xml:space="preserve">
+    <value>O Lobisomem Branco caça com a Alcateia todas as noites e tem como objetivo ser o único sobrevivente. Nas noites pares (2, 4, 6 e assim por diante), volta a acordar sozinho e pode atacar outro membro vivo da Alcateia.</value>
+  </data>
+  <data name="Role.WhiteWerewolf.Details" xml:space="preserve">
+    <value>Na primeira noite, o moderador identifica em privado o Lobisomem Branco, se necessário. Nessa noite não há ataque a solo. Se o Lobisomem Branco passar a vez na segunda noite, a próxima oportunidade continua a ser na quarta. O Lobisomem Branco não pode atacar um jogador escolhido para ser infetado nessa mesma noite.
+
+O alvo ainda pode agir antes do amanhecer. O Protetor pode bloquear o ataque a solo e o Ancião pode resistir-lhe. A Feiticeira nunca vê este ataque e não pode curar a vítima.</value>
+  </data>
+  <data name="Role.WildChild.Essentials" xml:space="preserve">
+    <value>Na primeira noite, a Criança Selvagem escolhe em segredo outro jogador como modelo. Começa o jogo com os Aldeões. Se o modelo for eliminado e a Criança Selvagem continuar viva, ela junta-se de imediato aos Lobisomens e acorda com a Alcateia a partir da noite seguinte.</value>
+  </data>
+  <data name="Role.WildChild.Details" xml:space="preserve">
+    <value>A mudança é automática e o moderador não a anuncia. A carta mantém-se. A partir desse momento, os poderes que detetam membros da Alcateia também detetam a Criança Selvagem. Se fizer parte de um par de Amantes de fações diferentes, mantém o objetivo do par.
+
+Só quem escolheu o modelo pode transformar-se desta forma. Se a Serventa Devotada ficar mais tarde com a carta da Criança Selvagem, não herda o modelo.</value>
+  </data>
+  <data name="Role.Witch.Essentials" xml:space="preserve">
+    <value>A Feiticeira tem duas poções que pode usar uma vez cada por partida. À noite, a poção de cura pode salvar um dos alvos indicados pelo moderador, incluindo a própria Feiticeira. O veneno pode matar outro jogador vivo. A Feiticeira pode usar as duas poções na mesma noite em jogadores diferentes.</value>
+  </data>
+  <data name="Role.Witch.Details" xml:space="preserve">
+    <value>Enquanto restar pelo menos uma poção, o moderador indica em conjunto os alvos da alcateia e do ataque adicional do Grande Mau Lobo, cada um uma só vez, sem revelar a origem de cada ataque. O ataque a solo do Lobisomem Branco fica em segredo e a poção de cura não o pode impedir.
+
+O moderador indica o alvo mesmo que esteja protegido, tenha resistido ou tenha sido infetado. Uma poção sem efeito fica gasta. A cura pode devolver uma vida ao Ancião, até ao máximo de duas, mas não anula uma infeção bem-sucedida.</value>
+  </data>
+  <data name="Role.WolfHound.Essentials" xml:space="preserve">
+    <value>Na primeira noite, o Cão-Lobo escolhe em segredo se joga pelos Aldeões ou pelos Lobisomens. Se escolher os Lobisomens, junta-se à Alcateia nessa mesma noite. Em ambos os casos, mantém a carta e o papel de Cão-Lobo.</value>
+  </data>
+  <data name="Role.WolfHound.Details" xml:space="preserve">
+    <value>Na primeira noite, o Cupido age antes de o Cão-Lobo escolher a fação. Nesse momento, o Cão-Lobo conta como Aldeão. Se o Cupido ligar o Cão-Lobo a um Lobisomem, os dois mantêm o objetivo dos Amantes de fações diferentes mesmo que o Cão-Lobo se junte depois à Alcateia.
+
+A Vidente deteta o Cão-Lobo se ele fizer parte da Alcateia. A escolha inicial continua em segredo quando o Cão-Lobo mostra a carta.</value>
+  </data>
+  <data name="Status.Charmed.Title" xml:space="preserve">
+    <value>Encantado</value>
+  </data>
+  <data name="Status.Charmed.Essentials" xml:space="preserve">
+    <value>Todas as noites, o Flautista encanta dois outros jogadores vivos e distintos que ainda não estejam encantados. Se só houver um, tem de o encantar. Depois de o Flautista adormecer, todos os Encantados vivos acordam juntos e reconhecem-se.</value>
+  </data>
+  <data name="Status.Charmed.Details" xml:space="preserve">
+    <value>Os Encantados mantêm os papéis, os poderes e as fações. Nem o Protetor nem a Feiticeira conseguem evitar o encanto. Se um dos Amantes ficar encantado, o outro só fica encantado se também for escolhido.
+
+Se já não houver ninguém que possa escolher, o Flautista não encanta ninguém. A Serventa Devotada perde o encanto quando troca de carta.</value>
+  </data>
+  <data name="Status.ElderProtectionLost.Title" xml:space="preserve">
+    <value>Proteção perdida do Ancião</value>
+  </data>
+  <data name="Status.ElderProtectionLost.Essentials" xml:space="preserve">
+    <value>O Ancião tem uma proteção secreta contra os ataques da Alcateia, do Grande Mau Lobo e do Lobisomem Branco e contra a infeção. A primeira dessas ameaças gasta a proteção e deixa o Ancião ileso. Os ataques seguintes têm o efeito habitual.</value>
+  </data>
+  <data name="Status.ElderProtectionLost.Details" xml:space="preserve">
+    <value>Se o Protetor bloquear um ataque físico, o Ancião conserva a proteção. A infeção passa pelo Protetor e pode gastar a resistência do Ancião.
+
+Se a Feiticeira curar o Ancião na noite em que ele resistiu pela primeira vez a um ataque da Alcateia, ao ataque extra do Grande Mau Lobo ou a uma infeção, a proteção fica de novo disponível. Curar um ataque mortal posterior salva o Ancião e deixa a proteção gasta. A votação, o veneno e o tiro do Caçador ignoram esta proteção.</value>
+  </data>
+  <data name="Status.Executioner.Title" xml:space="preserve">
+    <value>Carrasco</value>
+  </data>
+  <data name="Status.Executioner.Essentials" xml:space="preserve">
+    <value>Este cargo pertence à expansão Lua Nova e só se usa à mesa com cartas físicas. Quando sai o evento, a aldeia elege um Carrasco. A partir daí, só o Carrasco vê as cartas dos jogadores eliminados por votação.</value>
+  </data>
+  <data name="Status.Executioner.Details" xml:space="preserve">
+    <value>Mantém essas cartas escondidas do resto da mesa. O Carrasco pode dizer a verdade sobre o papel, fazer bluff ou ficar calado. Nas restantes eliminações aplicam-se as regras habituais de revelação.
+
+O efeito dura até ao fim da partida. Se for eliminado, o Carrasco escolhe um sucessor.</value>
+  </data>
+  <data name="Status.Lovers.Title" xml:space="preserve">
+    <value>Amantes</value>
+  </data>
+  <data name="Status.Lovers.Essentials" xml:space="preserve">
+    <value>O Cupido une em segredo dois jogadores vivos. Cada Amante mantém o seu papel e nunca pode votar contra o outro. Quando um morre, o outro morre de desgosto. Para vencerem como Amantes de fações diferentes têm de ser os dois últimos sobreviventes.</value>
+  </data>
+  <data name="Status.Lovers.Details" xml:space="preserve">
+    <value>O próprio Cupido pode ser um dos Amantes. Depois de o Cupido voltar a adormecer, os Amantes acordam para se reconhecerem em segredo. Os Amantes da mesma fação mantêm os objetivos que já tinham.
+
+A ligação mantém-se mesmo que o Ator só tenha usado o poder do Cupido por uma noite ou que a morte do Ancião suspenda poderes mais tarde. Resolve a morte por desgosto antes do último tiro do Caçador. Quem estiver apaixonado não pode usar a troca da Serventa Devotada.
+
+O objetivo especial da carta do Anjo continua válido dentro do seu prazo, mesmo que o Anjo seja um dos Amantes.</value>
+  </data>
+  <data name="Status.LycanthropyInfection.Title" xml:space="preserve">
+    <value>Infetado</value>
+  </data>
+  <data name="Status.LycanthropyInfection.Essentials" xml:space="preserve">
+    <value>Uma vez por partida, o Infecto-Pai dos Lobos pode infetar a vítima da Alcateia em vez de a matar. Quem fica infetado mantém o papel e os poderes, junta-se à Alcateia nas noites seguintes e normalmente ganha com os Lobisomens.</value>
+  </data>
+  <data name="Status.LycanthropyInfection.Details" xml:space="preserve">
+    <value>A infeção só se concretiza ao amanhecer, pelo que a Vidente ainda não a deteta nessa noite. Na própria noite da infeção, o Lobisomem Branco ainda não pode escolher esse jogador para o ataque a solo. Os Amantes de fações diferentes mantêm o objetivo comum mesmo depois de uma infeção.
+
+O Protetor não consegue impedir a infeção e a Feiticeira não a pode curar. Um Ancião que ainda tenha proteção resiste à infeção. O Infecto-Pai dos Lobos gasta na mesma a sua única tentativa.</value>
+  </data>
+  <data name="Status.RustySwordDisease.Title" xml:space="preserve">
+    <value>Doença da Espada Enferrujada</value>
+  </data>
+  <data name="Status.RustySwordDisease.Essentials" xml:space="preserve">
+    <value>Se um ataque físico dos Lobisomens matar o Cavaleiro da Espada Enferrujada ao amanhecer, resolve primeiro todas as mortes e reações daí resultantes. A partir do lugar do Cavaleiro, segue o sentido dos ponteiros do relógio. A primeira pessoa viva que atua com a Alcateia adoece e morre ao amanhecer seguinte.</value>
+  </data>
+  <data name="Status.RustySwordDisease.Details" xml:space="preserve">
+    <value>Pode adoecer alguém acabado de infetar ou uma Criança Selvagem que acabou de se transformar. Se ninguém cumprir as condições, ninguém adoece. Uma infeção em vez do ataque ou uma morte causada por uma reação não desencadeiam a doença.
+
+A doença acompanha a pessoa escolhida mesmo que mude de lugar ou de papel. Se morrer antes do amanhecer seguinte, a doença termina aí.
+
+Na expansão Lua Nova, também contam os membros temporários da Alcateia durante o evento Nascer da Lua Cheia.</value>
+  </data>
+  <data name="Status.Sheriff.Title" xml:space="preserve">
+    <value>Capitão</value>
+  </data>
+  <data name="Status.Sheriff.Essentials" xml:space="preserve">
+    <value>Os jogadores costumam eleger o Capitão no primeiro dia. Quem receber mais votos tem de aceitar o cargo. O voto do Capitão vale por dois. Antes de ser eliminado, o Capitão escolhe um sucessor.</value>
+  </data>
+  <data name="Status.Sheriff.Details" xml:space="preserve">
+    <value>A eleição, a contagem do voto duplo e o anúncio da sucessão fazem-se à mesa. Na aplicação, o moderador regista o resultado da votação da aldeia. A aplicação não guarda quem é o Capitão.
+
+Se a Serventa Devotada trocar de carta enquanto ocupa o cargo de Capitão, perde o cargo e o voto extra.</value>
+  </data>
+  <data name="Status.TownCrier.Title" xml:space="preserve">
+    <value>Pregoeiro</value>
+  </data>
+  <data name="Status.TownCrier.Essentials" xml:space="preserve">
+    <value>Este cargo pertence à expansão Lua Nova e só se usa à mesa com cartas físicas. O Capitão nomeia o Pregoeiro e pode substituí-lo. Todas as manhãs, o Pregoeiro pode jogar uma carta de evento lendo-a em voz alta.</value>
+  </data>
+  <data name="Status.TownCrier.Details" xml:space="preserve">
+    <value>O moderador dá ao Pregoeiro uma mão de cartas de evento, excluindo as de Espiritismo. Resolve primeiro a pergunta da Cigana, se houver. O Pregoeiro pode então fazer o anúncio ou passar.
+
+Uma Serventa Devotada que troque de carta perde este cargo.</value>
+  </data>
+  <data name="Status.WildChildChanged.Title" xml:space="preserve">
+    <value>Criança Selvagem transformada</value>
+  </data>
+  <data name="Status.WildChildChanged.Essentials" xml:space="preserve">
+    <value>Se o modelo escolhido na primeira noite morrer enquanto a Criança Selvagem estiver viva, ela junta-se de imediato aos Lobisomens em segredo. A Criança Selvagem mantém a carta e acorda com a Alcateia nas noites seguintes.</value>
+  </data>
+  <data name="Status.WildChildChanged.Details" xml:space="preserve">
+    <value>A Vidente passa a ver um Lobisomem. A Criança Selvagem normalmente ganha com a Alcateia. Se fizer parte de um par de Amantes de fações diferentes, continua a ter de ganhar com o outro Amante.
+
+Uma Serventa Devotada que mais tarde fique com a carta da Criança Selvagem começa sem modelo e sem herdar a transformação de quem tinha a carta.</value>
+  </data>
+  <data name="Term.ActorCards.Title" xml:space="preserve">
+    <value>Cartas de preparação do Ator</value>
+  </data>
+  <data name="Term.ActorCards.Essentials" xml:space="preserve">
+    <value>O moderador escolhe três cartas diferentes com poderes individuais de Aldeão e coloca-as viradas para baixo. Os três papéis têm de estar ausentes do monte de distribuição e das ofertas do Ladrão.</value>
+  </data>
+  <data name="Term.ActorCards.Details" xml:space="preserve">
+    <value>Por exemplo, a Vidente, o Caçador e o Protetor são opções válidas se estiverem livres. O Aldeão, o Aldeão-Aldeão, as Duas Irmãs e os Três Irmãos ficam de fora. Uma carta escolhida pelo Ator sai das opções para o resto da partida.</value>
+  </data>
+  <data name="Term.Agent.Title" xml:space="preserve">
+    <value>Agente de uma fação</value>
+  </data>
+  <data name="Term.Agent.Essentials" xml:space="preserve">
+    <value>Quem atua com uma fação pode acordar com o grupo, participar nas suas ações ou contar como membro para os poderes de deteção. É isso que significa ser agente dessa fação.</value>
+  </data>
+  <data name="Term.Agent.Details" xml:space="preserve">
+    <value>Na investigação da Vidente, o Lobisomem Branco conta como membro da Alcateia. Um Cão-Lobo que tenha escolhido os Aldeões fica de fora. A resposta não diz com quem o jogador pode ganhar.</value>
+  </data>
+  <data name="Term.Assignment.Title" xml:space="preserve">
+    <value>Funções de Lua Nova</value>
+  </data>
+  <data name="Term.Assignment.Essentials" xml:space="preserve">
+    <value>Na expansão física Lua Nova, um jogador pode receber uma tarefa além da sua personagem. Por exemplo, o Capitão pode nomear um Pregoeiro e um evento pode levar a aldeia a eleger um Carrasco.</value>
+  </data>
+  <data name="Term.Assignment.Details" xml:space="preserve">
+    <value>Sigam a regra de cada função para saber quem pode passar a desempenhá-la. O Capitão pode substituir o Pregoeiro. Se o Carrasco for eliminado, é o próprio Carrasco que nomeia o sucessor. Estas decisões fazem-se à mesa.</value>
+  </data>
+  <data name="Term.Attack.Title" xml:space="preserve">
+    <value>Ataque físico dos Lobisomens</value>
+  </data>
+  <data name="Term.Attack.Essentials" xml:space="preserve">
+    <value>A Alcateia escolhe em conjunto uma vítima viva que esteja fora do grupo. Também contam como ataques físicos o ataque adicional do Grande Mau Lobo e o ataque solitário do Lobisomem Branco.</value>
+  </data>
+  <data name="Term.Attack.Details" xml:space="preserve">
+    <value>O Grande Mau Lobo tem de indicar outra vítima de fora do grupo quando o poder está ativo e há um alvo possível. O Lobisomem Branco pode atacar outro membro da Alcateia nas noites pares. A proteção do Protetor aplica-se aos três ataques.</value>
+  </data>
+  <data name="Term.Beneficiary.Title" xml:space="preserve">
+    <value>Quem ganha com uma fação</value>
+  </data>
+  <data name="Term.Beneficiary.Essentials" xml:space="preserve">
+    <value>Em cada momento, cada jogador ganha com uma única fação. Para apurar o resultado contam os objetivos em vigor quando se verifica a vitória.</value>
+  </data>
+  <data name="Term.Beneficiary.Details" xml:space="preserve">
+    <value>O Lobisomem Branco ajuda a Alcateia a escolher uma vítima, mas só ganha se ficar sozinho. Há ainda condições especiais ligadas a uma carta. Por exemplo, a carta do Anjo pode dar uma vitória por eliminação precoce.</value>
+  </data>
+  <data name="Term.Bluff.Title" xml:space="preserve">
+    <value>Bluff</value>
+  </data>
+  <data name="Term.Bluff.Essentials" xml:space="preserve">
+    <value>Durante o debate, podes fingir que tens outro papel, esconder o que descobriste ou pôr à prova a história de alguém. Mantém a carta escondida até o moderador pedir uma revelação.</value>
+  </data>
+  <data name="Term.Bluff.Details" xml:space="preserve">
+    <value>Se duas pessoas afirmarem que são a Vidente, pergunta a cada uma quem investigou em cada noite. Compara as respostas com os acontecimentos públicos. Nas chamadas em segredo, responde sempre de acordo com o teu papel verdadeiro.</value>
+  </data>
+  <data name="Term.Borrow.Title" xml:space="preserve">
+    <value>Poder emprestado</value>
+  </data>
+  <data name="Term.Borrow.Essentials" xml:space="preserve">
+    <value>O Ator pode escolher em segredo uma das cartas que lhe restam e usar o poder na altura habitual dessa personagem. O empréstimo termina na chamada do Ator no início da noite seguinte.</value>
+  </data>
+  <data name="Term.Borrow.Details" xml:space="preserve">
+    <value>Se escolher o Caçador, só usa o último tiro se for eliminado enquanto tiver o poder. A carta gasta-se mesmo que o Ator sobreviva. Se escolher o Cupido, pode unir Amantes depois da primeira noite e a ligação mantém-se quando o empréstimo termina.</value>
+  </data>
+  <data name="Term.Call.Title" xml:space="preserve">
+    <value>Chamada de uma personagem</value>
+  </data>
+  <data name="Term.Call.Essentials" xml:space="preserve">
+    <value>O moderador pede a uma personagem ou grupo que acorde, dá tempo para a ação ou o reconhecimento e pede que volte a dormir. Os outros jogadores mantêm os olhos fechados.</value>
+  </data>
+  <data name="Term.Call.Details" xml:space="preserve">
+    <value>Uma chamada pode servir apenas para identificar uma pessoa. O Manipulador, por exemplo, pode ter de acordar na primeira noite sem fazer qualquer escolha. Se já se souber quem é, essa chamada deixa de ser necessária.</value>
+  </data>
+  <data name="Term.Card.Title" xml:space="preserve">
+    <value>Carta de personagem</value>
+  </data>
+  <data name="Term.Card.Essentials" xml:space="preserve">
+    <value>A carta que recebes indica o teu papel inicial. Guarda-a junto de ti, em segredo, até uma regra mandar mostrá-la ou trocá-la.</value>
+  </data>
+  <data name="Term.Card.Details" xml:space="preserve">
+    <value>A carta do Anjo continua a mostrar o Anjo mesmo depois de acabar a oportunidade de vitória especial. A partir daí, quem tem a carta joga como Aldeão. Numa revelação mostra-se a carta que se tem na mão.</value>
+  </data>
+  <data name="Term.CardVictory.Title" xml:space="preserve">
+    <value>Condição de vitória da carta</value>
+  </data>
+  <data name="Term.CardVictory.Essentials" xml:space="preserve">
+    <value>A carta do Anjo dá uma oportunidade de vitória especial a quem a tiver quando for eliminado na primeira noite, no primeiro dia ou na segunda noite. O resultado é apurado na verificação de vitória seguinte.</value>
+  </data>
+  <data name="Term.CardVictory.Details" xml:space="preserve">
+    <value>Se a Serventa Devotada receber a carta antes da eliminação do alvo, a oportunidade passa para a nova titular pelo tempo que falta. Depois da verificação do segundo amanhecer, a carta passa a dar o papel de Aldeão se a partida continuar.</value>
+  </data>
+  <data name="Term.Cascade.Title" xml:space="preserve">
+    <value>Eliminações em cadeia</value>
+  </data>
+  <data name="Term.Cascade.Essentials" xml:space="preserve">
+    <value>Uma eliminação pode provocar outras. Resolve primeiro todas as eliminações simultâneas, depois as mortes por desgosto e só então o último tiro do Caçador, se aplicável.</value>
+  </data>
+  <data name="Term.Cascade.Details" xml:space="preserve">
+    <value>Se o tiro eliminar um dos Amantes e o outro ainda estiver vivo, resolve também a morte por desgosto. Continua até terminar a última reação. Só depois se avança para a ação seguinte, outra votação ou a verificação da vitória, conforme o caso.</value>
+  </data>
+  <data name="Term.Charm.Title" xml:space="preserve">
+    <value>Encantamento</value>
+  </data>
+  <data name="Term.Charm.Essentials" xml:space="preserve">
+    <value>O Flautista encanta outros jogadores vivos que ainda não tenham sido encantados. Cada um mantém a sua personagem, a sua fação e os seus poderes. Os Encantados vivos reconhecem-se em segredo.</value>
+  </data>
+  <data name="Term.Charm.Details" xml:space="preserve">
+    <value>O Protetor e a Feiticeira não impedem o encantamento. Se o Flautista encantar um dos Amantes, o efeito fica apenas nessa pessoa. Para apurar a vitória do Flautista, espera pelo fim das eliminações do amanhecer.</value>
+  </data>
+  <data name="Term.Communication.Title" xml:space="preserve">
+    <value>Comunicação entre irmãos</value>
+  </data>
+  <data name="Term.Communication.Essentials" xml:space="preserve">
+    <value>As Duas Irmãs reconhecem-se na primeira noite e os Três Irmãos fazem o mesmo na sua própria chamada. Mais tarde podem comunicar em silêncio quando o moderador os acordar.</value>
+  </data>
+  <data name="Term.Communication.Details" xml:space="preserve">
+    <value>A aplicação prevê estes momentos nas noites ímpares a partir da terceira, desde que haja pelo menos duas pessoas vivas no grupo. Participa quem tiver o papel nessa altura, mesmo que o tenha recebido por troca.</value>
+  </data>
+  <data name="Term.Composition.Title" xml:space="preserve">
+    <value>Composição de papéis</value>
+  </data>
+  <data name="Term.Composition.Essentials" xml:space="preserve">
+    <value>A composição reúne as cartas a distribuir e, se houver Ladrão, as duas ofertas. Com oito jogadores são oito cartas sem Ladrão ou dez com Ladrão. As cartas de preparação do Ator contam à parte.</value>
+  </data>
+  <data name="Term.Composition.Details" xml:space="preserve">
+    <value>Podes repetir as cartas de Aldeão e de Lobisomem. As Duas Irmãs entram sempre aos pares e os Três Irmãos entram os três juntos. Cada um dos restantes papéis pode aparecer uma única vez.</value>
+  </data>
+  <data name="Term.ConsecutiveVote.Title" xml:space="preserve">
+    <value>Segunda votação</value>
+  </data>
+  <data name="Term.ConsecutiveVote.Essentials" xml:space="preserve">
+    <value>Depois de um sinal válido do Juiz Gago, resolve a primeira votação e todas as suas consequências. A aldeia vota logo de seguida, sem novo debate nem verificação da vitória pelo meio.</value>
+  </data>
+  <data name="Term.ConsecutiveVote.Details" xml:space="preserve">
+    <value>O resultado da primeira votação mantém-se, mesmo que tenha havido empate ou perdão. O Juiz pode até ter sido eliminado. Verifica quem ainda pode votar. Se não restar ninguém com esse direito, avança sem empate nem eliminação.</value>
+  </data>
+  <data name="Term.Control.Title" xml:space="preserve">
+    <value>Controlo da votação pelos Lobisomens</value>
+  </data>
+  <data name="Term.Control.Essentials" xml:space="preserve">
+    <value>Quando os Lobisomens só têm Aldeões como adversários vivos, vencem se, na verificação da vitória, o seu peso de voto permanente igualar ou ultrapassar o dos Aldeões.</value>
+  </data>
+  <data name="Term.Control.Details" xml:space="preserve">
+    <value>Por exemplo, dois Lobisomens com um voto cada controlam a votação contra dois Aldeões com um voto cada. Se um dos Aldeões tiver voto duplo, os Aldeões somam três. Uma lista temporária do Bode Expiatório fica fora deste cálculo. A aplicação não regista a eleição do Capitão. Se jogarem com esse cargo, tenham em conta o voto duplo à mesa.</value>
+  </data>
+  <data name="Term.Day.Title" xml:space="preserve">
+    <value>Dia</value>
+  </data>
+  <data name="Term.Day.Essentials" xml:space="preserve">
+    <value>Se a partida continuar depois do amanhecer, os jogadores vivos debatem as suas suspeitas e a aldeia vota. O moderador conduz a conversa e dá a palavra a quem ainda não falou.</value>
+  </data>
+  <data name="Term.Day.Details" xml:space="preserve">
+    <value>Pode haver uma segunda votação no mesmo dia. Depois de resolver todas as votações e reações, verifica-se a vitória. Se ninguém tiver ganho e ainda houver jogadores vivos, começa nova noite.</value>
+  </data>
+  <data name="Term.Deal.Title" xml:space="preserve">
+    <value>Distribuição das cartas</value>
+  </data>
+  <data name="Term.Deal.Essentials" xml:space="preserve">
+    <value>Depois de preparar o baralho, baralhem o monte de distribuição e deem uma carta virada para baixo a cada jogador. Cada pessoa consulta a sua carta em segredo. O telemóvel fica com o moderador.</value>
+  </data>
+  <data name="Term.Deal.Details" xml:space="preserve">
+    <value>A carta do Aldeão-Aldeão mostra o mesmo papel nas duas faces e fica visível logo na distribuição. O moderador regista quem a recebeu quando a aplicação o pedir. As restantes cartas mantêm-se em segredo até uma regra mandar mostrá-las.</value>
+  </data>
+  <data name="Term.DealPool.Title" xml:space="preserve">
+    <value>Monte de distribuição</value>
+  </data>
+  <data name="Term.DealPool.Essentials" xml:space="preserve">
+    <value>O monte de distribuição contém uma carta por jogador. Baralha apenas esse monte. Com o Ladrão, a carta do próprio Ladrão entra no monte e as duas ofertas ficam de fora.</value>
+  </data>
+  <data name="Term.DealPool.Details" xml:space="preserve">
+    <value>As Duas Irmãs e os Três Irmãos entram sempre em grupos completos. Com o Ladrão, verifica o alinhamento das fações para cada uma das duas trocas possíveis. As duas opções têm de dar origem a composições válidas.</value>
+  </data>
+  <data name="Term.Debate.Title" xml:space="preserve">
+    <value>Debate</value>
+  </data>
+  <data name="Term.Debate.Essentials" xml:space="preserve">
+    <value>Durante o dia, os jogadores vivos comparam versões, fazem perguntas e tentam convencer a aldeia. Cada pessoa decide o que quer contar sobre a noite e mantém a carta escondida.</value>
+  </data>
+  <data name="Term.Debate.Details" xml:space="preserve">
+    <value>O moderador dá a todos a oportunidade de falar sem revelar o que observou em segredo. Quando encerrar o debate, começa a votação. Se o Juiz Gago pedir uma segunda votação, a aldeia segue para ela sem reabrir o debate.</value>
+  </data>
+  <data name="Term.Decline.Title" xml:space="preserve">
+    <value>Passar a vez</value>
+  </data>
+  <data name="Term.Decline.Essentials" xml:space="preserve">
+    <value>Alguns poderes permitem recusar a ação naquela chamada. Se decidires passar, indica-o claramente ao moderador para que possa continuar.</value>
+  </data>
+  <data name="Term.Decline.Details" xml:space="preserve">
+    <value>A Raposa pode passar sem receber resposta e conservar o poder. Quando um poder é obrigatório mas não há alvo válido, o moderador avança sem pedir uma escolha. Os restantes passos da chamada, como voltar a dormir, mantêm-se.</value>
+  </data>
+  <data name="Term.Detection.Title" xml:space="preserve">
+    <value>Deteção de Lobisomens</value>
+  </data>
+  <data name="Term.Detection.Essentials" xml:space="preserve">
+    <value>A Vidente, a Raposa e o Domador de Ursos detetam quem atua com a Alcateia. Um resultado positivo pode, por exemplo, dever-se a uma Vidente infetada ou ao Lobisomem Branco.</value>
+  </data>
+  <data name="Term.Detection.Details" xml:space="preserve">
+    <value>A Vidente recebe uma resposta privada sobre uma pessoa. A Raposa recebe uma resposta sobre o conjunto que investigou, sem saber qual dos jogadores deu origem ao sinal. O rosnado do urso é público.</value>
+  </data>
+  <data name="Term.Discard.Title" xml:space="preserve">
+    <value>Descarte público</value>
+  </data>
+  <data name="Term.Discard.Essentials" xml:space="preserve">
+    <value>Uma carta descartada fica fora de jogo e o seu papel é do conhecimento de todos. Revelar uma carta, por si só, não a retira de jogo.</value>
+  </data>
+  <data name="Term.Discard.Details" xml:space="preserve">
+    <value>A Serventa Devotada revela e descarta a sua carta antes de receber em segredo a da pessoa escolhida pela aldeia. O Idiota da Aldeia perdoado mostra a sua carta e conserva-a.</value>
+  </data>
+  <data name="Term.Elimination.Title" xml:space="preserve">
+    <value>Eliminação</value>
+  </data>
+  <data name="Term.Elimination.Essentials" xml:space="preserve">
+    <value>Uma pessoa eliminada sai da partida. Cumpre primeiro as últimas ações previstas pelas regras e, daí em diante, deixa o debate e a votação para os jogadores vivos.</value>
+  </data>
+  <data name="Term.Elimination.Details" xml:space="preserve">
+    <value>Ser alvo de um ataque ou de uma votação ainda deixa margem para proteção ou perdão. Só uma eliminação efetiva pode provocar a morte por desgosto de um Amante ou o último tiro do Caçador.</value>
+  </data>
+  <data name="Term.Faction.Title" xml:space="preserve">
+    <value>Fação</value>
+  </data>
+  <data name="Term.Faction.Essentials" xml:space="preserve">
+    <value>A tua fação indica com quem podes ganhar e qual o objetivo que partilham. Podes mudar de fação durante a partida sem trocar de carta.</value>
+  </data>
+  <data name="Term.Faction.Details" xml:space="preserve">
+    <value>A Criança Selvagem começa com os Aldeões. Se perder o seu modelo, passa normalmente a jogar pela vitória dos Lobisomens. Se for um dos Amantes de fações diferentes, mantém o objetivo do par mesmo depois de se juntar à Alcateia.</value>
+  </data>
+  <data name="Term.FinalShot.Title" xml:space="preserve">
+    <value>Último tiro do Caçador</value>
+  </data>
+  <data name="Term.FinalShot.Essentials" xml:space="preserve">
+    <value>Quando é eliminado e tem o poder disponível, o Caçador tem de levar consigo outro jogador vivo, se houver algum. Escolhe depois de se resolverem as eliminações simultâneas e as mortes por desgosto.</value>
+  </data>
+  <data name="Term.FinalShot.Details" xml:space="preserve">
+    <value>Se a aldeia eliminar o Ancião e o Caçador morrer de desgosto por ser o seu par, o tiro ainda se realiza. A perda dos poderes dos Aldeões só começa depois de terminar essa cadeia de eliminações.</value>
+  </data>
+  <data name="Term.FirstNight.Title" xml:space="preserve">
+    <value>Primeira noite</value>
+  </data>
+  <data name="Term.FirstNight.Essentials" xml:space="preserve">
+    <value>Na primeira noite há escolhas que podem marcar toda a partida. A Criança Selvagem escolhe um modelo, o Cão-Lobo escolhe uma fação e o Juiz Gago combina um sinal com o moderador, cada um na sua chamada.</value>
+  </data>
+  <data name="Term.FirstNight.Details" xml:space="preserve">
+    <value>O Ladrão que adquira um desses papéis a tempo faz a escolha normalmente. Mais tarde, se o Ator usar o poder do Cupido, une os Amantes nessa noite. Se escolher o Juiz Gago, combina o sinal nessa noite e pode usá-lo na primeira votação do dia seguinte.</value>
+  </data>
+  <data name="Term.FixedAlignment.Title" xml:space="preserve">
+    <value>Alinhamento fixo</value>
+  </data>
+  <data name="Term.FixedAlignment.Essentials" xml:space="preserve">
+    <value>Cada composição precisa de pelo menos um papel com alinhamento fixo aos Aldeões e outro com alinhamento fixo aos Lobisomens. Estes papéis começam com uma fação definida, independentemente das escolhas dos jogadores.</value>
+  </data>
+  <data name="Term.FixedAlignment.Details" xml:space="preserve">
+    <value>Para o requisito dos Lobisomens contam o Lobisomem, o Grande Mau Lobo e o Infecto-Pai dos Lobos. O Lobisomem Branco tem um objetivo próprio e o Cão-Lobo escolhe um lado.
+
+Com o Ladrão, a aplicação verifica separadamente as duas composições que resultariam de substituir a carta dele por cada uma das ofertas.</value>
+  </data>
+  <data name="Term.Game.Title" xml:space="preserve">
+    <value>Partida</value>
+  </data>
+  <data name="Term.Game.Essentials" xml:space="preserve">
+    <value>Uma partida começa com a preparação da mesa e termina quando se apura o resultado. O mesmo grupo pode jogar várias partidas seguidas.</value>
+  </data>
+  <data name="Term.Game.Details" xml:space="preserve">
+    <value>Antes de começar, podes rever a composição de papéis e as cartas reservadas. Depois de o jogo começar, corrigir a composição exige iniciar uma nova partida. Uma troca de cartas prevista nas regras faz parte da partida em curso.</value>
+  </data>
+  <data name="Term.GroupObservation.Title" xml:space="preserve">
+    <value>Reconhecer a Alcateia</value>
+  </data>
+  <data name="Term.GroupObservation.Essentials" xml:space="preserve">
+    <value>Na primeira chamada coletiva dos Lobisomens, o moderador observa quem acordou e regista em segredo o grupo completo. Só o moderador deve ver o número de jogadores pedido pela aplicação. Se a aplicação já conhecer o grupo completo, basta confirmar que todos acordaram.</value>
+  </data>
+  <data name="Term.GroupObservation.Details" xml:space="preserve">
+    <value>Se o número não coincidir, verifica discretamente quem devia ter acordado antes de confirmar. Saber quem acordou não revela o papel exato de cada pessoa. O Lobisomem Branco, por exemplo, participa com o grupo e tem um objetivo próprio.</value>
+  </data>
+  <data name="Term.Growl.Title" xml:space="preserve">
+    <value>Rosnado do urso</value>
+  </data>
+  <data name="Term.Growl.Essentials" xml:space="preserve">
+    <value>Ao amanhecer, se o Domador de Ursos tiver o poder ativo e pelo menos um dos seus vizinhos vivos atuar com a Alcateia, o moderador rosna para toda a mesa ouvir.</value>
+  </data>
+  <data name="Term.Growl.Details" xml:space="preserve">
+    <value>Confere os vizinhos só depois de todas as eliminações e reações do amanhecer. Basta um rosnado, mesmo que os dois vizinhos pertençam à Alcateia. O rosnado deixa em aberto qual deles foi detetado.</value>
+  </data>
+  <data name="Term.Healing.Title" xml:space="preserve">
+    <value>Poção de cura</value>
+  </data>
+  <data name="Term.Healing.Essentials" xml:space="preserve">
+    <value>A Feiticeira pode curar uma das pessoas que o moderador lhe indicar, incluindo a própria Feiticeira. A poção usa-se uma vez. O moderador indica os alvos da Alcateia e do Grande Mau Lobo sem distinguir os dois ataques.</value>
+  </data>
+  <data name="Term.Healing.Details" xml:space="preserve">
+    <value>O ataque solitário do Lobisomem Branco fica em segredo e fora do alcance da cura. A Feiticeira continua a ver os alvos habituais mesmo depois de gastar a cura. Se curar alguém que já estava protegido, a poção fica gasta na mesma.</value>
+  </data>
+  <data name="Term.Heartbreak.Title" xml:space="preserve">
+    <value>Morte por desgosto</value>
+  </data>
+  <data name="Term.Heartbreak.Essentials" xml:space="preserve">
+    <value>Se um dos Amantes for eliminado, o outro, se estiver vivo, é eliminado de imediato por desgosto. Isto aplica-se mesmo quando ambos jogam pela mesma fação.</value>
+  </data>
+  <data name="Term.Heartbreak.Details" xml:space="preserve">
+    <value>Quando os dois já foram eliminados em simultâneo, cada um sai uma só vez. Se o Caçador morrer de desgosto, ainda tem de escolher o alvo do último tiro se tiver o poder disponível e houver outra pessoa viva.</value>
+  </data>
+  <data name="Term.Holder.Title" xml:space="preserve">
+    <value>Quem tem o papel</value>
+  </data>
+  <data name="Term.Holder.Essentials" xml:space="preserve">
+    <value>Responde à chamada de uma personagem quem tiver esse papel e ainda estiver em jogo. Depois de uma troca de cartas, é a pessoa que recebeu o papel que responde.</value>
+  </data>
+  <data name="Term.Holder.Details" xml:space="preserve">
+    <value>Uma carta oferecida ao Ladrão pode ter ficado de parte e, nesse caso, ninguém responde por ela. O Ator responde como Ator mesmo quando usa o poder de outra personagem.</value>
+  </data>
+  <data name="Term.Identification.Title" xml:space="preserve">
+    <value>Identificação em segredo</value>
+  </data>
+  <data name="Term.Identification.Essentials" xml:space="preserve">
+    <value>Na primeira chamada em que é preciso saber quem tem um papel, o moderador regista em privado todas as pessoas que respondem por ele. Os outros jogadores continuam de olhos fechados.</value>
+  </data>
+  <data name="Term.Identification.Details" xml:space="preserve">
+    <value>Se a aplicação já souber quem tem o papel, pode passar diretamente à ação. Saber quem é a Vidente permite conduzir a investigação e mantém a sua identidade em segredo para a mesa.</value>
+  </data>
+  <data name="Term.Infection.Title" xml:space="preserve">
+    <value>Tentativa de infeção</value>
+  </data>
+  <data name="Term.Infection.Essentials" xml:space="preserve">
+    <value>Uma vez por partida, o Infecto-Pai dos Lobos pode tentar infetar a vítima da Alcateia em vez de a eliminar pelo ataque coletivo. A escolha é secreta e o jogador infetado conserva a sua personagem.</value>
+  </data>
+  <data name="Term.Infection.Details" xml:space="preserve">
+    <value>A proteção do Protetor deixa passar a infeção. Um Ancião com a resistência intacta gasta-a e permanece livre da infeção. A tentativa fica sempre gasta. Se a infeção resultar, a poção de cura não a desfaz.</value>
+  </data>
+  <data name="Term.Instruction.Title" xml:space="preserve">
+    <value>Instruções do moderador</value>
+  </data>
+  <data name="Term.Instruction.Essentials" xml:space="preserve">
+    <value>O moderador lê o anúncio público à mesa, faz os gestos pedidos em segredo e regista as escolhas dos jogadores. As indicações privadas ficam no ecrã do moderador.</value>
+  </data>
+  <data name="Term.Instruction.Details" xml:space="preserve">
+    <value>Na chamada da Vidente, anuncia que a Vidente acorda. Observa para quem aponta e dá a resposta apenas à Vidente. Evita dizer em voz alta o nome da pessoa investigada ou o resultado.</value>
+  </data>
+  <data name="Term.Intervention.Title" xml:space="preserve">
+    <value>Intervenção antes da revelação</value>
+  </data>
+  <data name="Term.Intervention.Essentials" xml:space="preserve">
+    <value>Depois de uma votação sem empate, pode haver uma intervenção antes de o alvo mostrar a carta. Só pode intervir a Serventa Devotada que esteja viva, não seja um dos Amantes e não seja o alvo da votação. A carta do alvo ainda tem de estar oculta.</value>
+  </data>
+  <data name="Term.Intervention.Details" xml:space="preserve">
+    <value>Se ninguém intervier, continua com a pessoa escolhida sem identificar a Serventa. Se houver uma segunda votação, pode surgir nova oportunidade. Se a Serventa intervier, revela a sua própria carta e fica em segredo com a do alvo.</value>
+  </data>
+  <data name="Term.JudgeSignal.Title" xml:space="preserve">
+    <value>Sinal do Juiz Gago</value>
+  </data>
+  <data name="Term.JudgeSignal.Essentials" xml:space="preserve">
+    <value>Na primeira noite, o Juiz Gago combina um sinal secreto com o moderador. Uma vez por partida, pode fazê-lo durante a primeira votação do dia, antes do resultado, para pedir uma segunda votação.</value>
+  </data>
+  <data name="Term.JudgeSignal.Details" xml:space="preserve">
+    <value>Escolham um gesto discreto que se possa manter durante alguns segundos, com as duas mãos livres para votar. Ensaiem em silêncio. O moderador regista apenas se viu o sinal e mantém o gesto em segredo.</value>
+  </data>
+  <data name="Term.LockIn.Title" xml:space="preserve">
+    <value>Confirmação do baralho</value>
+  </data>
+  <data name="Term.LockIn.Essentials" xml:space="preserve">
+    <value>Ao confirmar o baralho, o moderador fixa as cartas a distribuir e as eventuais ofertas do Ladrão. Cada jogador só recebe a sua carta na distribuição.</value>
+  </data>
+  <data name="Term.LockIn.Details" xml:space="preserve">
+    <value>Antes de iniciar o jogo, podes substituir uma configuração já guardada. Confirma novamente quais as cartas a baralhar, quais as ofertas e que preparativos continuam a ser necessários para a nova seleção.</value>
+  </data>
+  <data name="Term.Medium.Title" xml:space="preserve">
+    <value>Médium</value>
+  </data>
+  <data name="Term.Medium.Essentials" xml:space="preserve">
+    <value>Na expansão física Lua Nova, o Médium faz em voz alta uma pergunta de espiritismo. O moderador responde com toda a verdade, apenas com «sim» ou «não», em nome de quem foi eliminado.</value>
+  </data>
+  <data name="Term.Medium.Details" xml:space="preserve">
+    <value>Com a Cigana, é ela que escolhe em segredo a pergunta e o Médium durante a noite. O Médium fala na manhã seguinte. Quando sai um evento de Espiritismo, quem está à esquerda da última pessoa eliminada faz uma pergunta da carta à primeira pessoa eliminada pela Alcateia.</value>
+  </data>
+  <data name="Term.Model.Title" xml:space="preserve">
+    <value>Modelo da Criança Selvagem</value>
+  </data>
+  <data name="Term.Model.Essentials" xml:space="preserve">
+    <value>Na primeira noite, a Criança Selvagem aponta em segredo para outra pessoa. Essa pessoa passa a ser o seu modelo. A escolha mantém-se durante a partida.</value>
+  </data>
+  <data name="Term.Model.Details" xml:space="preserve">
+    <value>Quando o modelo é eliminado, a Criança Selvagem ainda viva junta-se à Alcateia em segredo. É a eliminação que conta. Uma simples troca de papel do modelo deixa a ligação intacta.</value>
+  </data>
+  <data name="Term.Moderator.Title" xml:space="preserve">
+    <value>Moderador</value>
+  </data>
+  <data name="Term.Moderator.Essentials" xml:space="preserve">
+    <value>O moderador conduz a partida, chama os papéis e regista no telemóvel as decisões tomadas à mesa. Fica de fora da distribuição e da votação.</value>
+  </data>
+  <data name="Term.Moderator.Details" xml:space="preserve">
+    <value>Lê em voz alta apenas os anúncios públicos. Se um gesto for ambíguo, pede a quem está acordado que aponte de novo, em silêncio. Confirma a escolha só quando souberes a quem se refere.</value>
+  </data>
+  <data name="Term.Necklace.Title" xml:space="preserve">
+    <value>Número do colar</value>
+  </data>
+  <data name="Term.Necklace.Essentials" xml:space="preserve">
+    <value>Cada lugar tem um número de dois algarismos. Lê primeiro o de cima e depois o de baixo. Por exemplo, o sexto lugar tem o número 21.</value>
+  </data>
+  <data name="Term.Necklace.Details" xml:space="preserve">
+    <value>Os primeiros cinco lugares vão de 11 a 15, os cinco seguintes de 21 a 25 e assim por diante até ao número 65, no trigésimo lugar. Os números mantêm-se quando só aparecem algumas pessoas na lista de escolha.</value>
+  </data>
+  <data name="Term.Neighbor.Title" xml:space="preserve">
+    <value>Vizinho vivo</value>
+  </data>
+  <data name="Term.Neighbor.Essentials" xml:space="preserve">
+    <value>O vizinho vivo mais próximo em cada sentido é a primeira pessoa ainda em jogo desse lado do círculo. Salta os lugares de quem foi eliminado.</value>
+  </data>
+  <data name="Term.Neighbor.Details" xml:space="preserve">
+    <value>A Raposa verifica o jogador escolhido e os seus vizinhos vivos. Se só restarem dois jogadores, ambos os sentidos levam à mesma pessoa e cada uma conta uma só vez. O Domador de Ursos verifica os vizinhos que restam depois das eliminações do amanhecer.</value>
+  </data>
+  <data name="Term.NewMoon.Title" xml:space="preserve">
+    <value>Evento de Lua Nova</value>
+  </data>
+  <data name="Term.NewMoon.Essentials" xml:space="preserve">
+    <value>Na expansão física Lua Nova, uma carta de evento pode mudar as regras da noite, do debate ou da votação. Baralhem o monte de eventos à parte. Em regra, a partir do segundo dia, tira-se uma carta quando a aldeia acorda e lê-se em voz alta.</value>
+  </data>
+  <data name="Term.NewMoon.Details" xml:space="preserve">
+    <value>Confiram a duração indicada na carta. Um evento pode valer apenas para a próxima votação ou continuar até ao fim da partida. A aplicação apresenta estes eventos para consulta e a mesa trata dos seus efeitos.</value>
+  </data>
+  <data name="Term.NightAction.Title" xml:space="preserve">
+    <value>Ação noturna</value>
+  </data>
+  <data name="Term.NightAction.Essentials" xml:space="preserve">
+    <value>Uma ação noturna é aquilo que fazes quando chega a tua vez durante a noite. Pode ser uma investigação, uma proteção ou a escolha de uma vítima. Segue as indicações do moderador e age em silêncio.</value>
+  </data>
+  <data name="Term.NightAction.Details" xml:space="preserve">
+    <value>Uma pessoa escolhida como vítima da Alcateia continua a agir nessa noite. Se for a Feiticeira e ainda tiver a poção de cura, pode até salvar-se quando o moderador lhe indicar os alvos.</value>
+  </data>
+  <data name="Term.NoWinner.Title" xml:space="preserve">
+    <value>Partida sem vencedor</value>
+  </data>
+  <data name="Term.NoWinner.Essentials" xml:space="preserve">
+    <value>Se já não houver ninguém vivo e nenhuma condição de vitória se cumprir, a partida termina sem vencedor. Verifica primeiro todos os objetivos, incluindo os que dependem de uma eliminação.</value>
+  </data>
+  <data name="Term.NoWinner.Details" xml:space="preserve">
+    <value>Uma reação final pode retirar de jogo o último sobrevivente. Se, por exemplo, a carta do Anjo ainda der direito à vitória por uma eliminação precoce, essa vitória conta mesmo com a mesa vazia.</value>
+  </data>
+  <data name="Term.Offers.Title" xml:space="preserve">
+    <value>Ofertas do Ladrão</value>
+  </data>
+  <data name="Term.Offers.Essentials" xml:space="preserve">
+    <value>Antes de baralhar, o moderador reserva duas cartas para mostrar em segredo ao Ladrão na primeira noite. Identifica cada oferta pela sua posição. As duas podem mostrar o mesmo papel se houver duas cópias permitidas.</value>
+  </data>
+  <data name="Term.Offers.Details" xml:space="preserve">
+    <value>O Ladrão, as Duas Irmãs e os Três Irmãos ficam fora das ofertas. O Ladrão tem de aceitar uma carta se ambas tiverem alinhamento fixo aos Lobisomens. Nos restantes casos pode conservar a sua.</value>
+  </data>
+  <data name="Term.OneUse.Title" xml:space="preserve">
+    <value>Poder de uso único</value>
+  </data>
+  <data name="Term.OneUse.Essentials" xml:space="preserve">
+    <value>Um poder de uso único fica gasto assim que o moderador confirma a ação. Continua gasto mesmo que outro efeito impeça o resultado esperado.</value>
+  </data>
+  <data name="Term.OneUse.Details" xml:space="preserve">
+    <value>Se o Infecto-Pai dos Lobos tentar infetar um Ancião que ainda resiste, gasta a sua oportunidade e o Ancião permanece livre da infeção. As duas poções da Feiticeira são independentes. Usar uma deixa a outra disponível se ainda não tiver sido usada.</value>
+  </data>
+  <data name="Term.OpposingGroup.Title" xml:space="preserve">
+    <value>Grupo oposto</value>
+  </data>
+  <data name="Term.OpposingGroup.Essentials" xml:space="preserve">
+    <value>Para quem joga pela vitória do Manipulador, o grupo oposto é o grupo público a que essa pessoa não pertence. O objetivo é continuar em jogo até esse grupo ficar sem jogadores vivos.</value>
+  </data>
+  <data name="Term.OpposingGroup.Details" xml:space="preserve">
+    <value>Se a Serventa Devotada adquirir o papel e passar a jogar por essa vitória, passa a contar o grupo oposto ao da própria Serventa. Os lugares e os grupos anunciados no início mantêm-se.</value>
+  </data>
+  <data name="Term.Order.Title" xml:space="preserve">
+    <value>Ordem das chamadas</value>
+  </data>
+  <data name="Term.Order.Essentials" xml:space="preserve">
+    <value>À noite, segue a ordem das chamadas indicada pela aplicação. Na primeira noite, a escolha do Ladrão vem antes dos poderes que pode adquirir. O Ator escolhe a carta antes da altura de usar o poder.</value>
+  </data>
+  <data name="Term.Order.Details" xml:space="preserve">
+    <value>O Cupido une os Amantes antes de o Cão-Lobo escolher a sua fação. O Protetor age antes da Alcateia. A Raposa investiga depois de a Alcateia adormecer e antes de o Infecto-Pai dos Lobos decidir se infeta a vítima.</value>
+  </data>
+  <data name="Term.Pack.Title" xml:space="preserve">
+    <value>Alcateia</value>
+  </data>
+  <data name="Term.Pack.Essentials" xml:space="preserve">
+    <value>A Alcateia reúne os jogadores que acordam juntos para escolher a vítima dos Lobisomens. Escolhem uma pessoa viva de fora do grupo.</value>
+  </data>
+  <data name="Term.Pack.Details" xml:space="preserve">
+    <value>O Cão-Lobo que escolher os Lobisomens junta-se à Alcateia nessa noite. Uma pessoa infetada acorda com o grupo a partir da noite seguinte. Espreitar durante a chamada coletiva, por si só, não faz da Menina um membro da Alcateia.</value>
+  </data>
+  <data name="Term.Pardon.Title" xml:space="preserve">
+    <value>Perdão do Idiota da Aldeia</value>
+  </data>
+  <data name="Term.Pardon.Essentials" xml:space="preserve">
+    <value>Na primeira vez que a aldeia o eliminaria por votação, o Idiota da Aldeia com o poder disponível mostra a carta e permanece em jogo. Perde de imediato o direito de voto até ao fim da partida.</value>
+  </data>
+  <data name="Term.Pardon.Details" xml:space="preserve">
+    <value>Pode continuar a participar no debate e a ser escolhido pela aldeia. Se for escolhido outra vez, mesmo numa segunda votação nesse dia, o perdão já está gasto. O perdão não protege dos ataques da noite.</value>
+  </data>
+  <data name="Term.Phase.Title" xml:space="preserve">
+    <value>Fase</value>
+  </data>
+  <data name="Term.Phase.Essentials" xml:space="preserve">
+    <value>A fase indica o que a mesa está a fazer. À noite há chamadas secretas. Ao amanhecer resolvem-se os acontecimentos da noite. Durante o dia há debate e votação.</value>
+  </data>
+  <data name="Term.Phase.Details" xml:space="preserve">
+    <value>Uma reação faz parte da fase em que foi desencadeada. Por exemplo, o último tiro do Caçador pode acontecer ao amanhecer ou depois de uma votação. A verificação da vitória antes de adormecer conclui o dia.</value>
+  </data>
+  <data name="Term.Player.Title" xml:space="preserve">
+    <value>Jogador</value>
+  </data>
+  <data name="Term.Player.Essentials" xml:space="preserve">
+    <value>Cada jogador ocupa um lugar no círculo, recebe uma carta e procura cumprir o seu objetivo. A aplicação admite entre 5 e 30 jogadores, além do moderador.</value>
+  </data>
+  <data name="Term.Player.Details" xml:space="preserve">
+    <value>Usa nomes distintos para identificar os lugares sem hesitação. Um jogador que mude de papel mantém o mesmo nome e lugar. Quem sai da partida por eliminação deixa de participar no debate e de votar.</value>
+  </data>
+  <data name="Term.Poison.Title" xml:space="preserve">
+    <value>Poção de veneno</value>
+  </data>
+  <data name="Term.Poison.Essentials" xml:space="preserve">
+    <value>Uma vez por partida, a Feiticeira pode envenenar outro jogador vivo. Pode usar a cura e o veneno na mesma noite, desde que escolha pessoas diferentes.</value>
+  </data>
+  <data name="Term.Poison.Details" xml:space="preserve">
+    <value>A proteção do Protetor e a resistência do Ancião deixam passar o veneno. Se a vítima for também eliminada por outra causa ao mesmo amanhecer, resolve-se uma única eliminação e cada reação ocorre apenas uma vez.</value>
+  </data>
+  <data name="Term.Power.Title" xml:space="preserve">
+    <value>Poder de uma personagem</value>
+  </data>
+  <data name="Term.Power.Essentials" xml:space="preserve">
+    <value>Um poder permite fazer uma escolha especial, obter informação ou reagir a um acontecimento. Alguns poderes atuam automaticamente, como a resistência do Ancião.</value>
+  </data>
+  <data name="Term.Power.Details" xml:space="preserve">
+    <value>O reconhecimento entre as Duas Irmãs também é um poder. O facto de se verem as duas faces da carta do Aldeão-Aldeão é uma característica da carta e mantém-se mesmo se o Ancião provocar a perda de poderes.</value>
+  </data>
+  <data name="Term.Protection.Title" xml:space="preserve">
+    <value>Proteção noturna</value>
+  </data>
+  <data name="Term.Protection.Essentials" xml:space="preserve">
+    <value>Quando o Protetor escolhe uma pessoa, bloqueia todos os ataques físicos dos Lobisomens contra ela nessa noite. Pode proteger-se a si próprio. A Menina fica sempre fora das suas opções. O Protetor não pode proteger a mesma pessoa em duas noites seguidas.</value>
+  </data>
+  <data name="Term.Protection.Details" xml:space="preserve">
+    <value>A proteção mantém intacta a resistência do Ancião se o ataque for bloqueado. A infeção, o veneno, o tiro do Caçador e o encantamento do Flautista continuam a ter efeito. Uma noite sem proteção permite voltar a escolher o último alvo.</value>
+  </data>
+  <data name="Term.PublicGroups.Title" xml:space="preserve">
+    <value>Grupos públicos</value>
+  </data>
+  <data name="Term.PublicGroups.Essentials" xml:space="preserve">
+    <value>Se o Manipulador puder entrar em jogo, o moderador anuncia um critério e divide os jogadores em dois grupos públicos. Cada pessoa pertence a um só grupo. Ambos têm de ter pelo menos um jogador e podem ter tamanhos diferentes.</value>
+  </data>
+  <data name="Term.PublicGroups.Details" xml:space="preserve">
+    <value>A divisão mantém-se até ao fim da partida, mesmo que alguém mude de papel ou de fação. Se o Manipulador for uma oferta do Ladrão, prepara os grupos antes de saber se a oferta será aceite.</value>
+  </data>
+  <data name="Term.Recognition.Title" xml:space="preserve">
+    <value>Reconhecimento</value>
+  </data>
+  <data name="Term.Recognition.Essentials" xml:space="preserve">
+    <value>Durante o reconhecimento, o moderador acorda um grupo em segredo para que os seus membros se vejam. Depois de se reconhecerem, todos voltam a fechar os olhos.</value>
+  </data>
+  <data name="Term.Recognition.Details" xml:space="preserve">
+    <value>Os Amantes acordam depois da escolha do Cupido. Após a ação do Flautista, acordam todos os Encantados vivos, incluindo os de noites anteriores. Reconhecer outra pessoa encantada não revela o papel dela.</value>
+  </data>
+  <data name="Term.Resistance.Title" xml:space="preserve">
+    <value>Resistência do Ancião</value>
+  </data>
+  <data name="Term.Resistance.Essentials" xml:space="preserve">
+    <value>O Ancião resiste uma vez a um ataque físico dos Lobisomens ou a uma tentativa de infeção. O moderador mantém a resistência em segredo e o Ancião continua em jogo.</value>
+  </data>
+  <data name="Term.Resistance.Details" xml:space="preserve">
+    <value>Se o Protetor bloquear um ataque físico, o Ancião conserva a resistência. A poção de cura pode repor a resistência perdida naquela noite, mesmo que o Ancião a tenha gasto a resistir à infeção. O veneno e a votação da aldeia ignoram esta proteção.</value>
+  </data>
+  <data name="Term.Response.Title" xml:space="preserve">
+    <value>Registo de uma decisão</value>
+  </data>
+  <data name="Term.Response.Essentials" xml:space="preserve">
+    <value>O jogador decide à mesa e o moderador regista a escolha. Quando for preciso manter o botão premido, verifica primeiro todos os nomes e só depois confirma.</value>
+  </data>
+  <data name="Term.Response.Details" xml:space="preserve">
+    <value>Se uma pessoa apontar entre dois jogadores, esclarece o gesto em silêncio. Podes soltar o botão antes de terminar a confirmação. Depois de a aplicação aceitar uma decisão, ela fica definitiva nessa partida.</value>
+  </data>
+  <data name="Term.Reveal.Title" xml:space="preserve">
+    <value>Revelação pública de uma carta</value>
+  </data>
+  <data name="Term.Reveal.Essentials" xml:space="preserve">
+    <value>Quando o moderador pedir, mostra à mesa a carta que tens nesse momento. Todos ficam a conhecer o papel impresso. Uma escolha privada, como a do Cão-Lobo, pode continuar em segredo.</value>
+  </data>
+  <data name="Term.Reveal.Details" xml:space="preserve">
+    <value>Antes de uma revelação por votação, dá tempo à Serventa Devotada para intervir se a aplicação o pedir. Se ninguém intervier, confirma as cartas que já conheces e regista as restantes depois de as veres. Só então se aplicam os efeitos da votação.</value>
+  </data>
+  <data name="Term.Role.Title" xml:space="preserve">
+    <value>Papel ou personagem</value>
+  </data>
+  <data name="Term.Role.Essentials" xml:space="preserve">
+    <value>O papel é a personagem que representas na partida. Indica como começas a jogar, os poderes que podes ter e, em geral, com quem procuras ganhar.</value>
+  </data>
+  <data name="Term.Role.Details" xml:space="preserve">
+    <value>Uma troca pode dar-te um novo papel. Também podes mudar de fação mantendo o papel. Uma Vidente infetada continua a investigar à noite e passa a acordar também com a Alcateia nas noites seguintes.</value>
+  </data>
+  <data name="Term.RoleGroup.Title" xml:space="preserve">
+    <value>Grupo de personagens</value>
+  </data>
+  <data name="Term.RoleGroup.Essentials" xml:space="preserve">
+    <value>Os grupos ajudam a encontrar as personagens da Aldeia, da Alcateia, as Ambíguas e os Solitários. Para saber como ganhar, consulta o objetivo de cada personagem.</value>
+  </data>
+  <data name="Term.RoleGroup.Details" xml:space="preserve">
+    <value>Os Solitários têm objetivos diferentes. O Lobisomem Branco quer ser o único sobrevivente. O Flautista pode ganhar com várias pessoas vivas, desde que tenha encantado todas as outras.</value>
+  </data>
+  <data name="Term.Screening.Title" xml:space="preserve">
+    <value>Verificação do baralho</value>
+  </data>
+  <data name="Term.Screening.Essentials" xml:space="preserve">
+    <value>Antes da partida, a aplicação verifica se o resultado já está decidido ou se há risco de o jogo acabar logo no primeiro turno, sem escolhas relevantes. Se o início ficar bloqueado, revê as cartas.</value>
+  </data>
+  <data name="Term.Screening.Details" xml:space="preserve">
+    <value>Com o Ladrão, basta que uma das escolhas possíveis conduza sempre a esse fim prematuro nas partidas de teste para bloquear o início. Revê também as ofertas. A verificação não prevê a duração da partida nem as hipóteses de vitória de cada fação.</value>
+  </data>
+  <data name="Term.Seating.Title" xml:space="preserve">
+    <value>Ordem dos lugares</value>
+  </data>
+  <data name="Term.Seating.Essentials" xml:space="preserve">
+    <value>Regista os jogadores no sentido dos ponteiros do relógio, pela ordem em que estão sentados. Depois do último lugar volta a contar a partir do primeiro.</value>
+  </data>
+  <data name="Term.Seating.Details" xml:space="preserve">
+    <value>Confirma o sentido antes de começar. Ao procurar um vizinho vivo, salta quem já saiu. Para a doença da Espada Enferrujada, resolve primeiro as eliminações e reações do amanhecer. Procura depois a partir do lugar imediatamente à esquerda do Cavaleiro, no sentido dos ponteiros do relógio.</value>
+  </data>
+  <data name="Term.SetAside.Title" xml:space="preserve">
+    <value>Cartas postas de parte</value>
+  </data>
+  <data name="Term.SetAside.Essentials" xml:space="preserve">
+    <value>As cartas postas de parte saem de jogo viradas para baixo. O resto da mesa fica sem saber que papéis mostram.</value>
+  </data>
+  <data name="Term.SetAside.Details" xml:space="preserve">
+    <value>Se o Ladrão aceitar uma oferta, põem-se de parte a antiga carta do Ladrão e a oferta que sobrou. Se recusar, põem-se de parte as duas ofertas. As cartas ainda disponíveis para o Ator continuam à espera de uma escolha.</value>
+  </data>
+  <data name="Term.Setup.Title" xml:space="preserve">
+    <value>Preparação da mesa</value>
+  </data>
+  <data name="Term.Setup.Essentials" xml:space="preserve">
+    <value>Escolhe um moderador, regista os lugares e prepara as cartas. Confirma as ofertas do Ladrão, as cartas do Ator e os grupos públicos sempre que os papéis selecionados o exijam.</value>
+  </data>
+  <data name="Term.Setup.Details" xml:space="preserve">
+    <value>Uma oferta do Ladrão pode exigir preparação própria. Se uma das ofertas for o Ator, prepara as três cartas de poder antes da distribuição, mesmo que o Ladrão venha a escolher a outra oferta.</value>
+  </data>
+  <data name="Term.SharedVictory.Title" xml:space="preserve">
+    <value>Vitória partilhada</value>
+  </data>
+  <data name="Term.SharedVictory.Essentials" xml:space="preserve">
+    <value>Quando várias condições de vitória se cumprem na mesma verificação, todas contam. A partida termina com uma vitória partilhada.</value>
+  </data>
+  <data name="Term.SharedVictory.Details" xml:space="preserve">
+    <value>Por exemplo, a eliminação do Anjo no primeiro dia pode coincidir com a vitória dos Lobisomens por controlo da votação. Se as duas condições continuarem preenchidas no fim das votações e reações desse dia, ambas contam.</value>
+  </data>
+  <data name="Term.Signal.Title" xml:space="preserve">
+    <value>Sinais em silêncio</value>
+  </data>
+  <data name="Term.Signal.Essentials" xml:space="preserve">
+    <value>À noite, aponta sem falar ou mostra com os dedos os dois algarismos do colar da pessoa escolhida, primeiro o de cima. Espera que o moderador tenha percebido. Para responder a uma pergunta de sim ou não, podes acenar com a cabeça.</value>
+  </data>
+  <data name="Term.Signal.Details" xml:space="preserve">
+    <value>Combina o significado dos gestos antes de a aldeia adormecer. Se dois jogadores estiverem muito próximos, o moderador pode apontar para um deles e pedir confirmação com um aceno. O sinal secreto do Juiz Gago combina-se à parte.</value>
+  </data>
+  <data name="Term.Spying.Title" xml:space="preserve">
+    <value>Espiar os Lobisomens</value>
+  </data>
+  <data name="Term.Spying.Essentials" xml:space="preserve">
+    <value>A Menina pode entreabrir os olhos enquanto os Lobisomens estão acordados em grupo. Fecha-os assim que o moderador mandar a Alcateia voltar a dormir.</value>
+  </data>
+  <data name="Term.Spying.Details" xml:space="preserve">
+    <value>O período em que pode espreitar termina antes das chamadas individuais do Infecto-Pai dos Lobos, do Lobisomem Branco e do Grande Mau Lobo. Durante o debate, a Menina decide o que quer contar sobre o que viu.</value>
+  </data>
+  <data name="Term.Status.Title" xml:space="preserve">
+    <value>Efeito de estado</value>
+  </data>
+  <data name="Term.Status.Essentials" xml:space="preserve">
+    <value>Um efeito de estado é uma condição que se junta ao teu papel e pode mudar o que fazes ou o teu objetivo. Podes ter vários efeitos ao mesmo tempo.</value>
+  </data>
+  <data name="Term.Status.Details" xml:space="preserve">
+    <value>Uma pessoa pode estar apaixonada e encantada. A ligação dos Amantes mantém-se e o encantamento aplica-se apenas a quem o recebeu. A outra pessoa do par continua disponível para o Flautista se cumprir os restantes requisitos.</value>
+  </data>
+  <data name="Term.Suppression.Title" xml:space="preserve">
+    <value>Supressão dos poderes dos Aldeões</value>
+  </data>
+  <data name="Term.Suppression.Essentials" xml:space="preserve">
+    <value>Se a aldeia eliminar o Ancião por votação, os papéis de Aldeão perdem os seus poderes até ao fim da partida. A perda começa depois de todas as reações a essa votação e antes de uma eventual segunda votação.</value>
+  </data>
+  <data name="Term.Suppression.Details" xml:space="preserve">
+    <value>O efeito abrange o Ator e quem adquirir um papel de Aldeão mais tarde. A ligação dos Amantes, uma segunda votação já pedida e uma doença já marcada continuam em vigor. Um Caçador que morra de desgosto na sequência da eliminação do Ancião ainda tem de dar o último tiro se houver um alvo.</value>
+  </data>
+  <data name="Term.Swap.Title" xml:space="preserve">
+    <value>Troca permanente de papel</value>
+  </data>
+  <data name="Term.Swap.Essentials" xml:space="preserve">
+    <value>Uma troca permanente dá-te um novo papel, com os respetivos poderes por usar. Normalmente passas a jogar pela vitória da nova fação. Manténs o teu lugar.</value>
+  </data>
+  <data name="Term.Swap.Details" xml:space="preserve">
+    <value>O Ladrão que recebe o Cupido ainda pode unir dois Amantes nessa noite. A Serventa Devotada que recebe o Caçador pode reagir a uma eliminação sua mais tarde nesse dia. A troca não repete ações passadas nem transfere os laços pessoais do antigo titular.</value>
+  </data>
+  <data name="Term.Target.Title" xml:space="preserve">
+    <value>Alvo de um poder</value>
+  </data>
+  <data name="Term.Target.Essentials" xml:space="preserve">
+    <value>O alvo é a pessoa sobre quem se usa um poder. Cada poder indica quem pode ser escolhido e quantas pessoas se devem indicar.</value>
+  </data>
+  <data name="Term.Target.Details" xml:space="preserve">
+    <value>A Vidente investiga outra pessoa viva. A Raposa pode escolher-se a si própria como centro da investigação. O Flautista tem de encantar duas pessoas elegíveis se as houver e apenas uma se só restar essa.</value>
+  </data>
+  <data name="Term.Tie.Title" xml:space="preserve">
+    <value>Empate</value>
+  </data>
+  <data name="Term.Tie.Essentials" xml:space="preserve">
+    <value>Se duas ou mais pessoas partilharem o primeiro lugar, a votação termina sem alvo. Se o Bode Expiatório tiver o poder ativo, é eliminado. Resolvem-se todas as reações a essa eliminação.</value>
+  </data>
+  <data name="Term.Tie.Details" xml:space="preserve">
+    <value>A Serventa Devotada só pode intervir quando há um alvo. Uma segunda votação pedida pelo Juiz Gago realiza-se mesmo depois de um empate se ainda houver quem possa votar. Todos os jogadores vivos são possíveis alvos.</value>
+  </data>
+  <data name="Term.Turn.Title" xml:space="preserve">
+    <value>Turno</value>
+  </data>
+  <data name="Term.Turn.Essentials" xml:space="preserve">
+    <value>Cada turno começa com uma noite, passa pelo amanhecer e segue para o dia se a partida continuar. A primeira noite, o primeiro amanhecer e o primeiro dia pertencem todos ao turno 1.</value>
+  </data>
+  <data name="Term.Turn.Details" xml:space="preserve">
+    <value>Uma segunda votação ainda faz parte do mesmo dia. O número do turno muda quando começa a noite seguinte. O Lobisomem Branco pode agir sozinho nas noites pares, mesmo que tenha passado a vez na oportunidade anterior.</value>
+  </data>
+  <data name="Term.Victory.Title" xml:space="preserve">
+    <value>Fim da partida</value>
+  </data>
+  <data name="Term.Victory.Essentials" xml:space="preserve">
+    <value>A partida termina quando uma ou mais condições de vitória se cumprem na verificação do amanhecer ou na do fim do dia. Se todos forem eliminados e nenhum objetivo se cumprir, a partida termina sem vencedor.</value>
+  </data>
+  <data name="Term.Victory.Details" xml:space="preserve">
+    <value>Espera por todas as reações antes de anunciar o resultado. O Flautista pode ter encantado toda a gente durante a noite e ainda assim ser eliminado antes de se apurar a vitória.</value>
+  </data>
+  <data name="Term.VictoryWindow.Title" xml:space="preserve">
+    <value>Verificação da vitória</value>
+  </data>
+  <data name="Term.VictoryWindow.Essentials" xml:space="preserve">
+    <value>Ao amanhecer, apura-se a vitória depois de todas as eliminações, reações e ações dessa fase, incluindo o eventual rosnado do urso. Volta a verificar-se depois das votações do dia e das suas consequências, antes da noite seguinte.</value>
+  </data>
+  <data name="Term.VictoryWindow.Details" xml:space="preserve">
+    <value>Se o Juiz Gago tiver pedido uma segunda votação, conclui as duas primeiro. Verifica todos os objetivos sobre a mesma situação final. Se vários se cumprirem ao mesmo tempo, há uma vitória partilhada.</value>
+  </data>
+  <data name="Term.Vote.Title" xml:space="preserve">
+    <value>Votação da aldeia</value>
+  </data>
+  <data name="Term.Vote.Essentials" xml:space="preserve">
+    <value>Cada jogador com direito a voto indica uma pessoa viva. O moderador conta os votos à mesa, tendo em conta o peso de cada um, e regista apenas o resultado final na aplicação.</value>
+  </data>
+  <data name="Term.Vote.Details" xml:space="preserve">
+    <value>Se uma pessoa tiver mais votos do que todas as outras, regista essa pessoa como alvo. Se várias partilharem o primeiro lugar, regista um empate. Os Amantes nunca podem votar um contra o outro.</value>
+  </data>
+  <data name="Term.VoteTarget.Title" xml:space="preserve">
+    <value>Alvo da votação</value>
+  </data>
+  <data name="Term.VoteTarget.Essentials" xml:space="preserve">
+    <value>O alvo é a pessoa viva que obteve sozinha o maior número de votos. O resultado fixa quem a aldeia escolheu. Ainda pode haver uma intervenção ou um perdão antes de se saber quem sai.</value>
+  </data>
+  <data name="Term.VoteTarget.Details" xml:space="preserve">
+    <value>A Serventa Devotada pode intervir antes de o alvo mostrar a carta. Se receber assim o papel do Idiota da Aldeia, o alvo original sai sem usar o perdão e a Serventa fica com o poder para uma votação futura.</value>
+  </data>
+  <data name="Term.VoterList.Title" xml:space="preserve">
+    <value>Lista de votantes</value>
+  </data>
+  <data name="Term.VoterList.Essentials" xml:space="preserve">
+    <value>Se o Bode Expiatório for sacrificado por causa de um empate, escolhe pelo menos outra pessoa viva para votar no dia seguinte. O moderador anuncia a lista completa à aldeia.</value>
+  </data>
+  <data name="Term.VoterList.Details" xml:space="preserve">
+    <value>No dia seguinte, só vota quem estiver na lista, continuar vivo e mantiver o direito de voto. Se alguém da lista sair, o seu lugar fica por preencher. A restrição ainda não se aplica a uma segunda votação no dia do empate.</value>
+  </data>
+  <data name="Term.VotingRight.Title" xml:space="preserve">
+    <value>Direito de voto</value>
+  </data>
+  <data name="Term.VotingRight.Essentials" xml:space="preserve">
+    <value>Para votar é preciso estar em jogo, conservar o direito de voto e cumprir as restrições desse dia. Quem estiver vivo continua a poder ser escolhido pela aldeia mesmo sem poder votar.</value>
+  </data>
+  <data name="Term.VotingRight.Details" xml:space="preserve">
+    <value>O Idiota da Aldeia perdoado perde o voto imediatamente. Se houver uma segunda votação nesse dia, já não participa como votante. Se ninguém tiver direito de voto, a aldeia avança sem votar, sem empate e sem sacrificar o Bode Expiatório.</value>
+  </data>
+  <data name="Term.Weight.Title" xml:space="preserve">
+    <value>Peso do voto</value>
+  </data>
+  <data name="Term.Weight.Essentials" xml:space="preserve">
+    <value>Um voto vale normalmente um. Se a mesa eleger um Capitão, o seu voto vale dois. O moderador usa o peso de cada voto ao apurar o resultado.</value>
+  </data>
+  <data name="Term.Weight.Details" xml:space="preserve">
+    <value>Para verificar o controlo dos Lobisomens contam as alterações duradouras, como o voto duplo do Capitão ou a perda de voto do Idiota da Aldeia. Uma restrição temporária do Bode Expiatório só afeta quem vota no dia indicado. A aplicação não regista a eleição do Capitão. Se jogarem com esse cargo, tenham em conta o voto duplo à mesa.</value>
+  </data>
+  <data name="Event.Backfire.Title" xml:space="preserve">
+    <value>O tiro sai pela culatra</value>
+  </data>
+  <data name="Event.Backfire.Essentials" xml:space="preserve">
+    <value>Na noite seguinte, se a Alcateia escolher alguém com o papel de Aldeão, o moderador troca em segredo a carta dessa pessoa pela de Lobisomem. Qualquer outra vítima sobrevive e o primeiro membro da Alcateia à sua esquerda é eliminado.</value>
+  </data>
+  <data name="Event.Backfire.Details" xml:space="preserve">
+    <value>A mudança de papel é permanente. Quem passa a Lobisomem normalmente ganha com os Lobisomens. Os Amantes de fações diferentes mantêm o seu objetivo comum. Se a Alcateia não chegar a acordo sobre a vítima, o evento fica sem efeito.</value>
+  </data>
+  <data name="Event.Burial.Title" xml:space="preserve">
+    <value>Enterro</value>
+  </data>
+  <data name="Event.Burial.Essentials" xml:space="preserve">
+    <value>Até ao fim da partida, as cartas dos jogadores eliminados pela Alcateia durante a noite ficam por revelar. Anuncia quem foi eliminado sem mostrar as cartas à aldeia.</value>
+  </data>
+  <data name="Event.Burial.Details" xml:space="preserve">
+    <value>Aplica esta regra logo na manhã em que sair o evento, antes de mostrar as cartas das vítimas. As eliminações e as suas consequências mantêm-se. Nas eliminações por votação da aldeia, segue a regra habitual de revelação, salvo se estiver ativo outro efeito, como o do Carrasco.</value>
+  </data>
+  <data name="Event.Dissatisfaction.Title" xml:space="preserve">
+    <value>Descontentamento</value>
+  </data>
+  <data name="Event.Dissatisfaction.Essentials" xml:space="preserve">
+    <value>Se a próxima pessoa eliminada por votação da aldeia não pertencer à Alcateia, a aldeia volta a votar de imediato, sem novo debate.</value>
+  </data>
+  <data name="Event.Dissatisfaction.Details" xml:space="preserve">
+    <value>Um Agente Duplo que esteja fora da Alcateia pode ativar este evento mesmo que ganhe com os Lobisomens. Uma votação sem eliminações não o ativa. Resolve a primeira eliminação e todas as suas consequências antes de voltar a chamar quem ainda pode votar.</value>
+  </data>
+  <data name="Event.DoubleAgent.Title" xml:space="preserve">
+    <value>Agente Duplo</value>
+  </data>
+  <data name="Event.DoubleAgent.Essentials" xml:space="preserve">
+    <value>A aldeia fecha os olhos. A primeira pessoa eliminada escolhe alguém vivo que não pertença à Alcateia. O moderador acorda essa pessoa em segredo e mostra-lhe quem pertence à Alcateia. O Agente Duplo passa a ganhar com os Lobisomens sem acordar com eles à noite.</value>
+  </data>
+  <data name="Event.DoubleAgent.Details" xml:space="preserve">
+    <value>A mudança dura até ao fim da partida. Para a Vidente, o Agente Duplo continua fora da Alcateia. Se for um dos Amantes de fações diferentes, descobre quem pertence à Alcateia e conserva o objetivo do casal.</value>
+  </data>
+  <data name="Event.Eclipse.Title" xml:space="preserve">
+    <value>Eclipse</value>
+  </data>
+  <data name="Event.Eclipse.Essentials" xml:space="preserve">
+    <value>Neste debate, vira as costas ao centro da roda. Podes falar, mas quem olhar para outro jogador perde o voto.</value>
+  </data>
+  <data name="Event.Eclipse.Details" xml:space="preserve">
+    <value>Na altura de votar, todos se voltam novamente para o centro. A votação segue o procedimento habitual e quem desrespeitou a regra fica de fora da votação.</value>
+  </data>
+  <data name="Event.Enthusiasm.Title" xml:space="preserve">
+    <value>Entusiasmo</value>
+  </data>
+  <data name="Event.Enthusiasm.Essentials" xml:space="preserve">
+    <value>Se a próxima pessoa eliminada por votação da aldeia atuar com a Alcateia, a aldeia volta a votar de imediato. Não há novo debate.</value>
+  </data>
+  <data name="Event.Enthusiasm.Details" xml:space="preserve">
+    <value>O Lobisomem Branco conta, mesmo tendo um objetivo próprio. Se a pessoa mais votada receber um perdão e continuar em jogo, o evento não é ativado. Resolve todas as consequências da primeira eliminação antes de repetir a votação com quem ainda estiver vivo e puder votar.</value>
+  </data>
+  <data name="Event.Executioner.Title" xml:space="preserve">
+    <value>Eleição do Carrasco</value>
+  </data>
+  <data name="Event.Executioner.Essentials" xml:space="preserve">
+    <value>A aldeia elege um Carrasco. A partir desse momento, os jogadores eliminados por votação mantêm as cartas escondidas da aldeia. Só o Carrasco vê o papel indicado em cada uma dessas cartas.</value>
+  </data>
+  <data name="Event.Executioner.Details" xml:space="preserve">
+    <value>O Carrasco pode guardar silêncio, dizer a verdade ou fazer bluff sobre o que viu. Se for eliminado, escolhe um sucessor. O evento Enterro tem um efeito próprio sobre as vítimas de ataques noturnos.</value>
+  </data>
+  <data name="Event.FullMoonRising.Title" xml:space="preserve">
+    <value>Nascer da Lua Cheia</value>
+  </data>
+  <data name="Event.FullMoonRising.Essentials" xml:space="preserve">
+    <value>Só na noite seguinte, cada membro da Alcateia age como Vidente e investiga um jogador. Se o moderador souber o papel desse jogador, comunica-o a quem investigou. O Caçador, a Feiticeira e a Vidente acordam juntos como uma alcateia temporária e escolhem uma vítima. Todos mantêm o seu papel e o seu objetivo.</value>
+  </data>
+  <data name="Event.FullMoonRising.Details" xml:space="preserve">
+    <value>Estes Lobisomens temporários contam para a escolha de alvos e para as verificações da Raposa e do Domador de Ursos. Também contam ao verificar a doença da espada enferrujada depois de todas as eliminações e reações ao amanhecer. A doença mata no amanhecer seguinte. A eliminação de um Lobisomem temporário não retira o ataque extra ao Grande Mau Lobo.</value>
+  </data>
+  <data name="Event.GoodManners.Title" xml:space="preserve">
+    <value>Boas Maneiras</value>
+  </data>
+  <data name="Event.GoodManners.Essentials" xml:space="preserve">
+    <value>Neste debate, falem à vez e deixem cada pessoa acabar de falar. Quem interromper perde o direito de votar neste turno.</value>
+  </data>
+  <data name="Event.GoodManners.Details" xml:space="preserve">
+    <value>O moderador dá a palavra a cada pessoa e regista quem interrompe. A perda do voto mantém-se se houver uma segunda votação nesse dia e termina no fim do turno.</value>
+  </data>
+  <data name="Event.GreatDistrust.Title" xml:space="preserve">
+    <value>Grande Desconfiança</value>
+  </data>
+  <data name="Event.GreatDistrust.Essentials" xml:space="preserve">
+    <value>Em vez da votação de hoje, todos indicam ao mesmo tempo os seus três melhores amigos. Usem os dedos ou fichas para assinalar as três escolhas. Quem não for escolhido por ninguém é eliminado.</value>
+  </data>
+  <data name="Event.GreatDistrust.Details" xml:space="preserve">
+    <value>Basta que uma pessoa te escolha para sobreviveres a esta votação. Pode haver várias eliminações ao mesmo tempo. Conta todas as escolhas antes de resolver as reações a essas eliminações.</value>
+  </data>
+  <data name="Event.Influences.Title" xml:space="preserve">
+    <value>Influências</value>
+  </data>
+  <data name="Event.Influences.Essentials" xml:space="preserve">
+    <value>Na próxima votação, a última pessoa eliminada escolhe quem vota primeiro. Esse jogador aponta para o seu alvo. Depois vota quem está à sua esquerda e assim sucessivamente à volta da mesa.</value>
+  </data>
+  <data name="Event.Influences.Details" xml:space="preserve">
+    <value>Quem vota mais tarde já conhece as escolhas anteriores. Depois de todos os que têm direito a voto apontarem, aplica o peso habitual dos votos e as regras de desempate. Escolher quem começa não devolve à pessoa eliminada o direito de votar.</value>
+  </data>
+  <data name="Event.LittleRascal.Title" xml:space="preserve">
+    <value>O Pequeno Maroto</value>
+  </data>
+  <data name="Event.LittleRascal.Essentials" xml:space="preserve">
+    <value>O jogador mais novo presente sai da sala durante o resto do dia e a noite seguinte. Fica de fora do debate e das votações. Quando regressa na manhã seguinte, o seu voto passa a valer três até ao fim da partida.</value>
+  </data>
+  <data name="Event.LittleRascal.Details" xml:space="preserve">
+    <value>A ausência dura apenas um ciclo. O voto triplo entra em vigor no regresso e conta para o cálculo do peso permanente dos votos ao verificar se os Lobisomens controlam a votação.</value>
+  </data>
+  <data name="Event.Miracle.Title" xml:space="preserve">
+    <value>Milagre</value>
+  </data>
+  <data name="Event.Miracle.Essentials" xml:space="preserve">
+    <value>A última pessoa escolhida pela Alcateia sobrevive e passa a ser Aldeão até ao fim da partida. Perde o papel anterior e os respetivos poderes. Em regra, passa a ganhar com os Aldeões.</value>
+  </data>
+  <data name="Event.Miracle.Details" xml:space="preserve">
+    <value>Se os dois Amantes de fações diferentes continuarem juntos, mantêm o objetivo comum. Se ambos tiverem sido eliminados e o Milagre só trouxer um deles de volta, o objetivo do casal deixa de se aplicar. Quem regressa segue as regras do Aldeão.</value>
+  </data>
+  <data name="Event.Nightmare.Title" xml:space="preserve">
+    <value>Pesadelo</value>
+  </data>
+  <data name="Event.Nightmare.Essentials" xml:space="preserve">
+    <value>Acorda a aldeia de imediato. Quem está à esquerda da última pessoa eliminada acusa um jogador. Segue o sentido dos ponteiros do relógio, com uma acusação por pessoa. Quem receber mais acusações é eliminado.</value>
+  </data>
+  <data name="Event.Nightmare.Details" xml:space="preserve">
+    <value>Este procedimento substitui a votação de hoje. Começa logo pelas acusações, sem debate. Conta as acusações à medida que cada pessoa fala e resolve depois a eliminação e as suas consequências.</value>
+  </data>
+  <data name="Event.NotMeNorWolf.Title" xml:space="preserve">
+    <value>Nem eu nem lobo</value>
+  </data>
+  <data name="Event.NotMeNorWolf.Essentials" xml:space="preserve">
+    <value>Até à próxima votação, quem disser «eu» ou «lobo» perde o direito de votar neste turno.</value>
+  </data>
+  <data name="Event.NotMeNorWolf.Details" xml:space="preserve">
+    <value>Anuncia as duas palavras proibidas antes de começar o debate. A proibição termina na próxima votação. Quem infringiu a regra perde o voto até ao fim do turno, mesmo que haja outra votação nesse dia.</value>
+  </data>
+  <data name="Event.Punishment.Title" xml:space="preserve">
+    <value>Castigo</value>
+  </data>
+  <data name="Event.Punishment.Essentials" xml:space="preserve">
+    <value>A última pessoa eliminada indica um alvo. Pelo menos dois outros jogadores têm de dar um beijo à pessoa indicada em sinal de apoio para a salvar da eliminação.</value>
+  </data>
+  <data name="Event.Punishment.Details" xml:space="preserve">
+    <value>É preciso o apoio de duas pessoas diferentes. Dois beijos da mesma pessoa contam como um só apoio. Este gesto exige o consentimento de todos os envolvidos.</value>
+  </data>
+  <data name="Event.Somnambulism.Title" xml:space="preserve">
+    <value>Sonambulismo</value>
+  </data>
+  <data name="Event.Somnambulism.Essentials" xml:space="preserve">
+    <value>Até ao fim da partida, sempre que a Vidente usa o poder, o moderador anuncia a toda a aldeia o papel que ela viu. A identidade da pessoa investigada fica em segredo.</value>
+  </data>
+  <data name="Event.Somnambulism.Details" xml:space="preserve">
+    <value>Por exemplo, a aldeia pode ouvir «Caçador» sem saber quem a Vidente escolheu. O Nascer da Lua Cheia pode estar ativo ao mesmo tempo. Ao anunciar os resultados, mantém em segredo a identidade de cada pessoa investigada. Fora desta variante, a Vidente recebe apenas um sinal afirmativo ou negativo em segredo.</value>
+  </data>
+  <data name="Event.Specter.Title" xml:space="preserve">
+    <value>O Espetro</value>
+  </data>
+  <data name="Event.Specter.Essentials" xml:space="preserve">
+    <value>Da próxima vez que a Alcateia escolher uma vítima, o moderador toca-lhe enquanto os Lobisomens ainda estão acordados. A vítima abre os olhos, torna-se Lobisomem de forma permanente e escolhe um dos membros originais da Alcateia para ser eliminado de imediato.</value>
+  </data>
+  <data name="Event.Specter.Details" xml:space="preserve">
+    <value>O moderador troca as cartas físicas antes de amanhecer. O novo Lobisomem passa, em regra, a ganhar com a Alcateia. Se for um dos Amantes de fações diferentes, mantém o objetivo do casal mesmo depois de se juntar à Alcateia.</value>
+  </data>
+  <data name="Event.Spiritualism.Title" xml:space="preserve">
+    <value>Espiritismo · Cartas 1–5</value>
+  </data>
+  <data name="Event.Spiritualism.Essentials" xml:space="preserve">
+    <value>Quando sai uma destas cinco cartas, o Médium dirige ao espírito da primeira pessoa eliminada pela Alcateia uma das perguntas impressas nessa carta. O moderador responde com a verdade, dizendo apenas «sim» ou «não».</value>
+  </data>
+  <data name="Event.Spiritualism.Details" xml:space="preserve">
+    <value>Cada carta tem as suas perguntas. Quando o evento sai do baralho, quem está à esquerda da última pessoa eliminada assume a função de Médium, lê as opções em voz alta e faz apenas uma pergunta.
+
+Quando se usa o poder da Cigana, ela já escolheu o Médium e a pergunta durante a noite. As cinco cartas ficam de fora da mão do Pregoeiro.</value>
+  </data>
+</root>

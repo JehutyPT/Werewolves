@@ -1,0 +1,37 @@
+.ww-app-shell:has(.ww-role-guide) > section button {
+  /* Keep focus above the sticky action bar and below the setup instructions. */
+  scroll-margin-block: min(45vh, 18rem) min(35vh, 12rem);
+}
+
+@media (max-height: 30rem) {
+  .ww-app-shell:has(.ww-role-guide) > :is(.ww-lobby-header, .ww-action-bar) {
+    position: static;
+  }
+}
+
+.ww-role-row .ww-toggle,
+.ww-role-row .ww-stepper {
+  flex-shrink: 0;
+}
+
+.ww-role-row .ww-toggle,
+.ww-role-row .ww-stepper-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.ww-role-row .ww-toggle:focus-visible,
+.ww-role-row .ww-stepper-btn:focus-visible {
+  outline: 3px solid var(--ww-accent-bright);
+  outline-offset: 3px;
+}
+
+.ww-role-row .ww-offer-choice {
+  border-radius: 50%;
+}
+
+.ww-role-row .ww-offer-choice:disabled {
+  border-style: dashed;
+  cursor: default;
+  opacity: 0.5;
+}

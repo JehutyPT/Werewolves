@@ -1,0 +1,8 @@
+@using Werewolves.Core.StateModels.Extensions
+
+<span class="ww-guide-label" data-category="@(Entry.Role?.GetRoleGroup().ToString() ?? Entry.Section.ToString())">@Entry.Label</span>
+
+@code {
+	[Parameter, EditorRequired]
+	public GuideEntry Entry { get; set; } = default!;
+}

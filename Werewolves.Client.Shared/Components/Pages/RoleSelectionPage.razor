@@ -3,12 +3,13 @@
 @inject LobbyEvaluationCoordinator Evaluation
 @inject GameClientManager Game
 
-<main class="ww-app-shell ww-role-selection" aria-labelledby="role-selection-title">
+<main class="ww-app-shell ww-role-selection" aria-labelledby="role-selection-title" inert="@_guide.HasValue">
 	<section class="ww-lobby-header">
 		<div>
 			<p class="ww-step-label">@ClientStrings.RoleSelection_StepLabel</p>
 			<h1 id="role-selection-title">@ClientStrings.RoleSelection_Title</h1>
 			<p class="ww-page-copy">@RoleSelectionDescription</p>
+			<p class="ww-page-copy">@ClientStrings.Guide_SetupHint</p>
 		</div>
 		<div class="ww-roster-count @(IsCountMatching ? "" : "ww-roster-count--under")" aria-label="@CountLabel">
 			@Lobby.TotalSelectedRoleCount<span class="ww-roster-count__min">&thinsp;/&thinsp;@Lobby.ExpectedRoleCount</span>
@@ -30,7 +31,7 @@
 					var role = info.Role;
 
 					<div class="ww-role-row @(info.Count > 0 ? "ww-role-row--active" : "")" @key="role">
-						<span class="ww-role-label">@info.DisplayName</span>
+						<RoleGuideLink Role="@role" OnOpen="OpenGuide" />
 						@if (info.Affordance == RoleAffordance.Stepper)
 						{
 							<div class="ww-stepper">
@@ -136,10 +137,11 @@
 	<section class="ww-scoped-reset"
 			 data-testid="@ModeratorUiTestIds.RoleSelectionReset"
 			 aria-label="@ClientStrings.RoleSelection_ResetButton">
-		<HoldButton @key="_resetHoldVersion"
+		@{ var resetVersion = _resetHoldVersion; }
+		<HoldButton @key="resetVersion"
 					Label="@ClientStrings.RoleSelection_ResetButton"
-					Disabled="@(Lobby.TotalSelectedRoleCount == 0)"
-					OnHoldComplete="ResetRoleCounts" />
+					Disabled="@(_guide.HasValue || Lobby.TotalSelectedRoleCount == 0)"
+					OnHoldComplete="() => ResetRoleCounts(resetVersion)" />
 	</section>
 
 	<footer class="ww-action-bar" data-testid="@ModeratorUiTestIds.RoleSelectionActionBar">
@@ -185,6 +187,12 @@
 	</footer>
 </main>
 
+@if (_guide is { } guide)
+{
+	<EncyclopediaSheet InitialId="@guide.Id" Opener="@guide.Trigger"
+					   ReturnLabel="@ClientStrings.Guide_ReturnDeck" OnClose="() => _guide = null" />
+}
+
 @using Werewolves.Core.StateModels.Enums
 @using Werewolves.Core.StateModels.Extensions
 @using Werewolves.Core.StateModels.Models
@@ -214,6 +222,7 @@
 	private string _blockAnnouncement = string.Empty;
 	private int _resetHoldVersion;
 	private bool _activeRecoveryWriteFailed;
+	private (string Id, ElementReference Trigger)? _guide;
 
 	protected override void OnInitialized()
 	{
@@ -270,8 +279,20 @@
 		RefreshValidation();
 	}
 
-	private void ResetRoleCounts()
+	private void OpenGuide((string Id, ElementReference Trigger) guide)
 	{
+		// Invalidate even a completed hold whose feedback delay hasn't called back yet.
+		_resetHoldVersion++;
+		_guide = guide;
+	}
+
+	private void ResetRoleCounts(int version)
+	{
+		if (version != _resetHoldVersion || _guide.HasValue)
+		{
+			return;
+		}
+
 		if (Game.TryResetStagedRoleCounts(Lobby))
 		{
 			RefreshValidation();
@@ -422,7 +443,7 @@
 	private static string RoleSummary(IEnumerable<MainRoleType> roles) =>
 		string.Join(", ", roles
 			.GroupBy(role => role)
-			.OrderBy(group => group.Key.GetPublicName(), StringComparer.CurrentCulture)
+			.OrderBy(group => group.Key.GetPublicName(), StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true))
 			.Select(group => group.Count() == 1
 				? group.Key.GetPublicName()
 				: $"{group.Key.GetPublicName()} ×{group.Count()}"));

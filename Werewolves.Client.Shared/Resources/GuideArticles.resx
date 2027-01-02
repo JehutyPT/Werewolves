@@ -1,0 +1,1473 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace"/>
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string"/>
+              <xsd:attribute name="type" type="xsd:string"/>
+              <xsd:attribute name="mimetype" type="xsd:string"/>
+              <xsd:attribute ref="xml:space"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string"/>
+              <xsd:attribute name="name" type="xsd:string"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1"/>
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3"/>
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4"/>
+              <xsd:attribute ref="xml:space"/>
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1"/>
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required"/>
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Basic.Dawn.Title" xml:space="preserve">
+    <value>Dawn and eliminations</value>
+  </data>
+  <data name="Basic.Dawn.Essentials" xml:space="preserve">
+    <value>When the village wakes up, the moderator announces the night’s outcome. Wait for the moderator to ask before revealing your card. Once eliminated, finish any action your role requires, then leave the debate and voting to the living players.</value>
+  </data>
+  <data name="Basic.Dawn.Details" xml:space="preserve">
+    <value>A night attack can fail. The Defender, for example, can protect the pack’s victim.
+
+If several players are eliminated together, resolve all of those eliminations first. If a Lover dies, the surviving partner dies of heartbreak before the Hunter chooses a target. Even a Hunter who dies of heartbreak must take the final shot if the power is available and someone else is alive. Finish all reactions before checking for victory.</value>
+  </data>
+  <data name="Basic.Night.Title" xml:space="preserve">
+    <value>Night and signals</value>
+  </data>
+  <data name="Basic.Night.Essentials" xml:space="preserve">
+    <value>At night, all players close their eyes. When the moderator calls your role or group, open your eyes and follow the instructions in silence. To choose someone, point or signal their number with your hands. Close your eyes again when the moderator asks.</value>
+  </data>
+  <data name="Basic.Night.Details" xml:space="preserve">
+    <value>If a gesture could mean two different people, the moderator can point back to the intended player and wait for a nod. Keep names and answers private.
+
+The Werewolves agree on one victim in silence. The Little Girl may peek only while the pack is awake together. If the pack chooses the Seer, the Seer still acts when called that night.</value>
+  </data>
+  <data name="Basic.Secrecy.Title" xml:space="preserve">
+    <value>Secrecy and bluffing</value>
+  </data>
+  <data name="Basic.Secrecy.Essentials" xml:space="preserve">
+    <value>Look at your card in private. During the debate, you can tell the truth, keep your role to yourself or bluff. Only show your card when the moderator asks.</value>
+  </data>
+  <data name="Basic.Secrecy.Details" xml:space="preserve">
+    <value>You can claim to be the Seer. Other players can ask whom you checked and what you learned, but you must keep your card hidden.
+
+The Villager-Villager card shows the role on both sides, so everyone can see it from the deal. Even a public reveal can leave a secret. The Wolf Hound’s card gives no clue which faction they chose.</value>
+  </data>
+  <data name="Basic.Voting.Title" xml:space="preserve">
+    <value>Voting and ties</value>
+  </data>
+  <data name="Basic.Voting.Essentials" xml:space="preserve">
+    <value>After the debate, each eligible player votes for a living player to eliminate. The moderator counts the votes and records the player with the most votes or a tie for first place. A tie usually means nobody is eliminated.</value>
+  </data>
+  <data name="Basic.Voting.Details" xml:space="preserve">
+    <value>If the Scapegoat has an active power, a tie eliminates them. They choose who may vote the following day. That restriction leaves any second vote today unchanged.
+
+Once per game, the Stuttering Judge can give the moderator a secret signal during the first vote of the day, before the result. Finish that vote and all its consequences, then hold a second vote without another debate or victory check in between. This still applies after a tie or if the Judge was eliminated. If nobody can vote, the second vote is skipped and there is no tie.</value>
+  </data>
+  <data name="Basic.Winning.Title" xml:space="preserve">
+    <value>How to win</value>
+  </data>
+  <data name="Basic.Winning.Essentials" xml:space="preserve">
+    <value>Each faction has a goal. Work out who you can trust and help your faction win. Some roles have goals of their own, and events during the game can change which faction you belong to.</value>
+  </data>
+  <data name="Basic.Winning.Details" xml:space="preserve">
+    <value>For example, the Wild Child starts with the Villagers and chooses a role model on the first night. If that player is eliminated while the Wild Child is alive, the Wild Child secretly joins the Werewolves.
+
+The moderator checks for victory after all dawn effects and again after the day’s votes and their consequences. If several goals are met at the same check, the winners share the victory. If nobody survives and no faction has achieved its goal, the game ends without a winner.</value>
+  </data>
+  <data name="Faction.Angel.Title" xml:space="preserve">
+    <value>Angel’s victory</value>
+  </data>
+  <data name="Faction.Angel.Essentials" xml:space="preserve">
+    <value>Whoever holds the Angel card wins if eliminated on night 1, at any point on day 1 or on night 2. A player who survives an attack has yet to meet this goal.</value>
+  </data>
+  <data name="Faction.Angel.Details" xml:space="preserve">
+    <value>A second vote or a death from heartbreak counts. Finish all votes and reactions before checking for victory. The Angel can share the win. If the card changes hands, the new holder has the time left to qualify.
+
+The Angel starts on the village’s side. A change of allegiance leaves the card’s special goal and its deadline intact. After the victory check at dawn following night 2, the card works like a Villager card. Keep the same physical card.</value>
+  </data>
+  <data name="Faction.CrossFactionLovers.Title" xml:space="preserve">
+    <value>Cross-faction Lovers’ victory</value>
+  </data>
+  <data name="Faction.CrossFactionLovers.Essentials" xml:space="preserve">
+    <value>If the two players belong to different factions when Cupid links them, they have to be the last two survivors to win as Lovers. If they share a faction at that moment, each keeps their existing goal.</value>
+  </data>
+  <data name="Faction.CrossFactionLovers.Details" xml:space="preserve">
+    <value>Cupid acts before the Wolf Hound chooses a side. If Cupid links the Wolf Hound to a Werewolf then, the Wolf Hound still counts as a Villager. The two must be the last survivors even if the Wolf Hound later joins the pack.
+
+A later infection leaves this shared goal intact. A Lover may start waking with the Werewolves and still have to win with their partner.
+
+The Angel card can still win within its time limit even when its holder is a Lover.</value>
+  </data>
+  <data name="Faction.Piper.Title" xml:space="preserve">
+    <value>Piper’s victory</value>
+  </data>
+  <data name="Faction.Piper.Essentials" xml:space="preserve">
+    <value>The Piper wins by staying alive until every other living player is Charmed.</value>
+  </data>
+  <data name="Faction.Piper.Details" xml:space="preserve">
+    <value>Check after all eliminations and reactions. The last uncharmed opponent can die and leave the Piper with only Charmed players. If the Piper also dies, the Piper loses.
+
+If infection or a bond between Lovers of different factions changes the Piper’s faction, the Piper still charms players and now pursues the new faction’s goal.</value>
+  </data>
+  <data name="Faction.PrejudicedManipulator.Title" xml:space="preserve">
+    <value>Prejudiced Manipulator’s victory</value>
+  </data>
+  <data name="Faction.PrejudicedManipulator.Essentials" xml:space="preserve">
+    <value>The Prejudiced Manipulator must survive until everyone in the other public group is eliminated. Players in the Manipulator’s group may survive regardless of faction.</value>
+  </data>
+  <data name="Faction.PrejudicedManipulator.Details" xml:space="preserve">
+    <value>The moderator announces two groups before play. They may differ in size. Each player stays in the same group even if a role changes hands. A new Manipulator wants the group opposite their own eliminated.
+
+If the last opponent is a Hunter who eliminates the Manipulator with a final shot, the Manipulator loses.
+
+This goal only applies to a player who still wins with the Prejudiced Manipulator faction. Infection or a bond between Lovers of different factions can change the goal without changing the card.</value>
+  </data>
+  <data name="Faction.Villager.Title" xml:space="preserve">
+    <value>Villagers’ victory</value>
+  </data>
+  <data name="Faction.Villager.Essentials" xml:space="preserve">
+    <value>The Villagers win when at least one player is alive and everyone left wins with the village.</value>
+  </data>
+  <data name="Faction.Villager.Details" xml:space="preserve">
+    <value>Check each survivor’s current allegiance. A Charmed Villager still wins with the village. An Infected Villager usually wins with the Werewolves.
+
+Eliminating the last Werewolf may leave another rival alive. For example, a Piper still pursuing a separate victory keeps the village from winning.</value>
+  </data>
+  <data name="Faction.Werewolf.Title" xml:space="preserve">
+    <value>Werewolves’ victory</value>
+  </data>
+  <data name="Faction.Werewolf.Essentials" xml:space="preserve">
+    <value>The Werewolves win if only their faction survives. If the Villagers are their only remaining rivals, the Werewolves also win at a victory check if their voting power equals or exceeds the Villagers’ after counting permanent changes only.</value>
+  </data>
+  <data name="Faction.Werewolf.Details" xml:space="preserve">
+    <value>Count the Village Idiot’s permanent loss of voting rights. The Captain’s double vote counts at the table. The app does not record the Captain’s election. Ignore temporary limits such as the Scapegoat’s choice of voters. Two Werewolves with one vote each can beat three Villagers if one is a pardoned Village Idiot and the other two have one vote each.
+
+Check who wins with the pack. A White Werewolf pursuing a solo victory keeps this voting rule from applying.</value>
+  </data>
+  <data name="Faction.WhiteWerewolf.Title" xml:space="preserve">
+    <value>White Werewolf’s victory</value>
+  </data>
+  <data name="Faction.WhiteWerewolf.Essentials" xml:space="preserve">
+    <value>The White Werewolf must be the sole survivor. Even the other members of the pack have to go.</value>
+  </data>
+  <data name="Faction.WhiteWerewolf.Details" xml:space="preserve">
+    <value>The White Werewolf hunts with the pack and may attack another member alone on nights 2, 4, 6 and so on. The Seer still sees a Werewolf.
+
+Wait until every reaction is over. If the last opponent is a Hunter who eliminates the White Werewolf with a final shot, nobody survives to claim this victory.</value>
+  </data>
+  <data name="Role.AccursedWolfFather.Essentials" xml:space="preserve">
+    <value>The Accursed Wolf-Father plays for the Werewolves and hunts with the pack. Once per game, the Wolf-Father may infect the pack’s chosen victim and spare them from that attack. An infected player keeps their role and powers and hunts with the pack from the next night.</value>
+  </data>
+  <data name="Role.AccursedWolfFather.Details" xml:space="preserve">
+    <value>The Wolf-Father decides in private. Declining saves the power for a later night. Once used, it is spent even if the Elder resists the infection. The Defender cannot block infection and the Witch’s healing potion cannot cure it.
+
+An infected player usually wins with the Werewolves. A cross-faction Lover still wins with their partner, even while hunting with the pack.</value>
+  </data>
+  <data name="Role.Actor.Essentials" xml:space="preserve">
+    <value>Each night the Actor can pass or secretly borrow the power of one of three cards set aside for the game. Each card can be chosen only once, even if its power never takes effect. The power lasts until the Actor’s turn at the start of the next night. The Actor keeps the same role and allegiance.</value>
+  </data>
+  <data name="Role.Actor.Details" xml:space="preserve">
+    <value>The moderator sets aside three different village roles with individual powers, all face down. Choose roles absent from both the deal and the Thief’s two choices. Prepare these cards even if the Actor is one of the Thief’s choices.
+
+Use the borrowed power at its usual time. Even on a later night the Actor can link Lovers as Cupid or agree a signal as the Stuttering Judge. Effects such as a bond between Lovers survive the end of the loan. The Actor also loses access to powers if the village loses them through the Elder.
+
+The Actor also takes on the costs of a power. A pardon as the Village Idiot costs the Actor their vote for the rest of the game. A village vote eliminating the Actor with the Elder’s power suppresses village powers. When asked to reveal a card, show only the Actor.</value>
+  </data>
+  <data name="Role.Angel.Essentials" xml:space="preserve">
+    <value>The Angel aims to be eliminated during the first night, any part of the first day or the second night. Surviving an attack does not qualify. If eliminated in time, the Angel wins at the next victory check and can share victory with another faction.</value>
+  </data>
+  <data name="Role.Angel.Details" xml:space="preserve">
+    <value>Elimination by a second vote, a Hunter’s shot or a Lover’s heartbreak also qualifies. The Angel starts on the village’s side. A change of allegiance leaves the card’s special goal and its deadline intact. There is no separate night call for the Angel.
+
+The chance to win follows the physical card. A Devoted Servant who takes it gets only the time left. Once the victory check at the second dawn has passed, the card works like a Villager card. It stays with the same player and need not be shown at that point.</value>
+  </data>
+  <data name="Role.BearTamer.Essentials" xml:space="preserve">
+    <value>At dawn, if the Bear Tamer is alive, the moderator checks the nearest living neighbor on each side. If at least one acts with the wolves, the moderator growls for everyone to hear. The Bear Tamer makes no choice.</value>
+  </data>
+  <data name="Role.BearTamer.Details" xml:space="preserve">
+    <value>Wait for all dawn deaths and their consequences, including any Hunter’s shot, before finding the neighbors. Skip eliminated players. A growl gives no clue about the side or the number of wolves nearby. If the Bear Tamer has died, there is no growl.</value>
+  </data>
+  <data name="Role.BigBadWolf.Essentials" xml:space="preserve">
+    <value>The Big Bad Wolf plays for the Werewolves and hunts with the pack. Each night the wolf wakes again alone and must attack a different living player outside the pack if one is available. The first elimination of a permanent pack member ends these extra attacks.</value>
+  </data>
+  <data name="Role.BigBadWolf.Details" xml:space="preserve">
+    <value>The White Werewolf and infected players count as permanent members. Temporary members from the New Moon event Full Moon Rising are exempt. If the White Werewolf targets the Big Bad Wolf, the Big Bad Wolf still acts that night. The attack only takes effect at dawn.
+
+The Witch sees both the pack’s target and the Big Bad Wolf’s target together, without knowing which is which. The Defender can block either attack.</value>
+  </data>
+  <data name="Role.Cupid.Essentials" xml:space="preserve">
+    <value>On the first night Cupid chooses two living players as Lovers and may be one of them. They keep their roles, cannot vote against each other and die together. Lovers on the same side keep their usual goals. Lovers on different sides share a new goal. To win as Lovers they have to be the last two alive.</value>
+  </data>
+  <data name="Role.Cupid.Details" xml:space="preserve">
+    <value>Once Cupid closes their eyes, the moderator discreetly wakes the Lovers so they can recognize each other. The couple’s goal depends on which sides they are on when Cupid links them. A later infection cannot undo the special goal of Lovers from different sides. If the Actor borrows Cupid’s power, the bond lasts beyond the borrowed power.</value>
+  </data>
+  <data name="Role.Defender.Essentials" xml:space="preserve">
+    <value>Each night, if there is an eligible player, the Defender chooses one living player, including themself. That player is safe from all physical wolf attacks that night. The Defender cannot choose the Little Girl or protect the same person two nights in a row.</value>
+  </data>
+  <data name="Role.Defender.Details" xml:space="preserve">
+    <value>A night without protection breaks the sequence. Protection covers the pack’s attack, the Big Bad Wolf’s extra attack and the White Werewolf’s solo attack. It takes effect before the Elder spends any resistance. Infection, poison, the Hunter’s shot and the Piper’s charm can still affect a protected player.
+
+A player who gains this power in a card exchange starts with no previous target to avoid.</value>
+  </data>
+  <data name="Role.DevotedServant.Essentials" xml:space="preserve">
+    <value>The Devoted Servant starts with the Villagers. If a vote singles out another player whose card is hidden, she may reveal and discard her own card to take theirs. She immediately gains the new role and the original target is eliminated without showing the card. A Lover cannot use this power.</value>
+  </data>
+  <data name="Role.DevotedServant.Details" xml:space="preserve">
+    <value>The Servant decides before the target shows their card, including on a second vote that day. A tie gives no opportunity. Passing saves the power for a later vote. Only the Servant and the moderator read the new card at the exchange.
+
+The target’s former powers do not trigger. For example, if the Servant takes the Village Idiot card, the target gets no pardon. The Servant can use the pardon on a later vote, even that day. She inherits no relationships. The swap removes any charm and any office she holds as Captain or as Town Crier in the New Moon expansion. Infections and voting restrictions stay with her.</value>
+  </data>
+  <data name="Role.Elder.Essentials" xml:space="preserve">
+    <value>The Elder secretly withstands the first wolf attack that gets through, including an infection attempt. A later attack takes its usual effect. A vote, poison or the Hunter’s shot can kill the Elder immediately. Only a village vote that directly eliminates the Elder costs all village roles their powers.</value>
+  </data>
+  <data name="Role.Elder.Details" xml:space="preserve">
+    <value>A physical attack blocked by the Defender leaves the Elder’s resistance intact. Healing the first hit restores resistance, even after a resisted infection. Healing a later lethal hit saves the Elder with resistance still spent.
+
+After a fatal village vote, finish every resulting death and final shot before the powers disappear. This happens before any second vote. It affects present and future village roles, including the Actor, regardless of whom they help win. Existing bonds between Lovers and a second vote already called still stand.</value>
+  </data>
+  <data name="Role.Fox.Essentials" xml:space="preserve">
+    <value>Each night the Fox may choose any living player, including the Fox, as the center of a group. The moderator checks that player and the nearest living neighbor on either side. If anyone in the group acts with the wolves, the Fox learns this privately and keeps the power. Otherwise the Fox loses it for the rest of the game.</value>
+  </data>
+  <data name="Role.Fox.Details" xml:space="preserve">
+    <value>The Fox can pass and keep the power without receiving a clue. Skip empty seats and eliminated players when finding the neighbors. With only two players left, count each once. A positive answer reveals neither the number of wolves nor which players they are.</value>
+  </data>
+  <data name="Role.Gypsy.Essentials" xml:space="preserve">
+    <value>Each night, the Gypsy can choose a question on a Spiritualism card and point to a player to act as Medium. The next morning, the Medium asks it aloud. The moderator gives a truthful yes or no on behalf of the first player eliminated.</value>
+  </data>
+  <data name="Role.Gypsy.Details" xml:space="preserve">
+    <value>Keep the five physical cards with the moderator. Call the Gypsy after the Witch and before the Piper. If the Gypsy uses the power, read the four questions on one card and let the Gypsy signal a choice in silence.
+
+At dawn, the Medium speaks after the Bear Tamer’s turn and before the Town Crier’s announcement. Discard the used card. The app does not offer this role in setup or supply the questions.</value>
+  </data>
+  <data name="Role.Hunter.Essentials" xml:space="preserve">
+    <value>A dying Hunter must take a final shot and eliminate one other living player if anyone remains. This applies even when the Hunter dies because a Lover has died.</value>
+  </data>
+  <data name="Role.Hunter.Details" xml:space="preserve">
+    <value>For deaths during the night, wait until dawn. Resolve simultaneous deaths and every resulting death of a Lover before the Hunter chooses a target. A Hunter who survives an attack gets no shot. If the village has already lost its powers through the Elder’s death, the Hunter can no longer shoot.</value>
+  </data>
+  <data name="Role.KnightWithRustySword.Essentials" xml:space="preserve">
+    <value>When a physical wolf attack kills the Knight at dawn, the first surviving player acting with the wolves clockwise from the Knight’s seat contracts a disease. If the game continues, that player dies at the next dawn.</value>
+  </data>
+  <data name="Role.KnightWithRustySword.Details" xml:space="preserve">
+    <value>Finish all dawn deaths and reactions before looking for a wolf. A newly infected player can catch the disease. If no wolf survives, nobody catches it. Once chosen, the sick player keeps the disease even if their allegiance changes. If they die early, nobody replaces them.
+
+The White Werewolf’s solo attack counts. Poison, the loss of a Lover, a prevented attack or an infection alone cannot trigger the sword.
+
+In the New Moon expansion, temporary pack members also count during Full Moon Rising.</value>
+  </data>
+  <data name="Role.LittleGirl.Essentials" xml:space="preserve">
+    <value>The Little Girl may secretly peek while the wolves wake together to choose their victim. She has to draw her own conclusions from what she sees. The Defender cannot protect her.</value>
+  </data>
+  <data name="Role.LittleGirl.Details" xml:space="preserve">
+    <value>On the first night, the moderator may need to identify the Little Girl in private. She must keep her eyes closed during individual wolf actions, including the Big Bad Wolf’s extra attack and the White Werewolf’s solo hunt. The moderator gives her no confirmation of what she saw.
+
+The Defender can protect the Actor even while the Actor borrows the Little Girl’s power.</value>
+  </data>
+  <data name="Role.Piper.Essentials" xml:space="preserve">
+    <value>Each night the Piper must charm two other living players who have yet to be charmed. If only one is available, the Piper charms that player. The Piper wins by staying alive until a victory check when every other living player is charmed.</value>
+  </data>
+  <data name="Role.Piper.Details" xml:space="preserve">
+    <value>If no eligible player remains, skip the choice. Once the Piper goes back to sleep, all living Charmed players wake together, recognize one another and go back to sleep. They keep their roles, powers and goals.
+
+Neither the Defender nor the Witch can stop a charm. Charming one Lover leaves the other unaffected. If the Piper is eliminated before the victory check, the Piper cannot win through charm.
+
+This goal only applies to a player who still wins with the Piper faction. Infection or a bond between Lovers of different factions can change the goal without changing the card.</value>
+  </data>
+  <data name="Role.PrejudicedManipulator.Essentials" xml:space="preserve">
+    <value>Before the deal, the moderator announces a rule for dividing the players into two public groups. The Prejudiced Manipulator wins if still alive at a victory check when everyone in the other group has been eliminated. This role has no special power.</value>
+  </data>
+  <data name="Role.PrejudicedManipulator.Details" xml:space="preserve">
+    <value>Both groups need at least one player and can differ in size. Set them up even if the role is only a Thief offer. On the first night the moderator privately identifies the holder only if the card is in play and the holder is still unknown.
+
+The groups stay fixed. If the card changes hands, the new holder plays against the group opposite their own. If the holder and the last member of the opposing group are both eliminated before the victory check, the Manipulator loses.
+
+This goal only applies to a player who still wins with the Prejudiced Manipulator faction. Infection or a bond between Lovers of different factions can change the goal without changing the card.</value>
+  </data>
+  <data name="Role.Scapegoat.Essentials" xml:space="preserve">
+    <value>If a village vote ends in a tie, the Scapegoat reveals their card and dies. The Scapegoat immediately names one or more other living players. Only those players may vote the following day.</value>
+  </data>
+  <data name="Role.Scapegoat.Details" xml:space="preserve">
+    <value>The moderator announces the list publicly. Only listed survivors who still have voting rights may vote the next day. A pardoned Village Idiot cannot regain a vote this way. Nobody replaces a listed player who dies. A second vote called by the Stuttering Judge on the day of the tie is still part of that same day, so the new restriction does not apply yet.</value>
+  </data>
+  <data name="Role.Seer.Essentials" xml:space="preserve">
+    <value>Each night the Seer points to another living player. The moderator privately signals whether that player currently acts with the wolves. The player’s exact card stays secret.</value>
+  </data>
+  <data name="Role.Seer.Details" xml:space="preserve">
+    <value>The White Werewolf and players who have joined the pack through infection also give a positive result. An earlier answer can become outdated if someone joins the pack later. A wolf attack that has yet to take effect at dawn does not prevent the Seer from acting. Infection takes effect at dawn. The Seer cannot detect a pending infection that night.</value>
+  </data>
+  <data name="Role.SimpleVillager.Essentials" xml:space="preserve">
+    <value>The Villager works with the village to eliminate everyone on opposing sides. With no special power or individual night call, the Villager relies on listening, questioning other players and voting.</value>
+  </data>
+  <data name="Role.SimpleVillager.Details" xml:space="preserve">
+    <value>Several players can hold this card. Other roles, such as the Seer, also start on the village’s side. A player who claims to be helping the village could hold any of those roles or be bluffing.</value>
+  </data>
+  <data name="Role.SimpleWerewolf.Essentials" xml:space="preserve">
+    <value>Each night the Werewolf wakes with the pack. Together they silently choose one living player outside the pack to attack. By day the Werewolf tries to avoid suspicion and win with the Werewolves.</value>
+  </data>
+  <data name="Role.SimpleWerewolf.Details" xml:space="preserve">
+    <value>The moderator’s first record of the pack includes everyone who hunts with it, even the White Werewolf. Waking with the pack leaves each player’s exact role secret. The Little Girl can peek only while the whole pack is awake.
+
+The attack takes effect at dawn. The Defender can block it, the Elder can resist it and the Witch can heal the victim. If the pack has no living members, skip its call. If everyone still alive belongs to the pack, there is no target.</value>
+  </data>
+  <data name="Role.StutteringJudge.Essentials" xml:space="preserve">
+    <value>On the first night the Stuttering Judge and the moderator agree on a secret gesture. Once per game, during the first vote of a day and before its result, the Judge may give the signal to call a second vote. The village settles the first vote and all its consequences, then votes again without another debate.</value>
+  </data>
+  <data name="Role.StutteringJudge.Details" xml:space="preserve">
+    <value>A tie, a pardon or even the Judge’s death during the first vote cannot cancel the second. There is no victory check between votes. Only surviving players who still have voting rights may vote again. If nobody can vote, the second vote ends without a show of hands, a tie or an elimination.</value>
+  </data>
+  <data name="Role.Thief.Essentials" xml:space="preserve">
+    <value>Before the deal, the moderator reserves two extra cards as offers and leaves the Thief in the deck. On the first night the Thief sees both offers in private. The Thief can take one as their new role or keep the Thief card and play for the Villagers. If both offers are fixed Werewolf roles, the Thief must take one.</value>
+  </data>
+  <data name="Role.Thief.Details" xml:space="preserve">
+    <value>Only Werewolf, Big Bad Wolf and Accursed Wolf-Father count for the forced choice. The offers must be separate cards but may show the same role. The Thief, Two Sisters and Three Brothers cannot be offered. An offered Actor still needs three separate cards and an offered Prejudiced Manipulator needs two public groups.
+
+On a swap, set the original Thief card and the unused offer aside face down. The new role, faction and powers take effect immediately. Continue with the remaining calls. If the Thief declines, set both offers aside face down. Keep the outcome private.</value>
+  </data>
+  <data name="Role.ThreeBrothers.Essentials" xml:space="preserve">
+    <value>The Three Brothers wake together on the first night to recognize each other. While at least two live, the survivors can meet again in secret and communicate briefly by gestures.</value>
+  </data>
+  <data name="Role.ThreeBrothers.Details" xml:space="preserve">
+    <value>Deal all three cards in the same game. None can be set aside as a choice for the Thief or the Actor. The app prompts the moderator to call the surviving Brothers on nights three, five, seven and so on. The death of one Brother leaves the other two free to meet. If the village loses its powers, the meetings stop.</value>
+  </data>
+  <data name="Role.TwoSisters.Essentials" xml:space="preserve">
+    <value>The Two Sisters wake together on the first night to recognize each other. While both live, they can meet again in secret and communicate briefly by gestures.</value>
+  </data>
+  <data name="Role.TwoSisters.Details" xml:space="preserve">
+    <value>Deal both cards together in the same game. Neither can be set aside as a choice for the Thief or the Actor. The app prompts the moderator to call the Sisters again on nights three, five, seven and so on. If the village loses its powers, the meetings stop and the Sisters keep what they learned.</value>
+  </data>
+  <data name="Role.VillageIdiot.Essentials" xml:space="preserve">
+    <value>The first time a village vote would kill the Village Idiot, the card is revealed and the village grants a pardon. The Village Idiot can still join the debate but loses the right to vote for the rest of the game.</value>
+  </data>
+  <data name="Role.VillageIdiot.Details" xml:space="preserve">
+    <value>A second vote can kill the Village Idiot, even on the same day. The pardoned player cannot vote in it. The pardon offers no protection at night. If the Devoted Servant swaps cards before the reveal, the original target dies and the new holder can receive the pardon on a later vote.</value>
+  </data>
+  <data name="Role.VillagerVillager.Essentials" xml:space="preserve">
+    <value>Both sides of this card show the same Villager. Everyone can see who holds it as soon as the cards are dealt. The Villager-Villager debates and votes like any other Villager.</value>
+  </data>
+  <data name="Role.VillagerVillager.Details" xml:space="preserve">
+    <value>The deal gives the village a public starting point. There is no need to prove the role again each day. A later infection can bring this player into the pack while the card stays the same.</value>
+  </data>
+  <data name="Role.WhiteWerewolf.Essentials" xml:space="preserve">
+    <value>The White Werewolf hunts with the pack every night and aims to be the last player alive. On even nights (2, 4, 6 and so on), the White Werewolf wakes again alone and may attack one other living member of the pack.</value>
+  </data>
+  <data name="Role.WhiteWerewolf.Details" xml:space="preserve">
+    <value>On the first night the moderator privately identifies the White Werewolf if necessary. There is no solo attack that night. If the White Werewolf passes on night 2, the next opportunity still falls on night 4. The White Werewolf cannot target a player chosen for infection that same night.
+
+The target can still act before dawn. The Defender can block the solo attack and the Elder can resist it. The Witch never sees this attack and cannot heal its victim.</value>
+  </data>
+  <data name="Role.WildChild.Essentials" xml:space="preserve">
+    <value>The Wild Child starts with the Villagers and secretly chooses another player as a role model on the first night. If the model is eliminated while the Wild Child is alive, the Wild Child immediately joins the Werewolves and wakes with the pack from the next night.</value>
+  </data>
+  <data name="Role.WildChild.Details" xml:space="preserve">
+    <value>The change is automatic and the moderator makes no announcement. The card stays the same. From that moment on, checks for members of the pack include the Wild Child. A cross-faction Lover keeps the couple’s goal.
+
+Only the player who chose the model can change this way. A Devoted Servant who later takes the Wild Child card inherits no model.</value>
+  </data>
+  <data name="Role.Witch.Essentials" xml:space="preserve">
+    <value>The Witch has two potions, each usable once per game. At night the healing potion can save one of the targets the moderator shows, including the Witch herself. Poison can kill another living player. The Witch may use both potions on different players on the same night.</value>
+  </data>
+  <data name="Role.Witch.Details" xml:space="preserve">
+    <value>While either potion remains, the moderator shows the targets of the pack and the Big Bad Wolf’s extra attack together, each once, without revealing which attack hit whom. The White Werewolf’s solo attack stays hidden and cannot be healed.
+
+A target still appears even if protected, resistant or infected. A wasted potion is spent. Healing can restore one of the Elder’s lost lives, up to two, but cannot undo an infection that took hold.</value>
+  </data>
+  <data name="Role.WolfHound.Essentials" xml:space="preserve">
+    <value>On the first night the Wolf Hound secretly chooses to play for the Villagers or the Werewolves. Choosing the Werewolves means joining the pack that very night. The Wolf Hound keeps the same card and role either way.</value>
+  </data>
+  <data name="Role.WolfHound.Details" xml:space="preserve">
+    <value>On the first night Cupid acts before the Wolf Hound chooses. At that point the Wolf Hound counts as a Villager. If Cupid links the Wolf Hound to a Werewolf, the pair keeps its cross-faction goal even if the Wolf Hound then joins the pack.
+
+The Seer detects the Wolf Hound as a Werewolf only while the Wolf Hound belongs to the pack. Revealing the Wolf Hound card leaves the original choice secret.</value>
+  </data>
+  <data name="Status.Charmed.Title" xml:space="preserve">
+    <value>Charmed</value>
+  </data>
+  <data name="Status.Charmed.Essentials" xml:space="preserve">
+    <value>Each night the Piper must charm two other living players. They must be different players who have yet to be Charmed. If only one is available, the Piper must charm that player. All living Charmed players wake together after the Piper goes to sleep and recognize each other.</value>
+  </data>
+  <data name="Status.Charmed.Details" xml:space="preserve">
+    <value>Charmed players keep their roles, powers and factions. Neither the Defender nor the Witch can prevent the charm. A Lover’s partner remains unaffected unless chosen separately.
+
+If no eligible player remains, the Piper charms nobody. The Devoted Servant loses the charm when swapping cards.</value>
+  </data>
+  <data name="Status.ElderProtectionLost.Title" xml:space="preserve">
+    <value>Elder’s protection lost</value>
+  </data>
+  <data name="Status.ElderProtectionLost.Essentials" xml:space="preserve">
+    <value>The Elder has secret protection against attacks by the pack, the Big Bad Wolf and the White Werewolf, and against infection. The first of these threats uses up the protection and leaves the Elder unharmed. Later attacks take effect as usual.</value>
+  </data>
+  <data name="Status.ElderProtectionLost.Details" xml:space="preserve">
+    <value>A physical attack blocked by the Defender leaves this protection intact. Infection gets past the Defender and can use up the Elder’s resistance.
+
+If the Witch heals the Elder on the same night as the first resisted pack attack, extra Big Bad Wolf attack or infection, the Elder regains that protection. Healing a later lethal hit saves the Elder with the protection still spent. A vote, poison or a Hunter’s shot bypasses this protection.</value>
+  </data>
+  <data name="Status.Executioner.Title" xml:space="preserve">
+    <value>Executioner</value>
+  </data>
+  <data name="Status.Executioner.Essentials" xml:space="preserve">
+    <value>This office belongs to the New Moon expansion for play with physical cards only. When the event appears, the village elects an Executioner. From then on, only the Executioner sees the cards of players eliminated by vote.</value>
+  </data>
+  <data name="Status.Executioner.Details" xml:space="preserve">
+    <value>Keep each such card hidden from the table. The Executioner can tell the truth about the role, bluff or say nothing. Other causes of elimination follow the usual reveal rules.
+
+The effect lasts for the rest of the game. An eliminated Executioner names a successor.</value>
+  </data>
+  <data name="Status.Lovers.Title" xml:space="preserve">
+    <value>Lovers</value>
+  </data>
+  <data name="Status.Lovers.Essentials" xml:space="preserve">
+    <value>Cupid secretly links two living players, who are now in love. They keep their roles and can never vote against each other. When one dies, the other dies of heartbreak. Lovers from different factions must be the last two alive to win as Lovers.</value>
+  </data>
+  <data name="Status.Lovers.Details" xml:space="preserve">
+    <value>Cupid may choose themself. Once Cupid goes back to sleep, the Lovers wake to recognize each other in secret. Lovers from the same faction keep their existing goals.
+
+The bond lasts even if the Actor borrowed Cupid for just one night or the Elder’s death later suppresses powers. Resolve heartbreak before a Hunter’s final shot. A Lover cannot use the Devoted Servant’s swap.
+
+The Angel card can still win within its time limit even when its holder is a Lover.</value>
+  </data>
+  <data name="Status.LycanthropyInfection.Title" xml:space="preserve">
+    <value>Infected</value>
+  </data>
+  <data name="Status.LycanthropyInfection.Essentials" xml:space="preserve">
+    <value>Once per game, the Accursed Wolf-Father may infect the pack’s victim in place of killing them. An Infected player keeps their role and powers, joins the pack on later nights and usually wins with the Werewolves.</value>
+  </data>
+  <data name="Status.LycanthropyInfection.Details" xml:space="preserve">
+    <value>Infection takes effect at dawn, so the Seer cannot detect it that night. The White Werewolf cannot pick a newly infected player for a solo attack that same night. Cross-faction Lovers keep their shared goal even after infection.
+
+The Defender cannot block infection and the Witch cannot cure it. An Elder with protection left resists infection. The Wolf-Father still spends the only attempt.</value>
+  </data>
+  <data name="Status.RustySwordDisease.Title" xml:space="preserve">
+    <value>Rusty Sword disease</value>
+  </data>
+  <data name="Status.RustySwordDisease.Essentials" xml:space="preserve">
+    <value>If a physical Werewolf attack kills the Knight with the Rusty Sword at dawn, finish all resulting deaths and reactions. Going clockwise from the Knight’s seat, the first survivor who acts with the pack falls ill. That player dies at the next dawn.</value>
+  </data>
+  <data name="Status.RustySwordDisease.Details" xml:space="preserve">
+    <value>A newly infected player or a Wild Child who just transformed can fall ill. If nobody qualifies, nobody falls ill. An infection in place of the attack or a death caused by a reaction cannot trigger the disease.
+
+Once chosen, the sick player keeps the disease through changes of seat or role. If they die before the next dawn, the disease ends there.
+
+In the New Moon expansion, temporary pack members also count during Full Moon Rising.</value>
+  </data>
+  <data name="Status.Sheriff.Title" xml:space="preserve">
+    <value>Captain (Sheriff)</value>
+  </data>
+  <data name="Status.Sheriff.Essentials" xml:space="preserve">
+    <value>The players usually elect a Captain on day 1. Whoever gets the most votes must accept the title. The Captain’s vote counts twice. A Captain about to be eliminated names a successor.</value>
+  </data>
+  <data name="Status.Sheriff.Details" xml:space="preserve">
+    <value>Run the election, count the double vote and announce the succession at the table. The moderator records the result of the village vote in the app. The app does not track who holds the title.
+
+If the Devoted Servant swaps cards while serving as Captain, the swap removes both the title and the extra vote.</value>
+  </data>
+  <data name="Status.TownCrier.Title" xml:space="preserve">
+    <value>Town Crier</value>
+  </data>
+  <data name="Status.TownCrier.Essentials" xml:space="preserve">
+    <value>This office belongs to the New Moon expansion for play with physical cards only. The Captain appoints the Town Crier and may replace them. Each morning the Town Crier may play one event card by reading it aloud.</value>
+  </data>
+  <data name="Status.TownCrier.Details" xml:space="preserve">
+    <value>The moderator gives the Town Crier a hand of event cards, leaving out Spiritualism. Resolve the Gypsy’s question first if there is one. The Town Crier may then make the announcement or pass.
+
+A Devoted Servant who swaps cards loses this office.</value>
+  </data>
+  <data name="Status.WildChildChanged.Title" xml:space="preserve">
+    <value>Transformed Wild Child</value>
+  </data>
+  <data name="Status.WildChildChanged.Essentials" xml:space="preserve">
+    <value>If the role model chosen on the first night dies while the Wild Child is alive, the Wild Child secretly joins the Werewolves at once. The Wild Child keeps the same card and wakes with the pack on later nights.</value>
+  </data>
+  <data name="Status.WildChildChanged.Details" xml:space="preserve">
+    <value>The Seer now sees a Werewolf. The Wild Child normally wins with the pack. A cross-faction Lover still has to win with their partner.
+
+A Devoted Servant who later takes the Wild Child card starts without a role model or the former holder’s transformation.</value>
+  </data>
+  <data name="Term.ActorCards.Title" xml:space="preserve">
+    <value>Actor setup cards</value>
+  </data>
+  <data name="Term.ActorCards.Essentials" xml:space="preserve">
+    <value>The moderator selects three different cards with individual Villager powers and sets them face down. All three roles must be absent from the deal pool and both Thief offers.</value>
+  </data>
+  <data name="Term.ActorCards.Details" xml:space="preserve">
+    <value>For example, the Seer, Hunter and Defender are valid if available. The Villager, Villager-Villager, Two Sisters and Three Brothers are excluded. Once the Actor picks a card it leaves the available choices for the rest of the game.</value>
+  </data>
+  <data name="Term.Agent.Title" xml:space="preserve">
+    <value>Faction agent</value>
+  </data>
+  <data name="Term.Agent.Essentials" xml:space="preserve">
+    <value>A player acting for a faction may wake with the group, take part in its actions or count as a member for detection powers. This is what it means to be a faction agent.</value>
+  </data>
+  <data name="Term.Agent.Details" xml:space="preserve">
+    <value>When the Seer investigates, the White Werewolf counts as a pack member. A Wolf Hound who chose the Villagers does not. The answer leaves the player’s actual victory goal secret.</value>
+  </data>
+  <data name="Term.Assignment.Title" xml:space="preserve">
+    <value>New Moon assignments</value>
+  </data>
+  <data name="Term.Assignment.Essentials" xml:space="preserve">
+    <value>In the physical New Moon expansion a player may take on an additional duty alongside their role. For example, the Captain can appoint a Town Crier and an event can prompt the village to elect an Executioner.</value>
+  </data>
+  <data name="Term.Assignment.Details" xml:space="preserve">
+    <value>Follow the rules for each appointment to see who can take over. The Captain can replace the Town Crier. An eliminated Executioner names their own successor. Handle these decisions at the table.</value>
+  </data>
+  <data name="Term.Attack.Title" xml:space="preserve">
+    <value>Physical Werewolf attack</value>
+  </data>
+  <data name="Term.Attack.Essentials" xml:space="preserve">
+    <value>The pack jointly chooses a living victim outside the group. The Big Bad Wolf’s extra attack and the White Werewolf’s solo attack also count as physical attacks.</value>
+  </data>
+  <data name="Term.Attack.Details" xml:space="preserve">
+    <value>The Big Bad Wolf must choose a different victim outside the pack when the power is active and a target is available. The White Werewolf may attack another pack member on even nights. The Defender’s protection applies to all three attacks.</value>
+  </data>
+  <data name="Term.Beneficiary.Title" xml:space="preserve">
+    <value>Who wins with a faction</value>
+  </data>
+  <data name="Term.Beneficiary.Essentials" xml:space="preserve">
+    <value>At any given time each player belongs to one faction for the purpose of winning. When checking the outcome, use the objectives that apply at that moment.</value>
+  </data>
+  <data name="Term.Beneficiary.Details" xml:space="preserve">
+    <value>The White Werewolf helps the pack pick a victim but wins only as the sole survivor. A card can also carry a special win condition. For example, the Angel card can win through early elimination.</value>
+  </data>
+  <data name="Term.Bluff.Title" xml:space="preserve">
+    <value>Bluffing</value>
+  </data>
+  <data name="Term.Bluff.Essentials" xml:space="preserve">
+    <value>During debate you can claim another role, hide what you learned or challenge someone’s story. Keep your card hidden until the moderator requests a reveal.</value>
+  </data>
+  <data name="Term.Bluff.Details" xml:space="preserve">
+    <value>If two people claim to be the Seer, ask each whom they investigated on each night. Compare their answers with public events. During secret calls, always respond according to your actual role.</value>
+  </data>
+  <data name="Term.Borrow.Title" xml:space="preserve">
+    <value>Borrowed power</value>
+  </data>
+  <data name="Term.Borrow.Essentials" xml:space="preserve">
+    <value>The Actor can secretly choose one of the remaining cards and use its power at that role’s usual time. The loan ends at the Actor’s call at the start of the next night.</value>
+  </data>
+  <data name="Term.Borrow.Details" xml:space="preserve">
+    <value>If the Actor chooses the Hunter, the final shot applies only if the Actor is eliminated while the power is active. The card is spent even if the Actor survives. Borrowing Cupid can link Lovers after the first night and the bond outlasts the loan.</value>
+  </data>
+  <data name="Term.Call.Title" xml:space="preserve">
+    <value>Role call</value>
+  </data>
+  <data name="Term.Call.Essentials" xml:space="preserve">
+    <value>The moderator asks a role or group to wake, allows time for an action or recognition, then asks them to sleep again. Everyone else keeps their eyes closed.</value>
+  </data>
+  <data name="Term.Call.Details" xml:space="preserve">
+    <value>A call may serve only to identify a player. The Prejudiced Manipulator, for example, may need to wake on the first night without making a choice. If the holder is already known, that call can be skipped.</value>
+  </data>
+  <data name="Term.Card.Title" xml:space="preserve">
+    <value>Character card</value>
+  </data>
+  <data name="Term.Card.Essentials" xml:space="preserve">
+    <value>The card you receive gives you your starting role. Keep it with you in secret until a rule calls for you to show it or exchange it.</value>
+  </data>
+  <data name="Term.Card.Details" xml:space="preserve">
+    <value>The Angel card still shows the Angel after its special chance of winning expires. From then on its holder plays as a Villager. When asked to reveal, show the card you actually hold.</value>
+  </data>
+  <data name="Term.CardVictory.Title" xml:space="preserve">
+    <value>Card-based victory</value>
+  </data>
+  <data name="Term.CardVictory.Essentials" xml:space="preserve">
+    <value>The Angel card offers a special win to its holder if eliminated on night one, day one or night two. This win is checked at the next victory check.</value>
+  </data>
+  <data name="Term.CardVictory.Details" xml:space="preserve">
+    <value>If the Devoted Servant takes the card before the target is eliminated, the remaining opportunity transfers to the new holder. After the second dawn check the card gives the Villager role if play continues.</value>
+  </data>
+  <data name="Term.Cascade.Title" xml:space="preserve">
+    <value>Elimination cascade</value>
+  </data>
+  <data name="Term.Cascade.Essentials" xml:space="preserve">
+    <value>One elimination can cause others. Resolve all simultaneous eliminations first, then heartbreak, then the Hunter’s final shot if it applies.</value>
+  </data>
+  <data name="Term.Cascade.Details" xml:space="preserve">
+    <value>If the shot eliminates one Lover and the other is still alive, resolve that heartbreak too. Continue until all reactions are complete. Only then proceed to the next action, another vote or the victory check, as appropriate.</value>
+  </data>
+  <data name="Term.Charm.Title" xml:space="preserve">
+    <value>Charm</value>
+  </data>
+  <data name="Term.Charm.Essentials" xml:space="preserve">
+    <value>The Piper charms other living players who have yet to be Charmed. Each keeps their role, faction and powers. Living Charmed players recognize each other in secret.</value>
+  </data>
+  <data name="Term.Charm.Details" xml:space="preserve">
+    <value>The Defender and the Witch cannot prevent a charm. If the Piper charms one Lover, only that person receives the effect. Wait until dawn eliminations are complete before checking for a Piper win.</value>
+  </data>
+  <data name="Term.Communication.Title" xml:space="preserve">
+    <value>Silent communication between siblings</value>
+  </data>
+  <data name="Term.Communication.Essentials" xml:space="preserve">
+    <value>The Two Sisters recognize each other on the first night and the Three Brothers do the same at their own call. Later they can communicate silently when the moderator wakes them.</value>
+  </data>
+  <data name="Term.Communication.Details" xml:space="preserve">
+    <value>The app schedules these moments on nights 3, 5, 7 and later odd nights while at least two people in that group are alive. Current holders take part, including someone who acquired the role through a swap.</value>
+  </data>
+  <data name="Term.Composition.Title" xml:space="preserve">
+    <value>Role composition</value>
+  </data>
+  <data name="Term.Composition.Essentials" xml:space="preserve">
+    <value>The role composition includes the cards to deal and, when playing with the Thief, two offers. Eight players need eight cards without the Thief or ten with the Thief. The Actor’s setup cards are separate.</value>
+  </data>
+  <data name="Term.Composition.Details" xml:space="preserve">
+    <value>Ordinary Villager and Werewolf cards may repeat. The Two Sisters always come as a pair and the Three Brothers as a complete trio. Each other role can appear only once.</value>
+  </data>
+  <data name="Term.ConsecutiveVote.Title" xml:space="preserve">
+    <value>Consecutive vote</value>
+  </data>
+  <data name="Term.ConsecutiveVote.Essentials" xml:space="preserve">
+    <value>After a valid signal from the Stuttering Judge, settle the first vote and all its consequences. The village then votes again immediately, with no further debate or victory check in between.</value>
+  </data>
+  <data name="Term.ConsecutiveVote.Details" xml:space="preserve">
+    <value>The first result stands even if there was a tie or pardon. The Judge may even have been eliminated. Check who can still vote. If nobody has voting rights left, move on without a tie or elimination.</value>
+  </data>
+  <data name="Term.Control.Title" xml:space="preserve">
+    <value>Werewolf control of the vote</value>
+  </data>
+  <data name="Term.Control.Essentials" xml:space="preserve">
+    <value>When the only living opponents of the Werewolves are Villagers, the Werewolves win if their lasting voting weight equals or exceeds the Villagers’ total at the victory check.</value>
+  </data>
+  <data name="Term.Control.Details" xml:space="preserve">
+    <value>For example, two Werewolves with one vote each control the vote against two Villagers with one vote each. If one Villager has a double vote, the Villagers total three. A temporary Scapegoat voter list is excluded from this calculation. The app does not record the Captain’s election. If you use that title, count the double vote at the table.</value>
+  </data>
+  <data name="Term.Day.Title" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Term.Day.Essentials" xml:space="preserve">
+    <value>If play continues after dawn, the living players debate their suspicions and the village votes. The moderator guides the conversation and gives quieter players a chance to speak.</value>
+  </data>
+  <data name="Term.Day.Details" xml:space="preserve">
+    <value>There may be a second vote on the same day. Check for victory after all votes and reactions have been resolved. If nobody has won and players remain alive, another night begins.</value>
+  </data>
+  <data name="Term.Deal.Title" xml:space="preserve">
+    <value>Physical deal</value>
+  </data>
+  <data name="Term.Deal.Essentials" xml:space="preserve">
+    <value>Once the deck is ready, shuffle the deal pool and give each player one card face down. Each person checks their card in secret. The phone stays with the moderator.</value>
+  </data>
+  <data name="Term.Deal.Details" xml:space="preserve">
+    <value>The Villager-Villager card shows its role on both sides and is public from the deal. The moderator records who received it when asked by the app. Keep the other cards secret until a rule calls for a reveal.</value>
+  </data>
+  <data name="Term.DealPool.Title" xml:space="preserve">
+    <value>Deal pool</value>
+  </data>
+  <data name="Term.DealPool.Essentials" xml:space="preserve">
+    <value>The deal pool contains one card per player. Shuffle only this pile. With the Thief, the Thief card itself goes into the pool and the two offers stay outside it.</value>
+  </data>
+  <data name="Term.DealPool.Details" xml:space="preserve">
+    <value>The Two Sisters and Three Brothers each enter the pool as a complete group. With the Thief, check the faction requirements for each of the two possible swaps. Both offers must lead to valid compositions.</value>
+  </data>
+  <data name="Term.Debate.Title" xml:space="preserve">
+    <value>Debate</value>
+  </data>
+  <data name="Term.Debate.Essentials" xml:space="preserve">
+    <value>During the day, living players compare stories, ask questions and try to persuade the village. Each person chooses what to say about the night and keeps their card hidden.</value>
+  </data>
+  <data name="Term.Debate.Details" xml:space="preserve">
+    <value>The moderator gives everyone a chance to speak while keeping private observations secret. When debate ends, voting begins. If the Stuttering Judge calls for a second vote, the village proceeds without reopening debate.</value>
+  </data>
+  <data name="Term.Decline.Title" xml:space="preserve">
+    <value>Passing on an action</value>
+  </data>
+  <data name="Term.Decline.Essentials" xml:space="preserve">
+    <value>Some powers let you decline the action at that call. If you choose to pass, make this clear to the moderator so play can continue.</value>
+  </data>
+  <data name="Term.Decline.Details" xml:space="preserve">
+    <value>The Fox can pass without getting an answer and keep the power. When an action is required but there is no legal target, the moderator moves on without requesting a choice. Other steps of the call, such as going back to sleep, still apply.</value>
+  </data>
+  <data name="Term.Detection.Title" xml:space="preserve">
+    <value>Werewolf detection</value>
+  </data>
+  <data name="Term.Detection.Essentials" xml:space="preserve">
+    <value>The Seer, Fox and Bear Tamer detect players who act with the pack. For example, an infected Seer or the White Werewolf can produce a positive result.</value>
+  </data>
+  <data name="Term.Detection.Details" xml:space="preserve">
+    <value>The Seer gets a private answer about one player. The Fox learns the result for the whole group checked without learning which player caused it. The bear’s growl is public.</value>
+  </data>
+  <data name="Term.Discard.Title" xml:space="preserve">
+    <value>Public discard</value>
+  </data>
+  <data name="Term.Discard.Essentials" xml:space="preserve">
+    <value>A discarded card is out of play and everyone knows what it showed. Showing a card by itself does not remove it from play.</value>
+  </data>
+  <data name="Term.Discard.Details" xml:space="preserve">
+    <value>The Devoted Servant reveals and discards her own card before secretly taking the vote target’s card. The pardoned Village Idiot shows their card and keeps it.</value>
+  </data>
+  <data name="Term.Elimination.Title" xml:space="preserve">
+    <value>Elimination</value>
+  </data>
+  <data name="Term.Elimination.Essentials" xml:space="preserve">
+    <value>An eliminated player leaves the game. First complete any final actions the rules require, then leave debate and voting to the living players.</value>
+  </data>
+  <data name="Term.Elimination.Details" xml:space="preserve">
+    <value>Being targeted by an attack or a vote can still leave room for protection or a pardon. Only an actual elimination can trigger a Lover’s heartbreak or the Hunter’s final shot.</value>
+  </data>
+  <data name="Term.Faction.Title" xml:space="preserve">
+    <value>Faction</value>
+  </data>
+  <data name="Term.Faction.Essentials" xml:space="preserve">
+    <value>Your faction tells you who you can win with and what goal you share. You can change factions during play while keeping the same card.</value>
+  </data>
+  <data name="Term.Faction.Details" xml:space="preserve">
+    <value>The Wild Child starts with the Villagers. Losing their role model usually switches their goal to a Werewolf win. If they are one of the Cross-faction Lovers, the pair’s goal still applies after they join the pack.</value>
+  </data>
+  <data name="Term.FinalShot.Title" xml:space="preserve">
+    <value>Hunter’s final shot</value>
+  </data>
+  <data name="Term.FinalShot.Essentials" xml:space="preserve">
+    <value>When eliminated with the power available, the Hunter must take another living player with them if one remains. Choose after all simultaneous eliminations and heartbreak have been resolved.</value>
+  </data>
+  <data name="Term.FinalShot.Details" xml:space="preserve">
+    <value>If the village votes out the Elder and the Hunter dies of heartbreak as the Elder’s Lover, the shot still takes place. Suppression of Villager powers starts only once this elimination cascade ends.</value>
+  </data>
+  <data name="Term.FirstNight.Title" xml:space="preserve">
+    <value>First night</value>
+  </data>
+  <data name="Term.FirstNight.Essentials" xml:space="preserve">
+    <value>The first night includes choices that can shape the whole game. The Wild Child chooses a role model, the Wolf Hound chooses a faction and the Stuttering Judge agrees a signal with the moderator, each at their own call.</value>
+  </data>
+  <data name="Term.FirstNight.Details" xml:space="preserve">
+    <value>A Thief who acquires one of these roles in time makes the usual choice. On a later night an Actor borrowing Cupid’s power links the Lovers that night. An Actor borrowing the Stuttering Judge’s power agrees on the signal that night and may use it during the first vote the next day.</value>
+  </data>
+  <data name="Term.FixedAlignment.Title" xml:space="preserve">
+    <value>Fixed starting allegiance</value>
+  </data>
+  <data name="Term.FixedAlignment.Essentials" xml:space="preserve">
+    <value>Each composition needs at least one role with a fixed Villager allegiance and one with a fixed Werewolf allegiance. These roles start with a defined faction regardless of player choices.</value>
+  </data>
+  <data name="Term.FixedAlignment.Details" xml:space="preserve">
+    <value>The Werewolf, Big Bad Wolf and Accursed Wolf-Father satisfy the Werewolf requirement. The White Werewolf has a separate goal and the Wolf Hound chooses a side.
+
+With the Thief, the app checks each potential composition separately by replacing the Thief card with one offer at a time.</value>
+  </data>
+  <data name="Term.Game.Title" xml:space="preserve">
+    <value>Game session</value>
+  </data>
+  <data name="Term.Game.Essentials" xml:space="preserve">
+    <value>One game runs from table setup to the final outcome. The same group can play several games in succession.</value>
+  </data>
+  <data name="Term.Game.Details" xml:space="preserve">
+    <value>Before starting, you can review the role composition and reserved cards. Once play starts, correcting the composition requires a new game. An exchange of cards allowed by the rules is part of the current game.</value>
+  </data>
+  <data name="Term.GroupObservation.Title" xml:space="preserve">
+    <value>Identifying the pack</value>
+  </data>
+  <data name="Term.GroupObservation.Essentials" xml:space="preserve">
+    <value>At the first collective Werewolf call, the moderator observes who wakes up and privately records the entire group. The expected count is for the moderator alone. When the app already knows the entire group, simply confirm that everyone woke up.</value>
+  </data>
+  <data name="Term.GroupObservation.Details" xml:space="preserve">
+    <value>If the numbers differ, discreetly check who should have woken up before confirming. Pack membership leaves each player’s exact role open. The White Werewolf, for example, acts with the group and has a separate objective.</value>
+  </data>
+  <data name="Term.Growl.Title" xml:space="preserve">
+    <value>Bear’s growl</value>
+  </data>
+  <data name="Term.Growl.Essentials" xml:space="preserve">
+    <value>At dawn, if the Bear Tamer’s power is active and at least one living neighbor acts with the pack, the moderator growls for the whole table to hear.</value>
+  </data>
+  <data name="Term.Growl.Details" xml:space="preserve">
+    <value>Check the neighbors only after all dawn eliminations and reactions are complete. One growl is enough even if both neighbors are in the pack. It leaves open which neighbor was detected.</value>
+  </data>
+  <data name="Term.Healing.Title" xml:space="preserve">
+    <value>Healing potion</value>
+  </data>
+  <data name="Term.Healing.Essentials" xml:space="preserve">
+    <value>The Witch can heal one of the players the moderator indicates, including the Witch. The potion is single-use. The moderator points out the targets of the pack and the Big Bad Wolf without distinguishing the two attacks.</value>
+  </data>
+  <data name="Term.Healing.Details" xml:space="preserve">
+    <value>The White Werewolf’s solo attack stays secret and cannot be healed. The Witch still sees the usual targets after spending the potion. Healing someone who was already protected still spends it.</value>
+  </data>
+  <data name="Term.Heartbreak.Title" xml:space="preserve">
+    <value>Heartbreak</value>
+  </data>
+  <data name="Term.Heartbreak.Essentials" xml:space="preserve">
+    <value>If one Lover is eliminated, the other is immediately eliminated by heartbreak if still alive. This applies even when both Lovers play for the same faction.</value>
+  </data>
+  <data name="Term.Heartbreak.Details" xml:space="preserve">
+    <value>If both have already been eliminated together, each leaves the game only once. A Hunter eliminated by heartbreak must still choose a final target if the power is available and another player is alive.</value>
+  </data>
+  <data name="Term.Holder.Title" xml:space="preserve">
+    <value>Role holder</value>
+  </data>
+  <data name="Term.Holder.Essentials" xml:space="preserve">
+    <value>A role holder is the player who currently has that role. A call for a role is answered by its living holders, including anyone who took that role in a swap.</value>
+  </data>
+  <data name="Term.Holder.Details" xml:space="preserve">
+    <value>A card offered to the Thief may have been set aside, leaving nobody to answer for it. The Actor remains the Actor even when using another role’s power.</value>
+  </data>
+  <data name="Term.Identification.Title" xml:space="preserve">
+    <value>Private role identification</value>
+  </data>
+  <data name="Term.Identification.Essentials" xml:space="preserve">
+    <value>The first time a call requires the holders of a role to be known, the moderator privately records everyone answering that call. The other players keep their eyes closed.</value>
+  </data>
+  <data name="Term.Identification.Details" xml:space="preserve">
+    <value>If the app already knows who has the role, it can go straight to the action. Knowing who the Seer is lets the moderator run the investigation while keeping the Seer’s identity secret from the table.</value>
+  </data>
+  <data name="Term.Infection.Title" xml:space="preserve">
+    <value>Infection attempt</value>
+  </data>
+  <data name="Term.Infection.Essentials" xml:space="preserve">
+    <value>Once per game the Accursed Wolf-Father may try to infect the pack’s victim instead of eliminating them through the group attack. The choice is secret and an infected player keeps their role.</value>
+  </data>
+  <data name="Term.Infection.Details" xml:space="preserve">
+    <value>Infection bypasses the Defender’s protection. An Elder with resistance left spends it and stays uninfected. The attempt is spent either way. A successful infection survives the healing potion.</value>
+  </data>
+  <data name="Term.Instruction.Title" xml:space="preserve">
+    <value>Moderator instructions</value>
+  </data>
+  <data name="Term.Instruction.Essentials" xml:space="preserve">
+    <value>The moderator reads the public announcement to the table, makes any required gestures in private and records the players’ choices. Private guidance stays on the moderator’s screen.</value>
+  </data>
+  <data name="Term.Instruction.Details" xml:space="preserve">
+    <value>When calling the Seer, announce that the Seer wakes up. Watch whom the Seer points to and give the answer only to the Seer. Keep the target’s name and the result out of the public announcement.</value>
+  </data>
+  <data name="Term.Intervention.Title" xml:space="preserve">
+    <value>Intervention before a reveal</value>
+  </data>
+  <data name="Term.Intervention.Essentials" xml:space="preserve">
+    <value>After a vote with a single target, the Devoted Servant may act before the target shows their card. Only a living Servant who is neither a Lover nor the vote target may intervene. The target’s card must still be hidden.</value>
+  </data>
+  <data name="Term.Intervention.Details" xml:space="preserve">
+    <value>If nobody acts, continue with the chosen player without identifying the Servant. A second vote may bring another opportunity. If the Servant acts, she reveals her own card and secretly takes the target’s card.</value>
+  </data>
+  <data name="Term.JudgeSignal.Title" xml:space="preserve">
+    <value>Stuttering Judge’s signal</value>
+  </data>
+  <data name="Term.JudgeSignal.Essentials" xml:space="preserve">
+    <value>On the first night the Stuttering Judge agrees a secret signal with the moderator. Once per game the Judge may give it during the first vote of a day, before the result, to request a second vote.</value>
+  </data>
+  <data name="Term.JudgeSignal.Details" xml:space="preserve">
+    <value>Pick a discreet gesture that can be held for several seconds while keeping both hands free to vote. Practice it silently. The moderator records only whether the signal was seen and keeps the gesture secret.</value>
+  </data>
+  <data name="Term.LockIn.Title" xml:space="preserve">
+    <value>Confirming the deck</value>
+  </data>
+  <data name="Term.LockIn.Essentials" xml:space="preserve">
+    <value>When confirming the deck, the moderator sets the cards to deal and any Thief offers. Individual players get their cards only when the deal takes place.</value>
+  </data>
+  <data name="Term.LockIn.Details" xml:space="preserve">
+    <value>You can replace a saved configuration before starting the game. Check again which cards to shuffle, which to offer and which preparations the revised selection requires.</value>
+  </data>
+  <data name="Term.Medium.Title" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Term.Medium.Essentials" xml:space="preserve">
+    <value>In the physical New Moon expansion, the Medium asks a Spiritualism question aloud. The moderator answers truthfully with just “yes” or “no” on behalf of the eliminated player.</value>
+  </data>
+  <data name="Term.Medium.Details" xml:space="preserve">
+    <value>The Gypsy secretly picks the question and the Medium during the night. The Medium speaks the next morning. When Spiritualism is drawn as an event, the player to the left of the last eliminated player asks the first player eliminated by the pack one question from the card.</value>
+  </data>
+  <data name="Term.Model.Title" xml:space="preserve">
+    <value>Role model</value>
+  </data>
+  <data name="Term.Model.Essentials" xml:space="preserve">
+    <value>On the first night the Wild Child secretly points to another player. That person becomes their role model for the rest of the game.</value>
+  </data>
+  <data name="Term.Model.Details" xml:space="preserve">
+    <value>When the model is eliminated, a surviving Wild Child secretly joins the pack. Elimination is what matters. A change of role by the model leaves the link intact.</value>
+  </data>
+  <data name="Term.Moderator.Title" xml:space="preserve">
+    <value>Moderator</value>
+  </data>
+  <data name="Term.Moderator.Essentials" xml:space="preserve">
+    <value>The moderator guides the game, calls the roles and uses the phone to record decisions made at the table. The moderator receives no card and casts no vote.</value>
+  </data>
+  <data name="Term.Moderator.Details" xml:space="preserve">
+    <value>Read only the public announcements aloud. If a gesture is unclear, silently ask the player who is awake to point again. Confirm the choice only when you know whom they mean.</value>
+  </data>
+  <data name="Term.Necklace.Title" xml:space="preserve">
+    <value>Necklace number</value>
+  </data>
+  <data name="Term.Necklace.Essentials" xml:space="preserve">
+    <value>Each seat has a two-digit number. Read the top digit first, followed by the bottom one. For example, the sixth seat is 21.</value>
+  </data>
+  <data name="Term.Necklace.Details" xml:space="preserve">
+    <value>The first five seats run from 11 to 15, the next five from 21 to 25 and so on up to 65 for seat thirty. The numbers stay the same when a choice lists only some players.</value>
+  </data>
+  <data name="Term.Neighbor.Title" xml:space="preserve">
+    <value>Living neighbor</value>
+  </data>
+  <data name="Term.Neighbor.Essentials" xml:space="preserve">
+    <value>The nearest living neighbor in each direction is the first player still in the game on that side of the circle. Skip the seats of eliminated players.</value>
+  </data>
+  <data name="Term.Neighbor.Details" xml:space="preserve">
+    <value>The Fox checks the chosen player and their living neighbors. With only two players left, both directions reach the same person and each player counts once. The Bear Tamer checks the neighbors left after the dawn eliminations.</value>
+  </data>
+  <data name="Term.NewMoon.Title" xml:space="preserve">
+    <value>New Moon event</value>
+  </data>
+  <data name="Term.NewMoon.Essentials" xml:space="preserve">
+    <value>In the physical New Moon expansion, an event card can change the night, debate or voting rules. Shuffle the event deck separately. Usually, from day two onward, draw a card when the village wakes and read it aloud.</value>
+  </data>
+  <data name="Term.NewMoon.Details" xml:space="preserve">
+    <value>Check how long the card applies. An event might affect only the next vote or continue until the game ends. The app provides these events for reference and the table handles their effects.</value>
+  </data>
+  <data name="Term.NightAction.Title" xml:space="preserve">
+    <value>Night action</value>
+  </data>
+  <data name="Term.NightAction.Essentials" xml:space="preserve">
+    <value>A night action is what you do when your turn comes at night. It might be an investigation, protection or choosing a victim. Follow the moderator’s instructions and act silently.</value>
+  </data>
+  <data name="Term.NightAction.Details" xml:space="preserve">
+    <value>A player chosen as the pack’s victim can still act that night. If that player is the Witch and still has the healing potion, they can even save themself when the moderator indicates the targets.</value>
+  </data>
+  <data name="Term.NoWinner.Title" xml:space="preserve">
+    <value>No winner</value>
+  </data>
+  <data name="Term.NoWinner.Essentials" xml:space="preserve">
+    <value>If nobody is alive and no win condition is met, the game ends without a winner. Check all objectives first, including those triggered by elimination.</value>
+  </data>
+  <data name="Term.NoWinner.Details" xml:space="preserve">
+    <value>A final reaction may take the last survivor out of play. If the Angel card qualifies for an early elimination win, for instance, that win counts even with nobody left alive.</value>
+  </data>
+  <data name="Term.Offers.Title" xml:space="preserve">
+    <value>Thief offer cards</value>
+  </data>
+  <data name="Term.Offers.Essentials" xml:space="preserve">
+    <value>Before shuffling, the moderator reserves two cards to show the Thief privately on the first night. Keep track of each offer by position. Both may show the same role if two copies are allowed.</value>
+  </data>
+  <data name="Term.Offers.Details" xml:space="preserve">
+    <value>The Thief, Two Sisters and Three Brothers cannot be offers. The Thief must take a card if both have a fixed Werewolf allegiance. Otherwise the Thief may keep their own card.</value>
+  </data>
+  <data name="Term.OneUse.Title" xml:space="preserve">
+    <value>Single-use power</value>
+  </data>
+  <data name="Term.OneUse.Essentials" xml:space="preserve">
+    <value>A single-use power is spent when the moderator confirms the action. It stays spent even if another effect prevents the intended outcome.</value>
+  </data>
+  <data name="Term.OneUse.Details" xml:space="preserve">
+    <value>If the Accursed Wolf-Father tries to infect an Elder whose resistance is still intact, the attempt is spent and the Elder remains uninfected. The Witch’s two potions are independent. Using one leaves the other available if it is still unused.</value>
+  </data>
+  <data name="Term.OpposingGroup.Title" xml:space="preserve">
+    <value>Opposing public group</value>
+  </data>
+  <data name="Term.OpposingGroup.Essentials" xml:space="preserve">
+    <value>For a player pursuing the Prejudiced Manipulator’s win, the opposing group is the public group they do not belong to. Their goal is to stay in play until that group has no living players.</value>
+  </data>
+  <data name="Term.OpposingGroup.Details" xml:space="preserve">
+    <value>If the Devoted Servant acquires the role and takes on that objective, use the group opposite the Servant’s own group. The original seats and the announced groups stay in place.</value>
+  </data>
+  <data name="Term.Order.Title" xml:space="preserve">
+    <value>Call order</value>
+  </data>
+  <data name="Term.Order.Essentials" xml:space="preserve">
+    <value>Follow the app’s order of calls at night. On the first night the Thief chooses before the powers they can acquire come up. The Actor picks a card before the borrowed power is due.</value>
+  </data>
+  <data name="Term.Order.Details" xml:space="preserve">
+    <value>Cupid links the Lovers before the Wolf Hound chooses a faction. The Defender acts before the pack. The Fox investigates after the pack goes to sleep and before the Accursed Wolf-Father decides whether to infect the victim.</value>
+  </data>
+  <data name="Term.Pack.Title" xml:space="preserve">
+    <value>Pack</value>
+  </data>
+  <data name="Term.Pack.Essentials" xml:space="preserve">
+    <value>The pack consists of the players who wake together to choose the Werewolves’ victim. They pick a living player outside the group.</value>
+  </data>
+  <data name="Term.Pack.Details" xml:space="preserve">
+    <value>A Wolf Hound who chooses the Werewolves joins the pack that night. An infected player starts waking with the group the following night. Peeking during the group call alone does not make the Little Girl a member of the pack.</value>
+  </data>
+  <data name="Term.Pardon.Title" xml:space="preserve">
+    <value>Village Idiot’s pardon</value>
+  </data>
+  <data name="Term.Pardon.Essentials" xml:space="preserve">
+    <value>The first time a vote would eliminate a Village Idiot with the power available, the Idiot shows their card and stays in play. They immediately lose the right to vote for the rest of the game.</value>
+  </data>
+  <data name="Term.Pardon.Details" xml:space="preserve">
+    <value>They can still join the debate and be chosen by the village. If chosen again, even in a second vote that same day, the pardon has been spent. It offers no protection from night attacks.</value>
+  </data>
+  <data name="Term.Phase.Title" xml:space="preserve">
+    <value>Phase</value>
+  </data>
+  <data name="Term.Phase.Essentials" xml:space="preserve">
+    <value>A phase tells the table what to do. Night is for secret calls. Dawn resolves the night’s events. Day brings debate and voting.</value>
+  </data>
+  <data name="Term.Phase.Details" xml:space="preserve">
+    <value>A reaction belongs to the phase that triggered it. For example, the Hunter’s final shot may happen at dawn or after a vote. The victory check before going to sleep ends the day.</value>
+  </data>
+  <data name="Term.Player.Title" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="Term.Player.Essentials" xml:space="preserve">
+    <value>Each player has a seat in the circle, receives a card and pursues a goal. The app supports 5 to 30 players plus the moderator.</value>
+  </data>
+  <data name="Term.Player.Details" xml:space="preserve">
+    <value>Use distinct names so each seat is easy to identify. A player who changes roles keeps the same name and seat. Eliminated players leave the debate and stop voting.</value>
+  </data>
+  <data name="Term.Poison.Title" xml:space="preserve">
+    <value>Poison potion</value>
+  </data>
+  <data name="Term.Poison.Essentials" xml:space="preserve">
+    <value>Once per game the Witch may poison another living player. Healing and poison may both be used on the same night if the Witch chooses different players.</value>
+  </data>
+  <data name="Term.Poison.Details" xml:space="preserve">
+    <value>Poison bypasses the Defender’s protection and the Elder’s resistance. If another cause eliminates the same victim at the same dawn, resolve a single elimination and each reaction only once.</value>
+  </data>
+  <data name="Term.Power.Title" xml:space="preserve">
+    <value>Role power</value>
+  </data>
+  <data name="Term.Power.Essentials" xml:space="preserve">
+    <value>A power lets a role make a special choice, obtain information or react to an event. Some powers act automatically, such as the Elder’s resistance.</value>
+  </data>
+  <data name="Term.Power.Details" xml:space="preserve">
+    <value>The Two Sisters recognizing each other is also a power. The Villager-Villager’s two visible faces are a feature of the card itself and remain public even if the Elder causes powers to be lost.</value>
+  </data>
+  <data name="Term.Protection.Title" xml:space="preserve">
+    <value>Night protection</value>
+  </data>
+  <data name="Term.Protection.Essentials" xml:space="preserve">
+    <value>When the Defender chooses a player, all physical Werewolf attacks against that person are blocked for the night. The Defender can protect themself. The Little Girl is always excluded. The Defender cannot protect the same person on two consecutive nights.</value>
+  </data>
+  <data name="Term.Protection.Details" xml:space="preserve">
+    <value>A blocked attack leaves the Elder’s resistance intact. Infection, poison, the Hunter’s shot and the Piper’s charm can still take effect. A night without protection makes the last target available again.</value>
+  </data>
+  <data name="Term.PublicGroups.Title" xml:space="preserve">
+    <value>Public groups</value>
+  </data>
+  <data name="Term.PublicGroups.Essentials" xml:space="preserve">
+    <value>If the Prejudiced Manipulator can enter play, the moderator announces a criterion and divides the players into two public groups. Each person belongs to exactly one. Both groups must contain at least one player and may differ in size.</value>
+  </data>
+  <data name="Term.PublicGroups.Details" xml:space="preserve">
+    <value>The division lasts for the whole game, even if someone changes role or faction. If the Prejudiced Manipulator is a Thief offer, prepare the groups before knowing whether the Thief will take it.</value>
+  </data>
+  <data name="Term.Recognition.Title" xml:space="preserve">
+    <value>Recognition</value>
+  </data>
+  <data name="Term.Recognition.Essentials" xml:space="preserve">
+    <value>During recognition, the moderator secretly wakes a group so its members can see one another. Once they recognize each other, they all close their eyes again.</value>
+  </data>
+  <data name="Term.Recognition.Details" xml:space="preserve">
+    <value>The Lovers wake after Cupid’s choice. After the Piper acts, all living Charmed players wake, including those Charmed on earlier nights. Recognizing another Charmed player leaves their role secret.</value>
+  </data>
+  <data name="Term.Resistance.Title" xml:space="preserve">
+    <value>Elder’s resistance</value>
+  </data>
+  <data name="Term.Resistance.Essentials" xml:space="preserve">
+    <value>The Elder can withstand one physical Werewolf attack or infection attempt. The moderator keeps the resistance secret and the Elder remains in play.</value>
+  </data>
+  <data name="Term.Resistance.Details" xml:space="preserve">
+    <value>If the Defender blocks a physical attack, the Elder keeps the resistance. Healing can restore resistance lost that night, including when the Elder just resisted infection. Poison and the village vote bypass this protection.</value>
+  </data>
+  <data name="Term.Response.Title" xml:space="preserve">
+    <value>Recording a decision</value>
+  </data>
+  <data name="Term.Response.Essentials" xml:space="preserve">
+    <value>The player makes the choice at the table and the moderator records it. When a button requires a hold, check every name before confirming.</value>
+  </data>
+  <data name="Term.Response.Details" xml:space="preserve">
+    <value>If someone points between two players, clarify the gesture silently. You can release the button before confirmation finishes. Once the app accepts a decision, it is final for that game.</value>
+  </data>
+  <data name="Term.Reveal.Title" xml:space="preserve">
+    <value>Public card reveal</value>
+  </data>
+  <data name="Term.Reveal.Essentials" xml:space="preserve">
+    <value>When the moderator asks, show the table the card you currently hold. Everyone learns the printed role. A private choice, such as the Wolf Hound’s allegiance, can remain secret.</value>
+  </data>
+  <data name="Term.Reveal.Details" xml:space="preserve">
+    <value>Before a vote target reveals a card, allow time for the Devoted Servant to act if prompted. If nobody acts, confirm the cards already known and record the others after seeing them. Only then apply the vote’s effects.</value>
+  </data>
+  <data name="Term.Role.Title" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Term.Role.Essentials" xml:space="preserve">
+    <value>Your role is the character you play. It tells you how you start, which powers you may have and usually who you aim to win with.</value>
+  </data>
+  <data name="Term.Role.Details" xml:space="preserve">
+    <value>An exchange can give you a new role. Your faction can also change while your role stays the same. An infected Seer still investigates at night and also wakes with the pack on later nights.</value>
+  </data>
+  <data name="Term.RoleGroup.Title" xml:space="preserve">
+    <value>Role group</value>
+  </data>
+  <data name="Term.RoleGroup.Essentials" xml:space="preserve">
+    <value>Role groups help you find Village, Pack, Ambiguous and Loner roles. Check each role’s objective to see how to win.</value>
+  </data>
+  <data name="Term.RoleGroup.Details" xml:space="preserve">
+    <value>Loners have different objectives. The White Werewolf aims to be the only survivor. The Piper can win with several players alive as long as every other survivor is Charmed.</value>
+  </data>
+  <data name="Term.Screening.Title" xml:space="preserve">
+    <value>Deck safety check</value>
+  </data>
+  <data name="Term.Screening.Essentials" xml:space="preserve">
+    <value>Before play, the app checks for an outcome that is already decided or a risk of the game ending in the first turn before players can make meaningful choices. Review the cards if the start is blocked.</value>
+  </data>
+  <data name="Term.Screening.Details" xml:space="preserve">
+    <value>With the Thief, a single legal choice that consistently leads to an early ending in test games is enough to block the start. Check the offers too. The check cannot predict how long the game will last or which faction is most likely to win.</value>
+  </data>
+  <data name="Term.Seating.Title" xml:space="preserve">
+    <value>Seating order</value>
+  </data>
+  <data name="Term.Seating.Essentials" xml:space="preserve">
+    <value>Record the players clockwise in the order they sit. Continue from the last seat back to the first.</value>
+  </data>
+  <data name="Term.Seating.Details" xml:space="preserve">
+    <value>Check the direction before play. Skip eliminated players when looking for a living neighbor. For Rusty Sword disease, first resolve the dawn eliminations and reactions. Then start the clockwise search at the seat immediately to the Knight’s left.</value>
+  </data>
+  <data name="Term.SetAside.Title" xml:space="preserve">
+    <value>Cards set aside</value>
+  </data>
+  <data name="Term.SetAside.Essentials" xml:space="preserve">
+    <value>Cards set aside leave play face down. The rest of the table does not learn which roles they show.</value>
+  </data>
+  <data name="Term.SetAside.Details" xml:space="preserve">
+    <value>If the Thief accepts an offer, set aside the old Thief card and the unused offer. If the Thief declines, set aside both offers. Unused Actor cards remain available for a later choice.</value>
+  </data>
+  <data name="Term.Setup.Title" xml:space="preserve">
+    <value>Table setup</value>
+  </data>
+  <data name="Term.Setup.Essentials" xml:space="preserve">
+    <value>Choose a moderator, record the seating order and prepare the cards. Confirm the Thief offers, Actor cards and public groups whenever the selected roles require them.</value>
+  </data>
+  <data name="Term.Setup.Details" xml:space="preserve">
+    <value>A Thief offer can require its own setup. If one offer is the Actor, prepare the three power cards before dealing, even if the Thief eventually takes the other offer.</value>
+  </data>
+  <data name="Term.SharedVictory.Title" xml:space="preserve">
+    <value>Shared victory</value>
+  </data>
+  <data name="Term.SharedVictory.Essentials" xml:space="preserve">
+    <value>When several win conditions are met at the same check, they all count. The game ends in a shared victory.</value>
+  </data>
+  <data name="Term.SharedVictory.Details" xml:space="preserve">
+    <value>For example, the Angel’s elimination on day one may coincide with the Werewolves gaining control of the vote. If both conditions hold after the day’s votes and reactions are complete, both count.</value>
+  </data>
+  <data name="Term.Signal.Title" xml:space="preserve">
+    <value>Silent signals</value>
+  </data>
+  <data name="Term.Signal.Essentials" xml:space="preserve">
+    <value>At night, point silently or use your fingers to show the two digits on the selected player’s necklace, top digit first. Wait until the moderator understands. You can nod or shake your head to answer a yes-or-no question.</value>
+  </data>
+  <data name="Term.Signal.Details" xml:space="preserve">
+    <value>Agree on gestures before the village goes to sleep. If two players sit close together, the moderator can point to one and ask for a nod of confirmation. Agree the Stuttering Judge’s private signal separately.</value>
+  </data>
+  <data name="Term.Spying.Title" xml:space="preserve">
+    <value>Spying on the pack</value>
+  </data>
+  <data name="Term.Spying.Essentials" xml:space="preserve">
+    <value>The Little Girl may peek while the Werewolves are awake as a group. She closes her eyes as soon as the moderator sends the pack back to sleep.</value>
+  </data>
+  <data name="Term.Spying.Details" xml:space="preserve">
+    <value>The chance to peek ends before the separate calls for the Accursed Wolf-Father, White Werewolf and Big Bad Wolf. The Little Girl decides what to say about what she saw during debate.</value>
+  </data>
+  <data name="Term.Status.Title" xml:space="preserve">
+    <value>Status effect</value>
+  </data>
+  <data name="Term.Status.Essentials" xml:space="preserve">
+    <value>A status effect is a condition added to your role that can change what you do or what you aim to achieve. Several effects can apply to you at once.</value>
+  </data>
+  <data name="Term.Status.Details" xml:space="preserve">
+    <value>Someone can be both a Lover and Charmed. The bond stays in place and the charm applies only to its recipient. The other Lover remains a possible target for the Piper if otherwise eligible.</value>
+  </data>
+  <data name="Term.Suppression.Title" xml:space="preserve">
+    <value>Suppression of Villager powers</value>
+  </data>
+  <data name="Term.Suppression.Essentials" xml:space="preserve">
+    <value>If the village eliminates the Elder by vote, Villager roles lose their powers for the rest of the game. This starts after all reactions to that vote and before any second vote.</value>
+  </data>
+  <data name="Term.Suppression.Details" xml:space="preserve">
+    <value>This includes the Actor and anyone acquiring a Villager role later. The Lovers’ bond, a second vote already called and a disease already scheduled remain in force. A Hunter who dies of heartbreak in the Elder’s elimination chain must still take the final shot if a target is available.</value>
+  </data>
+  <data name="Term.Swap.Title" xml:space="preserve">
+    <value>Permanent role swap</value>
+  </data>
+  <data name="Term.Swap.Essentials" xml:space="preserve">
+    <value>A permanent swap gives you a new role with fresh powers. You usually take on the new faction’s objective. Your seat stays the same.</value>
+  </data>
+  <data name="Term.Swap.Details" xml:space="preserve">
+    <value>A Thief who takes Cupid can still link two Lovers that night. A Devoted Servant who takes the Hunter can react to her own elimination later that day. Earlier actions stay resolved and the former holder’s personal bonds stay with them.</value>
+  </data>
+  <data name="Term.Target.Title" xml:space="preserve">
+    <value>Power target</value>
+  </data>
+  <data name="Term.Target.Essentials" xml:space="preserve">
+    <value>A target is the person a power acts on. Each power sets who can be chosen and how many players to indicate.</value>
+  </data>
+  <data name="Term.Target.Details" xml:space="preserve">
+    <value>The Seer investigates another living person. The Fox can choose themself as the center of the check. The Piper must charm two eligible players when available and just one if only one remains.</value>
+  </data>
+  <data name="Term.Tie.Title" xml:space="preserve">
+    <value>Vote tie</value>
+  </data>
+  <data name="Term.Tie.Essentials" xml:space="preserve">
+    <value>If two or more people share first place, the vote ends without a target. If the Scapegoat’s power is active, eliminate the Scapegoat and resolve all reactions to that elimination.</value>
+  </data>
+  <data name="Term.Tie.Details" xml:space="preserve">
+    <value>The Devoted Servant can act only when there is a target. A second vote called by the Stuttering Judge still takes place after a tie if anyone can vote. All living players are possible targets.</value>
+  </data>
+  <data name="Term.Turn.Title" xml:space="preserve">
+    <value>Turn</value>
+  </data>
+  <data name="Term.Turn.Essentials" xml:space="preserve">
+    <value>Each turn starts at night, passes through dawn and moves on to day if play continues. The first night, first dawn and first day all belong to turn 1.</value>
+  </data>
+  <data name="Term.Turn.Details" xml:space="preserve">
+    <value>A second vote is still part of the same day. The turn number changes when the next night begins. The White Werewolf can act alone on even-numbered nights even if the previous opportunity was declined.</value>
+  </data>
+  <data name="Term.Victory.Title" xml:space="preserve">
+    <value>Game outcome</value>
+  </data>
+  <data name="Term.Victory.Essentials" xml:space="preserve">
+    <value>The game ends when one or more win conditions are met at the dawn or end-of-day check. If everyone is eliminated and no objective is met, the game ends without a winner.</value>
+  </data>
+  <data name="Term.Victory.Details" xml:space="preserve">
+    <value>Wait for all reactions before announcing the outcome. The Piper may have Charmed everyone else during the night and still be eliminated before the win is checked.</value>
+  </data>
+  <data name="Term.VictoryWindow.Title" xml:space="preserve">
+    <value>Victory check</value>
+  </data>
+  <data name="Term.VictoryWindow.Essentials" xml:space="preserve">
+    <value>At dawn, check for victory after all eliminations, reactions and dawn actions, including any bear’s growl. Check again after the day’s votes and their consequences, before the next night.</value>
+  </data>
+  <data name="Term.VictoryWindow.Details" xml:space="preserve">
+    <value>If the Stuttering Judge called for a second vote, finish both first. Check every objective against the same final situation. Several objectives met together give a shared victory.</value>
+  </data>
+  <data name="Term.Vote.Title" xml:space="preserve">
+    <value>Village vote</value>
+  </data>
+  <data name="Term.Vote.Essentials" xml:space="preserve">
+    <value>Each eligible voter indicates a living player. The moderator counts the votes at the table, allowing for their different weights, and records only the final outcome in the app.</value>
+  </data>
+  <data name="Term.Vote.Details" xml:space="preserve">
+    <value>If one player has more votes than anyone else, record that player as the target. If several share first place, record a tie. Lovers can never vote against each other.</value>
+  </data>
+  <data name="Term.VoteTarget.Title" xml:space="preserve">
+    <value>Vote target</value>
+  </data>
+  <data name="Term.VoteTarget.Essentials" xml:space="preserve">
+    <value>The target is the living player who received the most votes outright. The result fixes the village’s choice. An intervention or pardon can still affect what happens next.</value>
+  </data>
+  <data name="Term.VoteTarget.Details" xml:space="preserve">
+    <value>The Devoted Servant may act before the target shows their card. If she takes the Village Idiot this way, the original target leaves without using the pardon and the Servant keeps that power for a future vote.</value>
+  </data>
+  <data name="Term.VoterList.Title" xml:space="preserve">
+    <value>Voter list</value>
+  </data>
+  <data name="Term.VoterList.Essentials" xml:space="preserve">
+    <value>When a tie leads to the Scapegoat’s sacrifice, the Scapegoat chooses at least one other living player to vote the following day. The moderator announces the entire list to the village.</value>
+  </data>
+  <data name="Term.VoterList.Details" xml:space="preserve">
+    <value>The next day, only listed players who survive and retain their voting rights may vote. Leave a place unfilled if a listed player is eliminated. A second vote on the day of the tie takes place before the restriction begins.</value>
+  </data>
+  <data name="Term.VotingRight.Title" xml:space="preserve">
+    <value>Voting rights</value>
+  </data>
+  <data name="Term.VotingRight.Essentials" xml:space="preserve">
+    <value>To vote you must be alive, still hold voting rights and meet any restrictions for that day. A living player can still be chosen by the village even after losing the right to vote.</value>
+  </data>
+  <data name="Term.VotingRight.Details" xml:space="preserve">
+    <value>A pardoned Village Idiot loses the vote immediately and cannot cast a ballot in a second vote that day. If nobody can vote, the village moves on without a vote, tie or Scapegoat sacrifice.</value>
+  </data>
+  <data name="Term.Weight.Title" xml:space="preserve">
+    <value>Voting weight</value>
+  </data>
+  <data name="Term.Weight.Essentials" xml:space="preserve">
+    <value>A vote normally counts as one. If the table elects a Captain, the Captain’s vote counts as two. The moderator applies each vote’s weight when counting the result.</value>
+  </data>
+  <data name="Term.Weight.Details" xml:space="preserve">
+    <value>Use lasting changes such as the Captain’s double vote or the Village Idiot’s loss of voting rights when checking Werewolf control. A temporary Scapegoat restriction only affects who votes on the designated day. The app does not record the Captain’s election. If you use that title, count the double vote at the table.</value>
+  </data>
+  <data name="Event.Backfire.Title" xml:space="preserve">
+    <value>Backfire</value>
+  </data>
+  <data name="Event.Backfire.Essentials" xml:space="preserve">
+    <value>On the next night, if the pack targets an ordinary Villager, the moderator secretly swaps that player’s card for a Werewolf card. Any other target survives and the first member of the pack to that player’s left is eliminated.</value>
+  </data>
+  <data name="Event.Backfire.Details" xml:space="preserve">
+    <value>The role change is permanent. A player who becomes a Werewolf normally wins with the Werewolves. Cross-faction Lovers keep their shared goal. If the pack cannot agree on a victim, the event has no effect.</value>
+  </data>
+  <data name="Event.Burial.Title" xml:space="preserve">
+    <value>Burial</value>
+  </data>
+  <data name="Event.Burial.Essentials" xml:space="preserve">
+    <value>For the rest of the game, keep the roles of the pack’s night victims secret. Announce who was eliminated without showing their cards to the village.</value>
+  </data>
+  <data name="Event.Burial.Details" xml:space="preserve">
+    <value>Apply this from the morning the event is drawn, before revealing the victims. The eliminations and their consequences still take place. For someone eliminated by the village vote, follow the usual reveal rule unless a separate effect such as Executioner applies.</value>
+  </data>
+  <data name="Event.Dissatisfaction.Title" xml:space="preserve">
+    <value>Dissatisfaction</value>
+  </data>
+  <data name="Event.Dissatisfaction.Essentials" xml:space="preserve">
+    <value>If the next player eliminated by the village vote is outside the pack, the village immediately holds a second vote without another debate.</value>
+  </data>
+  <data name="Event.Dissatisfaction.Details" xml:space="preserve">
+    <value>A Double Agent outside the pack can trigger the event even when they win with the Werewolves. A vote that eliminates nobody cannot trigger it. Finish the first elimination and all its consequences before the remaining eligible players vote again.</value>
+  </data>
+  <data name="Event.DoubleAgent.Title" xml:space="preserve">
+    <value>Double Agent</value>
+  </data>
+  <data name="Event.DoubleAgent.Essentials" xml:space="preserve">
+    <value>The village closes its eyes. The first player eliminated chooses a living player outside the pack. The moderator wakes the chosen player privately and points out the pack. The Double Agent now wins with the Werewolves while staying out of their night meetings.</value>
+  </data>
+  <data name="Event.DoubleAgent.Details" xml:space="preserve">
+    <value>The change lasts for the rest of the game. The Seer still sees someone outside the pack. A cross-faction Lover learns who belongs to the pack and keeps the Lovers’ shared victory goal.</value>
+  </data>
+  <data name="Event.Eclipse.Title" xml:space="preserve">
+    <value>Eclipse</value>
+  </data>
+  <data name="Event.Eclipse.Essentials" xml:space="preserve">
+    <value>For this debate, turn your back to the centre of the circle. You can speak, but anyone who looks at another player loses their vote.</value>
+  </data>
+  <data name="Event.Eclipse.Details" xml:space="preserve">
+    <value>Face the centre again when it is time to vote. The usual voting procedure resumes and anyone who broke the rule sits out the vote.</value>
+  </data>
+  <data name="Event.Enthusiasm.Title" xml:space="preserve">
+    <value>Enthusiasm</value>
+  </data>
+  <data name="Event.Enthusiasm.Essentials" xml:space="preserve">
+    <value>If the next player eliminated by the village vote acts with the pack, the village votes again immediately. There is no second debate.</value>
+  </data>
+  <data name="Event.Enthusiasm.Details" xml:space="preserve">
+    <value>The White Werewolf counts, even with a separate victory goal. A player who survives the vote through a pardon cannot trigger this event. Finish all reactions to the first elimination before the next vote, using the players and voting rights still in play.</value>
+  </data>
+  <data name="Event.Executioner.Title" xml:space="preserve">
+    <value>Election of the Executioner</value>
+  </data>
+  <data name="Event.Executioner.Essentials" xml:space="preserve">
+    <value>The village elects an Executioner. From then on, players eliminated by a vote keep their cards hidden from the village. Only the Executioner sees the role on each of those cards.</value>
+  </data>
+  <data name="Event.Executioner.Details" xml:space="preserve">
+    <value>The Executioner can keep quiet, tell the truth or bluff about what they saw. If eliminated, they name a successor. Burial has a separate effect on victims of night attacks.</value>
+  </data>
+  <data name="Event.FullMoonRising.Title" xml:space="preserve">
+    <value>Full Moon Rising</value>
+  </data>
+  <data name="Event.FullMoonRising.Essentials" xml:space="preserve">
+    <value>For the next night only, each member of the pack acts as a Seer and investigates one player. The moderator tells them that player’s role if it is known. The Hunter, Witch and Seer wake together as a temporary pack and choose one victim. Everyone keeps their role and victory goal.</value>
+  </data>
+  <data name="Event.FullMoonRising.Details" xml:space="preserve">
+    <value>The temporary wolves count for targeting and for the Fox’s and Bear Tamer’s checks. They also count for the rusty sword disease check after all dawn eliminations and reactions. The disease kills at the following dawn. Losing a temporary wolf does not disable the Big Bad Wolf’s extra attack.</value>
+  </data>
+  <data name="Event.GoodManners.Title" xml:space="preserve">
+    <value>Good Manners</value>
+  </data>
+  <data name="Event.GoodManners.Essentials" xml:space="preserve">
+    <value>During this debate, speak in turn and let each person finish. Anyone who interrupts loses their vote for this turn.</value>
+  </data>
+  <data name="Event.GoodManners.Details" xml:space="preserve">
+    <value>The moderator gives each person the floor and keeps track of who interrupts. The loss of voting rights lasts through any second vote that day and ends with the turn.</value>
+  </data>
+  <data name="Event.GreatDistrust.Title" xml:space="preserve">
+    <value>Great Distrust</value>
+  </data>
+  <data name="Event.GreatDistrust.Essentials" xml:space="preserve">
+    <value>In place of today’s vote, everyone points to three best friends at the same time. Fingers or tokens can mark the three choices. Every player chosen by nobody is eliminated.</value>
+  </data>
+  <data name="Event.GreatDistrust.Details" xml:space="preserve">
+    <value>One gesture of friendship is enough to survive this vote. Several players may be eliminated at once. Count all the choices before resolving any reactions to those eliminations.</value>
+  </data>
+  <data name="Event.Influences.Title" xml:space="preserve">
+    <value>Influences</value>
+  </data>
+  <data name="Event.Influences.Essentials" xml:space="preserve">
+    <value>For the next vote, the last player eliminated chooses who votes first. That voter points at a target, then the voter to their left does the same. Continue around the table.</value>
+  </data>
+  <data name="Event.Influences.Details" xml:space="preserve">
+    <value>Later voters can see the earlier choices. After everyone entitled to vote has pointed, use the usual voting weights and tie rules. Choosing the first voter gives the eliminated player no ballot of their own.</value>
+  </data>
+  <data name="Event.LittleRascal.Title" xml:space="preserve">
+    <value>The Little Rascal</value>
+  </data>
+  <data name="Event.LittleRascal.Essentials" xml:space="preserve">
+    <value>The youngest player present leaves the room for the rest of the day and the following night. They miss the debate and all votes. When they return the next morning, their vote counts three times for the rest of the game.</value>
+  </data>
+  <data name="Event.LittleRascal.Details" xml:space="preserve">
+    <value>The absence lasts just one cycle. The triple vote takes effect on return and counts towards lasting voting strength when checking whether the Werewolves control the vote.</value>
+  </data>
+  <data name="Event.Miracle.Title" xml:space="preserve">
+    <value>Miracle</value>
+  </data>
+  <data name="Event.Miracle.Essentials" xml:space="preserve">
+    <value>The pack’s most recent target survives and permanently becomes a Villager. The player loses their previous role and its powers, and normally wins with the Villagers from now on.</value>
+  </data>
+  <data name="Event.Miracle.Details" xml:space="preserve">
+    <value>A cross-faction pair that stays together keeps its shared victory goal. If both Lovers were eliminated and the Miracle brings just one back, the pair’s goal ends. The returning player follows the ordinary Villager rules.</value>
+  </data>
+  <data name="Event.Nightmare.Title" xml:space="preserve">
+    <value>Nightmare</value>
+  </data>
+  <data name="Event.Nightmare.Essentials" xml:space="preserve">
+    <value>Wake the village immediately. The player to the left of the last person eliminated accuses one player. Continue clockwise, one accusation per player. Whoever receives the most accusations is eliminated.</value>
+  </data>
+  <data name="Event.Nightmare.Details" xml:space="preserve">
+    <value>This replaces today’s vote. Go straight to the accusations without a debate. Keep a tally as each person speaks, then resolve the elimination and its consequences.</value>
+  </data>
+  <data name="Event.NotMeNorWolf.Title" xml:space="preserve">
+    <value>Not Me – Nor Wolf</value>
+  </data>
+  <data name="Event.NotMeNorWolf.Essentials" xml:space="preserve">
+    <value>Until the next vote, anyone who says “me” or “wolf” loses their vote for this turn.</value>
+  </data>
+  <data name="Event.NotMeNorWolf.Details" xml:space="preserve">
+    <value>Make both words clear before the debate. The restriction on speech ends at the next vote. Anyone who broke it still loses their vote for the entire turn, including a second vote that same day.</value>
+  </data>
+  <data name="Event.Punishment.Title" xml:space="preserve">
+    <value>Punishment</value>
+  </data>
+  <data name="Event.Punishment.Essentials" xml:space="preserve">
+    <value>The last player eliminated names a target. That player is eliminated unless at least two other players vouch for them with a kiss.</value>
+  </data>
+  <data name="Event.Punishment.Details" xml:space="preserve">
+    <value>The target needs support from two different people. Two kisses from the same person count as one supporter. Only use this physical gesture with everyone’s consent.</value>
+  </data>
+  <data name="Event.Somnambulism.Title" xml:space="preserve">
+    <value>Somnambulism</value>
+  </data>
+  <data name="Event.Somnambulism.Essentials" xml:space="preserve">
+    <value>For the rest of the game, whenever the Seer uses the power, the moderator announces the role seen to the whole village. The identity of the player investigated stays secret.</value>
+  </data>
+  <data name="Event.Somnambulism.Details" xml:space="preserve">
+    <value>For example, the village may hear “Hunter” without learning which player the Seer chose. Full Moon Rising can also be in effect. Keep the identity of each player investigated secret when announcing the results. Outside this variant the Seer normally receives only a private yes or no signal.</value>
+  </data>
+  <data name="Event.Specter.Title" xml:space="preserve">
+    <value>The Specter</value>
+  </data>
+  <data name="Event.Specter.Essentials" xml:space="preserve">
+    <value>When the pack next chooses a victim, the moderator taps that player while the pack is still awake. The victim opens their eyes, becomes a Werewolf permanently and picks one of the original pack members to be eliminated immediately.</value>
+  </data>
+  <data name="Event.Specter.Details" xml:space="preserve">
+    <value>The moderator exchanges the physical cards before morning. The new Werewolf normally shares the pack’s goal. A cross-faction Lover keeps the couple’s goal even after joining the pack.</value>
+  </data>
+  <data name="Event.Spiritualism.Title" xml:space="preserve">
+    <value>Spiritualism · Cards 1–5</value>
+  </data>
+  <data name="Event.Spiritualism.Essentials" xml:space="preserve">
+    <value>When one of these five cards is drawn, the Medium asks the spirit of the first player eliminated by the pack one of the questions printed on that card. The moderator answers truthfully with a single yes or no.</value>
+  </data>
+  <data name="Event.Spiritualism.Details" xml:space="preserve">
+    <value>Each card has its own questions. For the drawn event, the player to the left of the last person eliminated acts as Medium, reads the choices aloud and asks just one question.
+
+With the Gypsy’s power, the Gypsy has already picked the Medium and question during the night. The Town Crier’s hand excludes all five cards.</value>
+  </data>
+</root>

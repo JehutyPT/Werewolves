@@ -211,6 +211,60 @@ public sealed class DashboardHoldBunitTests
 		dashboard.FindAll(Html.Selectors.ElementWithRole(Html.Elements.ListItem, Html.Roles.Option))
 			.Single(option => option.TextContent.Contains(label, StringComparison.CurrentCulture)).Click();
 
+	[Fact]
+	public async Task EncyclopediaDuringObservation_CancelsHoldAndRestoresPrivateDraftForOneFreshSubmission()
+	{
+		using var context = new ModeratorComponentTestContext();
+		context.JSInterop.SetupModule("./_content/Werewolves.Client.Shared/js/encyclopedia.js").Mode = JSRuntimeMode.Loose;
+		var timing = new ControlledHoldButtonTiming();
+		var haptic = new HoldButtonInteractionTests.RecordingHapticFeedbackService();
+		var store = new CountingSaveStore();
+		context.Services.AddSingleton<IHoldButtonTiming>(timing);
+		context.Services.AddSingleton<IHapticFeedbackService>(haptic);
+		context.Services.AddSingleton<IGameSessionSaveStore>(store);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		AdvanceToObservation(game);
+		var writes = store.Writes;
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		dashboard.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel).Click();
+		SelectPlayerOption(dashboard, PlayerNames.Ana);
+
+		var hold = RenderedHoldButtonDriver.StartHoldAsync(dashboard.Find(HoldButtonSelector));
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		var pending = game.CurrentInstruction;
+		var feedback = (haptic.Clicks, haptic.LongPresses);
+		dashboard.FindButtonByAccessibleName(ClientStrings.Guide_Open).Click();
+		dashboard.Find("main").HasAttribute("inert").Should().BeTrue();
+		dashboard.Find(HoldButtonSelector).HasAttribute(Html.Attributes.Disabled).Should().BeTrue();
+		var role = GameGuide.ForRole(MainRoleType.Witch);
+		dashboard.Find("dialog input[type=search]").Input(role.Title);
+		dashboard.FindButtonByAccessibleName($"{role.Title} · {role.Label}").Click();
+		dashboard.Find("dialog").TextContent.Should().Contain(role.Essentials);
+		dashboard.FindAll("dialog button").Single(button => button.TextContent.Trim() == ClientStrings.Guide_ReturnGame).Click();
+
+		// Even a quick lookup that finishes before the hold would expire must cancel it.
+		timing.AdvanceBy(RenderedHoldButtonDriver.HoldDuration);
+		await RenderedHoldButtonDriver.FlushAsync(dashboard);
+		await RenderedHoldButtonDriver.ReleaseHoldAsync(dashboard.Find(HoldButtonSelector));
+		timing.AdvanceBy(RenderedHoldButtonDriver.SuccessFlashDuration);
+		await hold;
+		game.CurrentInstruction.Should().BeSameAs(pending);
+		ObservedWerewolfGroups(game).Should().BeEmpty();
+		store.Writes.Should().Be(writes);
+		(haptic.Clicks, haptic.LongPresses).Should().Be(feedback);
+		dashboard.Find("main").HasAttribute("inert").Should().BeFalse();
+		dashboard.FindButtonByAccessibleName(ClientStrings.Dashboard_ModeratorLabel)
+			.GetAttribute(Html.Attributes.AriaExpanded).Should().Be(Html.AriaValues.True);
+		dashboard.Find(SelectedOptionSelector).TextContent.Should().Contain(PlayerNames.Ana);
+
+		await CompleteHoldDuringFeedback(dashboard, timing, () =>
+			dashboard.FindButtonByAccessibleName(ClientStrings.Guide_Open).HasAttribute(Html.Attributes.Disabled).Should().BeTrue());
+		store.Writes.Should().Be(writes + 1);
+		ObservedWerewolfGroups(game).Should().ContainSingle();
+		game.CurrentInstruction!.Semantic.Should().Be(ModeratorInstructionSemantic.SelectWerewolfVictim);
+		dashboard.FindButtonByAccessibleName(ClientStrings.Guide_Open).HasAttribute(Html.Attributes.Disabled).Should().BeFalse();
+	}
+
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
@@ -474,6 +528,14 @@ public sealed class DashboardHoldBunitTests
 	private static string CompletedSelector => $".{ClientTestReferences.Css.Classes.HoldComplete}";
 	private static string OptionSelector => Html.Selectors.ElementWithRole(Html.Elements.ListItem, Html.Roles.Option);
 	private static string SelectedOptionSelector => "[role=option][aria-selected=true]";
+
+	private sealed class CountingSaveStore : IGameSessionSaveStore
+	{
+		public int Writes { get; private set; }
+		public string? Load() => null;
+		public void Save(string serializedSession) => Writes++;
+		public void Clear() => Writes++;
+	}
 
 	// A finger leaves the button about 100 ms in and stays down past the threshold. It lifts outside,
 	// or slides back first and lifts on the button.

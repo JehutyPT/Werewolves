@@ -1,0 +1,30 @@
+<article @key="Entry.Id" class="ww-guide-card">
+	<div class="ww-guide-title">
+		<h2>@Entry.Title</h2>
+		<GuideLabel Entry="@Entry" />
+	</div>
+	@if (Entry.ExpansionOnly)
+	{
+		<p class="ww-guide-expansion">@ClientStrings.Guide_Expansion</p>
+	}
+	<p class="ww-guide-essentials">@Entry.Essentials</p>
+	<details>
+		<summary>@ClientStrings.Guide_SpecialCases</summary>
+		<p>@Entry.Details</p>
+	</details>
+	<h3 class="ww-label">@ClientStrings.Guide_Related</h3>
+	<ul class="ww-guide-links">
+		@foreach (var id in Entry.RelatedIds)
+		{
+			<li @key="id"><GuideTopicLink Entry="@GameGuide.Get(id)" OnOpen="@OnOpen" /></li>
+		}
+	</ul>
+</article>
+
+@code {
+	[Parameter, EditorRequired]
+	public GuideEntry Entry { get; set; } = default!;
+
+	[Parameter, EditorRequired]
+	public EventCallback<(string Id, ElementReference Trigger)> OnOpen { get; set; }
+}

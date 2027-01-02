@@ -1,0 +1,224 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<dialog @ref="_dialog" role="dialog" class="ww-encyclopedia" aria-modal="true" aria-label="@ClientStrings.Guide_Open">
+	<header class="ww-guide-header" tabindex="-1" autofocus>
+		@if (_history.TryPeek(out var previous))
+		{
+			<button type="button" class="ww-guide-back" @onclick="Back">
+				@string.Format(ClientStrings.Guide_Back, previous.Entry?.Title ?? ClientStrings.Guide_Contents)
+			</button>
+		}
+		else
+		{
+			<span class="ww-label ww-label--accent"><GuideBookIcon /> @ClientStrings.Guide_Open</span>
+		}
+		@if (_page.Entry is not null)
+		{
+			<button type="button" class="ww-guide-search" aria-label="@ClientStrings.Guide_Search" @onclick="() => Visit(null)">
+				<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<circle cx="10" cy="10" r="7" />
+					<path d="m15 15 6 6" />
+				</svg>
+			</button>
+		}
+	</header>
+	<div class="ww-guide-scroll" @key="_page" tabindex="-1" data-filtered="@(_page.IsSearching ? "true" : "false")">
+		@if (_page.Entry is { } entry)
+		{
+			<EncyclopediaCard Entry="@entry" OnOpen="OpenTopic" />
+		}
+		else
+		{
+			var results = GameGuide.Search(_page.Query);
+			<div class="ww-guide-filter">
+				<div>
+					<input type="search" aria-label="@ClientStrings.Guide_Search" placeholder="@ClientStrings.Guide_Search"
+						   autocomplete="off" spellcheck="false" value="@_page.Query" @oninput="Search" />
+					@if (_page.Query.Length > 0)
+					{
+						<button type="button" aria-label="@ClientStrings.Guide_Clear" @onclick="ClearSearch">
+							<span aria-hidden="true">×</span>
+						</button>
+					}
+				</div>
+				<p class="ww-label" role="status">
+					@(results.Count == 0 ? ClientStrings.Guide_Empty :
+						string.Format(_page.IsSearching ? ClientStrings.Guide_Results : ClientStrings.Guide_Topics, results.Count))
+				</p>
+			</div>
+			@foreach (var section in results.GroupBy(e => e.Section))
+			{
+				var expanded = _page.IsExpanded(section.Key);
+				<section class="ww-guide-section" @key="section.Key">
+					<h2>
+						<button type="button" aria-expanded="@(expanded ? "true" : "false")" @onclick="() => _page.Toggle(section.Key)">
+							<span>@GameGuide.SectionTitle(section.Key)</span>
+							<span>@section.Count()</span>
+						</button>
+					</h2>
+					@if (expanded)
+					{
+						@foreach (var group in section.GroupBy(e => e.Label))
+						{
+							<ul class="ww-guide-links" @key="group.Key">
+								@foreach (var result in group)
+								{
+									<li @key="result.Id"><GuideTopicLink Entry="@result" OnOpen="OpenTopic" /></li>
+								}
+							</ul>
+						}
+					}
+				</section>
+			}
+		}
+	</div>
+	<footer>
+		<button type="button" class="ww-btn-primary" @onclick="Close">@ReturnLabel</button>
+	</footer>
+</dialog>
+<div class="ww-guide-scrim" aria-hidden="true" @onclick="Close"></div>
+
+@code {
+	[Parameter]
+	public string? InitialId { get; set; }
+
+	[Parameter]
+	public ElementReference? Opener { get; set; }
+
+	[Parameter, EditorRequired]
+	public string ReturnLabel { get; set; } = "";
+
+	[Parameter, EditorRequired]
+	public EventCallback OnClose { get; set; }
+
+	private ElementReference _dialog;
+	private IJSObjectReference? _module;
+	private readonly Stack<Page> _history = new();
+	private Page _page = default!;
+	private bool _navigating;
+	private bool _positionAfterRender;
+	private bool _closing;
+
+	protected override void OnInitialized() => _page = new Page(InitialId);
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			try
+			{
+				var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Werewolves.Client.Shared/js/encyclopedia.js");
+				if (_closing)
+				{
+					await module.DisposeAsync();
+					return;
+				}
+
+				_module = module;
+				await module.InvokeVoidAsync("show", _dialog, Opener);
+			}
+			catch (JSException)
+			{
+				// A failed script load must never leave the pending action behind an inert screen.
+				await Close();
+			}
+		}
+		else if (_positionAfterRender && !_closing && _module is not null)
+		{
+			_positionAfterRender = false;
+			await _module.InvokeVoidAsync("position", _dialog, _page.Place);
+			_navigating = false;
+		}
+	}
+
+	private Task OpenTopic((string Id, ElementReference Trigger) topic) => Visit(topic.Id);
+
+	private async Task Visit(string? id)
+	{
+		if (_module is null || _navigating || _closing)
+		{
+			return;
+		}
+
+		// The browser host may receive another click while the scroll position is in flight.
+		_navigating = true;
+		_page.Place = await _module.InvokeAsync<ReadingPlace?>("readPlace", _dialog);
+		if (!_closing)
+		{
+			_history.Push(_page);
+			_page = new Page(id);
+			_positionAfterRender = true;
+		}
+	}
+
+	private void Back()
+	{
+		if (!_navigating && !_closing && _history.TryPop(out var previous))
+		{
+			_page = previous;
+			_navigating = true;
+			_positionAfterRender = true;
+		}
+	}
+
+	private void Search(ChangeEventArgs args) => _page.Search(args.Value?.ToString() ?? "");
+
+	private void ClearSearch() => _page.Search("");
+
+	private async Task Close()
+	{
+		if (!_closing)
+		{
+			_closing = true;
+			await OnClose.InvokeAsync();
+		}
+	}
+
+	public async ValueTask DisposeAsync()
+	{
+		_closing = true;
+		if (_module is not null)
+		{
+			try
+			{
+				await _module.DisposeAsync();
+			}
+			catch (JSDisconnectedException)
+			{
+				// The browser host has already disconnected.
+			}
+		}
+	}
+
+	private sealed record ReadingPlace(double ScrollTop, double BrowseTop, bool DetailsOpen, string? Topic);
+
+	private sealed class Page(string? id)
+	{
+		public GuideEntry? Entry { get; } = id is null ? null : GameGuide.Get(id);
+		public ReadingPlace? Place { get; set; }
+		public string Query { get; private set; } = "";
+		public bool IsSearching => !string.IsNullOrWhiteSpace(Query);
+		private readonly HashSet<GuideSection> _open = new();
+		private readonly HashSet<GuideSection> _collapsedMatches = new();
+
+		public void Search(string query)
+		{
+			Query = query;
+			_collapsedMatches.Clear();
+		}
+
+		public bool IsExpanded(GuideSection section) =>
+			IsSearching ? !_collapsedMatches.Contains(section) : _open.Contains(section);
+
+		public void Toggle(GuideSection section)
+		{
+			var overrides = IsSearching ? _collapsedMatches : _open;
+			if (!overrides.Remove(section))
+			{
+				overrides.Add(section);
+			}
+		}
+	}
+}

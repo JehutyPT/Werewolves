@@ -94,15 +94,15 @@ public sealed class ActorSetupFlowBunitTests
 		cut.Find(TestId(ModeratorUiTestIds.ActorSetupPage)).TextContent
 			.Should().Contain(ClientStrings.ActorSetup_Title);
 		var offeredRoles = cut.FindAll(TestId(ModeratorUiTestIds.ActorSetupCard))
-			.Select(button => button.TextContent.Trim())
+			.Select(button => button.GetAttribute("aria-label"))
 			.ToArray();
-		var excludedRoles = new HashSet<string>
+		var excludedRoles = new[]
 		{
-			MainRoleType.Actor.GetPublicName(),
-			MainRoleType.SimpleVillager.GetPublicName(),
-			MainRoleType.Seer.GetPublicName()
-		};
-		offeredRoles.Should().NotContain(role => excludedRoles.Contains(role));
+			MainRoleType.Actor,
+			MainRoleType.SimpleVillager,
+			MainRoleType.Seer
+		}.Select(ActorChoiceLabel);
+		offeredRoles.Should().NotIntersectWith(excludedRoles);
 		cut.Find(TestId(ModeratorUiTestIds.ActorSetupSelectionCount)).TextContent
 			.Should().Contain(ActorSelectionCount(0));
 		cut.Find(TestId(ModeratorUiTestIds.ActorSetupCommit)).Click();
@@ -236,7 +236,10 @@ public sealed class ActorSetupFlowBunitTests
 		IRenderedComponent<Routes> cut,
 		MainRoleType role) =>
 		cut.FindAll(TestId(ModeratorUiTestIds.ActorSetupCard))
-			.Single(button => button.TextContent.Trim() == role.GetPublicName());
+			.Single(button => button.GetAttribute("aria-label") == ActorChoiceLabel(role));
+
+	private static string ActorChoiceLabel(MainRoleType role) =>
+		string.Format(ClientStrings.ActorSetup_CardChoiceAriaFormat, role.GetPublicName());
 
 	private static string ActorSelectionCount(int count) =>
 		string.Format(

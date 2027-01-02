@@ -2,6 +2,7 @@
 @inject GameClientManager Game
 
 <main class="ww-app-shell ww-setup"
+	  inert="@_guide.HasValue"
 	  data-testid="@ModeratorUiTestIds.ThiefRoleLockInPage"
 	  aria-labelledby="thief-role-lock-in-title">
 	<section class="ww-lobby-header">
@@ -19,16 +20,7 @@
 		<div class="ww-section-head">
 			<h2 id="thief-offer-1-label">@ClientStrings.ThiefRoleLockIn_Offer1Label</h2>
 		</div>
-		<div class="ww-option-list">
-			@foreach (var role in OfferCandidates)
-			{
-				<button type="button"
-						class="ww-option-btn @(_offer1 == role ? "ww-option-btn--selected" : "")"
-						aria-pressed="@(_offer1 == role ? "true" : "false")"
-						disabled="@(!CanChoose(role, _offer2))"
-						@onclick="() => SelectOffer1(role)">@role.GetPublicName()</button>
-			}
-		</div>
+		@OfferChoices(_offer1, _offer2, SelectOffer1)
 	</section>
 
 	<section class="ww-role-group"
@@ -38,16 +30,7 @@
 		<div class="ww-section-head">
 			<h2 id="thief-offer-2-label">@ClientStrings.ThiefRoleLockIn_Offer2Label</h2>
 		</div>
-		<div class="ww-option-list">
-			@foreach (var role in OfferCandidates)
-			{
-				<button type="button"
-						class="ww-option-btn @(_offer2 == role ? "ww-option-btn--selected" : "")"
-						aria-pressed="@(_offer2 == role ? "true" : "false")"
-						disabled="@(!CanChoose(role, _offer1))"
-						@onclick="() => SelectOffer2(role)">@role.GetPublicName()</button>
-			}
-		</div>
+		@OfferChoices(_offer2, _offer1, SelectOffer2)
 	</section>
 
 	@if (_offer1.HasValue && _offer2.HasValue)
@@ -78,6 +61,12 @@
 	</footer>
 </main>
 
+@if (_guide is { } guide)
+{
+	<EncyclopediaSheet InitialId="@guide.Id" Opener="@guide.Trigger"
+					   ReturnLabel="@ClientStrings.Guide_ReturnDeck" OnClose="() => _guide = null" />
+}
+
 @using Werewolves.Client.Services
 @using Werewolves.Client.Testing
 @using Werewolves.Core.StateModels.Enums
@@ -95,6 +84,7 @@
 	private MainRoleType? _offer1;
 	private MainRoleType? _offer2;
 	private string? _validationError;
+	private (string Id, ElementReference Trigger)? _guide;
 
 	protected override void OnInitialized()
 	{
@@ -115,8 +105,30 @@
 	private IReadOnlyList<MainRoleType> OfferCandidates => Lobby.GetSelectedRoles()
 		.Where(RoleLockIn.IsOfferEligible)
 		.Distinct()
-		.OrderBy(role => role.GetPublicName(), StringComparer.CurrentCulture)
+		.OrderBy(role => role.GetPublicName(), StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true))
 		.ToArray();
+
+	private RenderFragment OfferChoices(MainRoleType? current, MainRoleType? other, Action<MainRoleType> select) =>
+		@<div class="ww-role-list">
+			@foreach (var role in OfferCandidates)
+			{
+				var selected = current == role;
+				<div class="ww-role-row @(selected ? "ww-role-row--active" : "")" @key="role">
+					<RoleGuideLink Role="@role" OnOpen="value => _guide = value" />
+					<button type="button"
+							class="ww-toggle ww-offer-choice @(selected ? "ww-toggle--on" : "")"
+							aria-label="@role.GetPublicName()"
+							aria-pressed="@(selected ? "true" : "false")"
+							disabled="@(!CanChoose(role, other))"
+							@onclick="() => select(role)">
+						@if (selected)
+						{
+							<span aria-hidden="true">&#x2713;</span>
+						}
+					</button>
+				</div>
+			}
+		</div>;
 
 	private bool CanSubmit =>
 		_offer1.HasValue &&
@@ -190,7 +202,7 @@
 	private static string RoleSummary(IEnumerable<MainRoleType> roles) =>
 		string.Join(", ", roles
 			.GroupBy(role => role)
-			.OrderBy(group => group.Key.GetPublicName(), StringComparer.CurrentCulture)
+			.OrderBy(group => group.Key.GetPublicName(), StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true))
 			.Select(group => group.Count() == 1
 				? group.Key.GetPublicName()
 				: $"{group.Key.GetPublicName()} ×{group.Count()}"));

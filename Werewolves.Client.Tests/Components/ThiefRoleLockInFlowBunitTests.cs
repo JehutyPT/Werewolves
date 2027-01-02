@@ -207,7 +207,7 @@ public sealed class ThiefRoleLockInFlowBunitTests
 	{
 		cut.Find(TestId(groupTestId))
 			.QuerySelectorAll("button")
-			.Single(button => button.TextContent.Trim() == role.GetPublicName())
+			.Single(button => button.GetAttribute("aria-label") == role.GetPublicName())
 			.Click();
 	}
 

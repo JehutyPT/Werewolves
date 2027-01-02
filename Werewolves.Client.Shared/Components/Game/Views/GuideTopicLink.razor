@@ -1,0 +1,17 @@
+<button type="button" class="ww-guide-topic" @ref="_trigger" data-topic="@Entry.Id"
+		aria-label="@($"{Entry.Title} · {Entry.Label}")" @onclick="Open">
+	<span>@Entry.Title</span>
+	<GuideLabel Entry="@Entry" />
+</button>
+
+@code {
+	[Parameter, EditorRequired]
+	public GuideEntry Entry { get; set; } = default!;
+
+	[Parameter, EditorRequired]
+	public EventCallback<(string Id, ElementReference Trigger)> OnOpen { get; set; }
+
+	private ElementReference _trigger;
+
+	private Task Open() => OnOpen.InvokeAsync((Entry.Id, _trigger));
+}

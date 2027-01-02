@@ -86,6 +86,12 @@
 *   The Lobby, Dashboard and player choices display the two digits on the necklace. Read the top digit first. Seats 1–5 use 11–15, seats 6–10 use 21–25, and the pattern continues through seat 30 (65).
 *   `NecklaceCode` converts between these labels and one-based seat numbers in the client. A filtered list keeps the original seats. Selection submits the existing player IDs, and counts and turn numbers stay decimal.
 
+### 4.5. Moderator encyclopedia
+
+The shared Client renders the same reference card in every context. A linked Role name in Role Selection or a conditional card editor opens that Role directly. The book beside the Dashboard tabs opens the full index. Opening the sheet keeps the page and its current draft mounted, makes background controls inert and cancels pending holds. The sheet owns its search and reading trail. Following a link remembers scroll and expanded details. Returning to the opener discards the trail without sending a Moderator Response or changing audio or recovery.
+
+`GameGuide` pairs stable topic IDs and related links with localized copy in `GuideArticles`. Role names come from Core. Browse order uses the display language. Each article supplies essentials and special cases in both resource sets. New Moon references explicitly identify physical expansion rules. A reference link carries no information about the current deal or the identities of Players.
+
 ## 5. Instruction Rendering
 
 ### 5.1. Single-Screen Presentation
@@ -155,8 +161,8 @@
 *   "Next" button navigates to role selection.
 
 ### 8.2. Step 2: Role Selection
-*   Roles grouped by Role Group (Villagers, Werewolves, Ambiguous, Loners).
-*   Stepper control (+/-) per role for count.
+*   Roles grouped by Role Group (Villagers, Werewolves, Ambiguous, Loners) and sorted by the displayed name within each group.
+*   The linked Role name opens its rules independently of the count stepper or selection toggle.
 *   Persistent summary bar: `Selected: X/Y` (current vs. target based on player count, or player count plus two in a Thief-enabled setup).
 *   Submit disabled until count matches. Thief validation also requires a Player-count Deal Pool with exactly one Thief, neither offer may print Thief, and two different offer-instance identities even when their printed Roles match; errors appear inline.
 *   Back-navigation preserves selections.

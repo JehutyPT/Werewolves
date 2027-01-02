@@ -44,7 +44,7 @@ public sealed class PublicGroupPartitionBrowserQaTests : PlaywrightTest, IClassF
 		}
 		await page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.LobbyRoster_ContinueToRolesButton })
 			.TapAsync();
-		await page.GetByRole(AriaRole.Button, new() { Name = MainRoleType.PrejudicedManipulator.GetPublicName() })
+		await page.GetByRole(AriaRole.Button, new() { Name = MainRoleType.PrejudicedManipulator.GetPublicName(), Exact = true })
 			.TapAsync();
 		var addVillager = page.GetByRole(AriaRole.Button, new()
 		{

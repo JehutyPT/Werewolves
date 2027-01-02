@@ -22,6 +22,12 @@
       <StronglyTypedLanguage>C#</StronglyTypedLanguage>
       <PublicClass>true</PublicClass>
     </EmbeddedResource>
+    <EmbeddedResource Update="Resources\GuideArticles.resx">
+      <StronglyTypedClassName>GuideArticles</StronglyTypedClassName>
+      <StronglyTypedNamespace>Werewolves.Client.Resources</StronglyTypedNamespace>
+      <StronglyTypedFileName>$(IntermediateOutputPath)GuideArticles.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>C#</StronglyTypedLanguage>
+    </EmbeddedResource>
   </ItemGroup>
 
   <ItemGroup>
