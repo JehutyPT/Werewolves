@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Aldeão</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 349h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 517.6h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 223.5) scale(0.9)" fill="#153f39">
+    <path d="M8 83Q24 77 51 79L92 83 63 86 31 85ZM22 89Q41 87 76 89L56 92ZM19 52 47 28 81 53V82H19Z"/>
+    <path d="M7 51 42 17 61 24 61 16H73V29L95 55 84 54 46 23 10 57Z"/>
+    <path d="M59 13H75V18H59ZM65 10Q58 8 67 5Q74 3 79 6Q70 5 70 9Z"/>
+    <path fill="#fff" d="M23 56 46 34 68 54 67 78H23Z"/>
+    <path fill="#fff" d="M48 22 59 30 55 26 70 35 65 29 82 44 71 38 76 44 63 36 66 40Z"/>
+    <path d="M38 81V65Q38 56 46 56Q54 56 54 65V81ZM42 46 46 42 50 46 46 50ZM26 59H35V70H26ZM57 59H65V70H57Z"/>
+    <path fill="#b57937" d="M27 60H34V69H27ZM58 60H64V69H58Z"/>
+    <path d="M30 59H31V70H30ZM61 59H62V70H61ZM25 64H66V65H25ZM15 80 7 76 14 77 5 67 14 72 9 60 17 71 16 80ZM85 81 84 64 87 70 94 58 91 72 98 68 90 81Z"/>
+    <path fill="#fff" d="M42 60V75L40 67ZM73 55 76 59 74 75Z"/>
+    <path fill="#b57937" transform="translate(17 26) scale(0.95)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+    <path fill="#b57937" transform="translate(26 12) scale(0.5)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="261.2" textLength="189.6" lengthAdjust="spacingAndGlyphs">Aldeão</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="314.4" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="314.4" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="424.4" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="480.2" textLength="366.7" lengthAdjust="spacingAndGlyphs">Como Aldeão, não tens</text>
+    <text x="120" y="523.2" textLength="402" lengthAdjust="spacingAndGlyphs">uma ação à noite. De dia,</text>
+    <text x="120" y="566.2" textLength="347.1" lengthAdjust="spacingAndGlyphs">participas no debate e</text>
+    <text x="120" y="609.2" textLength="182.4" lengthAdjust="spacingAndGlyphs">na votação.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="672.1" textLength="449.5" lengthAdjust="spacingAndGlyphs">Pode haver vários Aldeões</text>
+    <text x="120" y="715.1" textLength="309.7" lengthAdjust="spacingAndGlyphs">na mesma partida.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="194.2" textLength="403.6" lengthAdjust="spacingAndGlyphs">Aldeão e Aldeia são a</text>
+    <text x="680" y="237.7" textLength="268.7" lengthAdjust="spacingAndGlyphs">mesma coisa?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="293.4" textLength="362.8" lengthAdjust="spacingAndGlyphs">Aldeão é o teu papel. A</text>
+    <text x="680" y="336.4" textLength="351" lengthAdjust="spacingAndGlyphs">Aldeia é a tua fação. A</text>
+    <text x="680" y="379.4" textLength="342.5" lengthAdjust="spacingAndGlyphs">Vidente, por exemplo,</text>
+    <text x="680" y="422.4" textLength="396.1" lengthAdjust="spacingAndGlyphs">também joga pela Aldeia,</text>
+    <text x="680" y="465.4" textLength="331.3" lengthAdjust="spacingAndGlyphs">mas tem outro papel.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="583.7" textLength="407.6" lengthAdjust="spacingAndGlyphs">Como ganha a minha</text>
+    <text x="680" y="627.1" textLength="123.8" lengthAdjust="spacingAndGlyphs">fação?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="682.9" textLength="405.9" lengthAdjust="spacingAndGlyphs">A Aldeia vence quando só</text>
+    <text x="680" y="725.9" textLength="433.3" lengthAdjust="spacingAndGlyphs">restam em jogo pessoas da</text>
+    <text x="680" y="768.9" textLength="162.8" lengthAdjust="spacingAndGlyphs">sua fação.</text>
+  </g>
+</svg>

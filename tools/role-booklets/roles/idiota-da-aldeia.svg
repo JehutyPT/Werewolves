@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Idiota da Aldeia</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 376.5h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 493.4h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 228.5) scale(0.9)" fill="#153f39">
+    <path d="M21 73Q25 37 12 43L5 51Q9 18 38 36 42 11 72 13 52 25 61 40 93 20 95 52 75 31 78 73Z"/>
+    <path d="M22 77 77 77 74 88H25Z"/>
+    <path fill="#fff" d="M34 57 41 49 48 57 41 66ZM54 57 61 49 68 57 61 66Z"/>
+    <path fill="#b57937" d="M8 48A6 6 0 1 0 8 60 6 6 0 1 0 8 48ZM92 48A6 6 0 1 0 92 60 6 6 0 1 0 92 48Z"/>
+    <g transform="translate(74 14) scale(0.91)"><path fill="#b57937" d="M0-11 2.8-2.8 10 0 2.8 2.8 0 11-2.8 2.8-10 0-2.8-2.8Z"/></g>
+  </g>
+  <g font-family="Georgia, serif" font-size="49.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="238.5" textLength="142.3" lengthAdjust="spacingAndGlyphs">Idiota</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="49.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="290.8" textLength="221.4" lengthAdjust="spacingAndGlyphs">da Aldeia</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="341.9" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="341.9" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="441.9" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="497.6" textLength="384.3" lengthAdjust="spacingAndGlyphs">Se a aldeia votar para te</text>
+    <text x="120" y="540.6" textLength="347.1" lengthAdjust="spacingAndGlyphs">eliminar, espera que o</text>
+    <text x="120" y="583.6" textLength="376.5" lengthAdjust="spacingAndGlyphs">Moderador te peça para</text>
+    <text x="120" y="626.6" textLength="284.2" lengthAdjust="spacingAndGlyphs">mostrares a carta.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="689.6" textLength="441.1" lengthAdjust="spacingAndGlyphs">Da primeira vez, ficas vivo</text>
+    <text x="120" y="732.6" textLength="321.5" lengthAdjust="spacingAndGlyphs">mas perdes o voto.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="223.4" textLength="388.9" lengthAdjust="spacingAndGlyphs">E depois do perdão?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="279.2" textLength="392.1" lengthAdjust="spacingAndGlyphs">Continuas a participar no</text>
+    <text x="680" y="322.2" textLength="429.4" lengthAdjust="spacingAndGlyphs">debate. Se a aldeia voltar a</text>
+    <text x="680" y="365.2" textLength="339.2" lengthAdjust="spacingAndGlyphs">votar para te eliminar,</text>
+    <text x="680" y="408.2" textLength="384.3" lengthAdjust="spacingAndGlyphs">morres. O perdão não te</text>
+    <text x="680" y="451.2" textLength="245.1" lengthAdjust="spacingAndGlyphs">protege à noite.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="554.4" textLength="272.6" lengthAdjust="spacingAndGlyphs">Como ganha a</text>
+    <text x="680" y="597.9" textLength="258.8" lengthAdjust="spacingAndGlyphs">minha fação?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="653.6" textLength="405.9" lengthAdjust="spacingAndGlyphs">A Aldeia vence quando só</text>
+    <text x="680" y="696.6" textLength="433.3" lengthAdjust="spacingAndGlyphs">restam em jogo pessoas da</text>
+    <text x="680" y="739.6" textLength="162.8" lengthAdjust="spacingAndGlyphs">sua fação.</text>
+  </g>
+</svg>

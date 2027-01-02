@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="63mm" height="94mm" viewBox="0 0 630 940" xml:lang="pt-PT">
+  <title>Capa</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path transform="translate(315 657.05)" fill="#a76b23" d="M-108 -1.2h80v2.4h-80z M28 -1.2h80v2.4h-80z M0 -11 11 0 0 11 -11 0Z"/>
+  <g transform="translate(115 275.2) scale(2.5)" fill="#153f39">
+    <g fill="#a16b27"><path d="M37 9l2 9 7 2-7 2-2 9-2-9-7-2 7-2z"/><path d="M121 22l1.5 7 6.5 2-6.5 2-1.5 7-1.5-7-6.5-2 6.5-2zM97 5l1 5 5 1-5 1-1 5-1-5-5-1 5-1zM62 36l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/><circle cx="130" cy="12" r="1.8"/><circle cx="43" cy="37" r="1.6"/><circle cx="52" cy="5" r="1.3"/><circle cx="108" cy="42" r="1.6"/></g>
+    <path fill="#153832" d="M85 3a22 22 0 1 0 16 32A22 22 0 0 1 85 3Z"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="44.1" fill="#153f39" font-weight="bold">
+    <text x="123" y="484.9" textLength="384" lengthAdjust="spacingAndGlyphs">Só podes mostrar</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="44.1" fill="#153f39" font-weight="bold">
+    <text x="111.8" y="539.6" textLength="406.3" lengthAdjust="spacingAndGlyphs">a tua carta quando</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="44.1" fill="#153f39" font-weight="bold">
+    <text x="101.2" y="594.3" textLength="427.5" lengthAdjust="spacingAndGlyphs">o moderador pedir.</text>
+  </g>
+</svg>

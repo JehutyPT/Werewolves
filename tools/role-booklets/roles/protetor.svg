@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Protetor</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 306h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 474.4h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 180.5) scale(0.9)" fill="#153f39">
+    <path d="M50 5Q65 15 88 17Q89 71 50 95Q11 71 12 17Q35 15 50 5Z"/>
+    <path fill="#fff" d="M50 12Q68 22 82 22Q81 68 50 88Q19 68 18 22Q32 22 50 12Z"/>
+    <path d="M50 16Q63 23 78 25Q76 65 50 83Q24 65 22 25Q37 23 50 16Z"/>
+    <path fill="#fff" d="M28 34 30 50 37 59 33 48ZM35 56 38 65 46 72 42 64ZM27 29 42 23 38 28Z"/>
+    <g transform="translate(100 0) scale(-1 1)"><path fill="#fff" d="M28 34 30 50 37 59 33 48ZM35 56 38 65 46 72 42 64ZM27 29 42 23 38 28Z"/></g>
+    <path fill="#fff" d="M50 24 54 41 66 34 59 45 73 48 58 52 66 62 54 56 50 77 46 56 34 62 42 52 27 48 41 45 34 34 46 41Z"/>
+    <path fill="#b57937" transform="translate(50 48) scale(1.44)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+    <path fill="#b57937" transform="translate(7 51) scale(0.55)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>
+    <g transform="translate(100 0) scale(-1 1)"><path fill="#b57937" transform="translate(7 51) scale(0.55)" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/></g>
+  </g>
+  <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="218.2" textLength="231.4" lengthAdjust="spacingAndGlyphs">Protetor</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="271.4" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="271.4" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="381.4" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="437.2" textLength="456.9" lengthAdjust="spacingAndGlyphs">À noite, quando o Moderador</text>
+    <text x="120" y="480.2" textLength="364.7" lengthAdjust="spacingAndGlyphs">te acordar, aponta para</text>
+    <text x="120" y="523.2" textLength="396.1" lengthAdjust="spacingAndGlyphs">quem queres proteger da</text>
+    <text x="120" y="566.2" textLength="435.3" lengthAdjust="spacingAndGlyphs">Alcateia nessa noite. Podes</text>
+    <text x="120" y="609.2" textLength="184.3" lengthAdjust="spacingAndGlyphs">escolher-te.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="672.1" textLength="362.6" lengthAdjust="spacingAndGlyphs">Não podes proteger a</text>
+    <text x="120" y="715.1" textLength="458.7" lengthAdjust="spacingAndGlyphs">mesma pessoa duas noites</text>
+    <text x="120" y="758.1" textLength="162.7" lengthAdjust="spacingAndGlyphs">seguidas.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="237.5" textLength="171" lengthAdjust="spacingAndGlyphs">Exemplo</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="293.2" textLength="454.8" lengthAdjust="spacingAndGlyphs">Na primeira noite, proteges a</text>
+    <text x="680" y="336.2" textLength="458.8" lengthAdjust="spacingAndGlyphs">Ana. Na segunda, proteges o</text>
+    <text x="680" y="379.2" textLength="397.9" lengthAdjust="spacingAndGlyphs">Rui. Na terceira, já podes</text>
+    <text x="680" y="422.2" textLength="366.7" lengthAdjust="spacingAndGlyphs">voltar a proteger a Ana.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="540.5" textLength="407.6" lengthAdjust="spacingAndGlyphs">Como ganha a minha</text>
+    <text x="680" y="583.9" textLength="123.8" lengthAdjust="spacingAndGlyphs">fação?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="639.7" textLength="405.9" lengthAdjust="spacingAndGlyphs">A Aldeia vence quando só</text>
+    <text x="680" y="682.7" textLength="433.3" lengthAdjust="spacingAndGlyphs">restam em jogo pessoas da</text>
+    <text x="680" y="725.7" textLength="162.8" lengthAdjust="spacingAndGlyphs">sua fação.</text>
+  </g>
+</svg>

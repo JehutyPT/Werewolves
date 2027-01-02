@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126mm" height="94mm" viewBox="0 0 1260 940" xml:lang="pt-PT">
+  <title>Cupido</title>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <path d="M120 332.5h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <path d="M680 472.2h460" fill="none" stroke="#b9925b" stroke-width="2.4"/>
+  <g transform="translate(490 207) scale(0.9)" fill="#153f39">
+    <path d="M32 37Q15 36 2 24 4 42 21 45L7 43Q13 55 25 54L14 56Q24 68 37 60Z"/>
+    <g transform="translate(100 0) scale(-1 1)"><path d="M32 37Q15 36 2 24 4 42 21 45L7 43Q13 55 25 54L14 56Q24 68 37 60Z"/></g>
+    <path fill="#fff" d="M50 88C-14 40 25 10 50 31 75 10 114 40 50 88Z"/>
+    <path d="M50 82C-4 42 29 15 50 38 71 15 104 42 50 82Z"/>
+    <path fill="#fff" d="M30 50Q26 34 41 36 32 40 30 50Z"/>
+    <g transform="translate(50 15) scale(0.9)"><path fill="#b57937" d="M0-11 2.8-2.8 10 0 2.8 2.8 0 11-2.8 2.8-10 0-2.8-2.8Z"/></g>
+    <g transform="translate(51 56) scale(0.74)"><path fill="#b57937" d="M0-11 2.8-2.8 10 0 2.8 2.8 0 11-2.8 2.8-10 0-2.8-2.8Z"/></g>
+  </g>
+  <g font-family="Georgia, serif" font-size="56.4" fill="#153f39" font-weight="bold">
+    <text x="120" y="244.7" textLength="197.1" lengthAdjust="spacingAndGlyphs">Cupido</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39">
+    <text x="120" y="297.9" textLength="195.9" lengthAdjust="spacingAndGlyphs">Fação inicial ·</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="31.8" fill="#153f39" font-weight="bold">
+    <text x="324.7" y="297.9" textLength="95.3" lengthAdjust="spacingAndGlyphs">Aldeia</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="120" y="397.9" textLength="222.3" lengthAdjust="spacingAndGlyphs">O que faço?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="120" y="453.7" textLength="435.3" lengthAdjust="spacingAndGlyphs">Na primeira noite, quando o</text>
+    <text x="120" y="496.7" textLength="347" lengthAdjust="spacingAndGlyphs">Moderador te acordar,</text>
+    <text x="120" y="539.7" textLength="274.5" lengthAdjust="spacingAndGlyphs">aponta para duas</text>
+    <text x="120" y="582.7" textLength="409.8" lengthAdjust="spacingAndGlyphs">pessoas diferentes. Serão</text>
+    <text x="120" y="625.7" textLength="194.1" lengthAdjust="spacingAndGlyphs">os Amantes.</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#153f39" font-weight="bold">
+    <text x="120" y="688.6" textLength="434.5" lengthAdjust="spacingAndGlyphs">Podes ser um deles. Volta</text>
+    <text x="120" y="731.6" textLength="299.9" lengthAdjust="spacingAndGlyphs">a fechar os olhos.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="202.2" textLength="322.8" lengthAdjust="spacingAndGlyphs">E se um morrer?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="258" textLength="421.4" lengthAdjust="spacingAndGlyphs">O outro morre também. Os</text>
+    <text x="680" y="301" textLength="413.7" lengthAdjust="spacingAndGlyphs">Amantes não podem votar</text>
+    <text x="680" y="344" textLength="397.9" lengthAdjust="spacingAndGlyphs">um no outro. Se fores um</text>
+    <text x="680" y="387" textLength="339.2" lengthAdjust="spacingAndGlyphs">deles, acorda quando</text>
+    <text x="680" y="429.9" textLength="370.5" lengthAdjust="spacingAndGlyphs">chamarem os Amantes.</text>
+  </g>
+  <g font-family="Georgia, serif" font-size="38.8" fill="#153f39" font-weight="bold">
+    <text x="680" y="533.2" textLength="263.2" lengthAdjust="spacingAndGlyphs">Como ganho?</text>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="35.3" fill="#192725">
+    <text x="680" y="588.9" textLength="405.9" lengthAdjust="spacingAndGlyphs">A Aldeia vence quando só</text>
+    <text x="680" y="631.9" textLength="333.3" lengthAdjust="spacingAndGlyphs">resta a sua fação. Se</text>
+    <text x="680" y="674.9" textLength="382.3" lengthAdjust="spacingAndGlyphs">amares alguém de outra</text>
+    <text x="680" y="717.9" textLength="427.4" lengthAdjust="spacingAndGlyphs">fação, só ganham se forem</text>
+    <text x="680" y="760.9" textLength="333.3" lengthAdjust="spacingAndGlyphs">os dois últimos vivos.</text>
+  </g>
+</svg>
