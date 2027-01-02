@@ -19,6 +19,8 @@ package-lock.json
 
 # MAUI
 Werewolves.Client/nuget.config
+# Personal recordings for local builds
+/Werewolves.Client/Resources/Raw/Audio/
 
 .codegraph/
 .lean-ctx/

@@ -255,6 +255,46 @@ public sealed class ActorBorrowedStutteringJudgeTests
 	}
 
 	[Fact]
+	public void BorrowedStutteringJudge_RecoveredDebateIdentifiesTheActorUntilObservation()
+	{
+		var builder = GameTestBuilder.Create()
+			.WithPlayers(5)
+			.WithRoles(MainRoleType.Actor, MainRoleType.SimpleWerewolf,
+				MainRoleType.SimpleVillager, MainRoleType.SimpleVillager, MainRoleType.SimpleVillager)
+			.WithActorSetupCards(new ActorSetupCards(1, [StutteringJudgeCard, SeerCard, FoxCard]));
+		builder.StartGame();
+		builder.ConfirmGameStart();
+		builder.ConfirmNightStart();
+		var seats = builder.GetGameState()!.GetPlayers().Select(player => player.Id).ToArray();
+		var wake = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.CompleteActorNightAction(seats[0], StutteringJudgeCard.Id));
+		var setup = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(wake.CreateResponse()));
+		var sleep = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			builder.Process(setup.CreateResponse()));
+		builder.Process(sleep.CreateResponse());
+		builder.CompleteWerewolfNightAction([seats[1]], seats[4]);
+		builder.CompleteDawnPhase(new() { [seats[4]] = MainRoleType.SimpleVillager });
+
+		var service = new GameService();
+		var gameId = service.RehydrateSession(builder.SerializeSession());
+		var debate = InstructionAssert.ExpectType<ConfirmationInstruction>(
+			service.GetCurrentInstruction(gameId));
+		debate.Semantic.Should().Be(ModeratorInstructionSemantic.StartDayDebate);
+		service.GetPendingStutteringJudgePlayerId(gameId).Should().Be(seats[0]);
+		var conduct = InstructionAssert.ExpectSuccessWithType<ConfirmationInstruction>(
+			service.ProcessInstruction(gameId, debate.CreateResponse()));
+		var observation = InstructionAssert.ExpectSuccessWithType<SelectOptionsInstruction>(
+			service.ProcessInstruction(gameId, conduct.CreateResponse()));
+		observation.AffectedPlayerIds.Should().Equal(seats[0]);
+		service.GetPendingStutteringJudgePlayerId(gameId).Should().Be(seats[0]);
+		service.ProcessInstruction(gameId, observation.CreateResponse(
+				StutteringJudgeSignalOptionIds.DidNotOccur))
+			.IsSuccess.Should().BeTrue();
+		service.GetPendingStutteringJudgePlayerId(gameId).Should().BeNull();
+	}
+
+	[Fact]
 	public void BorrowedStutteringJudge_SignalOccurredAfterFirstVoteCommitsAndRecoversConsecutiveVote()
 	{
 		var (session, start, actorId) = CreateLaterNightActorSession();

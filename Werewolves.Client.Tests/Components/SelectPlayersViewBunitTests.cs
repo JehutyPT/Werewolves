@@ -42,9 +42,9 @@ public class SelectPlayersViewBunitTests
 		var instruction = CreateInstruction(dianaId, anaId, brunoId);
 		var roster = new[]
 		{
-			CreateRosterEntry(dianaId, 4, PlayerNames.Diana),
+			CreateRosterEntry(dianaId, 12, PlayerNames.Diana),
 			CreateRosterEntry(nonSelectableId, 1, PlayerNames.Eduardo),
-			CreateRosterEntry(anaId, 3, PlayerNames.Ana),
+			CreateRosterEntry(anaId, 6, PlayerNames.Ana),
 			CreateRosterEntry(brunoId, 2, PlayerNames.Bruno)
 		};
 
@@ -54,9 +54,9 @@ public class SelectPlayersViewBunitTests
 
 		var options = FindPlayerOptions(cut);
 		options.Should().HaveCount(3);
-		AssertPlayerOption(options[0], 2, PlayerNames.Bruno);
-		AssertPlayerOption(options[1], 3, PlayerNames.Ana);
-		AssertPlayerOption(options[2], 4, PlayerNames.Diana);
+		AssertPlayerOption(options[0], 12, PlayerNames.Bruno);
+		AssertPlayerOption(options[1], 21, PlayerNames.Ana);
+		AssertPlayerOption(options[2], 32, PlayerNames.Diana);
 		options.Should().NotContain(option =>
 			option.TextContent.Contains(PlayerNames.Eduardo, StringComparison.CurrentCulture));
 	}
@@ -92,8 +92,8 @@ public class SelectPlayersViewBunitTests
 			.Be(ClientStrings.Common_HoldToConfirm);
 
 		var options = FindPlayerOptions(cut);
-		AssertPlayerOption(options[0], FirstPlayerSeatNumber, FirstPlayerName);
-		AssertPlayerOption(options[1], SecondPlayerSeatNumber, SecondPlayerName);
+		AssertPlayerOption(options[0], 11, FirstPlayerName);
+		AssertPlayerOption(options[1], 12, SecondPlayerName);
 		AssertSelectionState(options[0], isSelected: false);
 		AssertSelectionState(options[1], isSelected: false);
 		FindSubmitHoldButton(cut).HasAttribute(Html.Attributes.Disabled).Should().BeTrue();
@@ -136,8 +136,8 @@ public class SelectPlayersViewBunitTests
 
 		var options = FindPlayerOptions(cut);
 		options.Should().HaveCount(3);
-		AssertPlayerOption(options[1], FirstPlayerSeatNumber, FirstPlayerName);
-		AssertPlayerOption(options[2], SecondPlayerSeatNumber, SecondPlayerName);
+		AssertPlayerOption(options[1], 11, FirstPlayerName);
+		AssertPlayerOption(options[2], 12, SecondPlayerName);
 
 		var emptySelectionOption = FindPlayerOptionByText(cut, GameStrings.DayVoteNoEliminationOption);
 		AssertSelectionState(emptySelectionOption, isSelected: false);
@@ -269,7 +269,7 @@ public class SelectPlayersViewBunitTests
 		{
 			CreateRosterEntry(anaId, FirstPlayerSeatNumber, FirstPlayerName),
 			CreateRosterEntry(brunoId, SecondPlayerSeatNumber, SecondPlayerName),
-			CreateRosterEntry(dianaId, 3, PlayerNames.Diana)
+			CreateRosterEntry(dianaId, 6, PlayerNames.Diana)
 		};
 
 		var cut = context.RenderModeratorComponent<SelectPlayersView>(parameters => parameters
@@ -279,7 +279,9 @@ public class SelectPlayersViewBunitTests
 				EventCallback.Factory.Create<ModeratorResponse>(this, responses.Add)));
 
 		FindPlayerOptionByName(cut, FirstPlayerName).Click();
-		FindPlayerOptionByName(cut, PlayerNames.Diana).Click();
+		var diana = FindPlayerOptionByName(cut, PlayerNames.Diana);
+		AssertPlayerOption(diana, 21, PlayerNames.Diana);
+		diana.Click();
 
 		var holdButton = FindSubmitHoldButton(cut);
 		holdButton.HasAttribute(Html.Attributes.Disabled).Should().BeFalse();
@@ -305,11 +307,11 @@ public class SelectPlayersViewBunitTests
 		FindPlayerOptions(cut)
 			.Single(option => option.TextContent.Contains(text, StringComparison.CurrentCulture));
 
-	private static void AssertPlayerOption(IElement option, int seatNumber, string playerName)
+	private static void AssertPlayerOption(IElement option, int necklaceCode, string playerName)
 	{
-		option.TextContent.Should()
-			.Contain(seatNumber.ToString(CultureInfo.InvariantCulture))
-			.And.Contain(playerName);
+		option.QuerySelector(".ww-seat-number")!.TextContent.Trim().Should()
+			.Be(necklaceCode.ToString(CultureInfo.InvariantCulture));
+		option.TextContent.Should().Contain(playerName);
 	}
 
 	private static void AssertSelectionState(IElement option, bool isSelected)

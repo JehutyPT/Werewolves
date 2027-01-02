@@ -100,9 +100,7 @@ namespace Werewolves.Client
                     {
                         if (scene is UIWindowScene windowScene)
                         {
-                            var size = MacCatalystPhoneWindow.Size;
-                            windowScene.SizeRestrictions!.MinimumSize = size;
-                            windowScene.SizeRestrictions!.MaximumSize = size;
+                            windowScene.SizeRestrictions!.MinimumSize = MacCatalystPhoneWindow.Size;
                         }
                     });
                 });

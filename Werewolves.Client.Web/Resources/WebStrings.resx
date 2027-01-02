@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="WindowTitle" xml:space="preserve"><value>O jogo já está aberto</value></data>
+  <data name="SecureTitle" xml:space="preserve"><value>Não é possível proteger a sessão</value></data>
+  <data name="SecureMessage" xml:space="preserve"><value>Abra a ligação HTTPS num navegador atualizado e confirme que o certificado é de confiança.</value></data>
+  <data name="Checking" xml:space="preserve"><value>A procurar atualizações…</value></data>
+  <data name="WindowBusy" xml:space="preserve"><value>Feche a outra janela antes de continuar aqui. Só uma janela pode guardar a sessão.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Tentar novamente</value></data>
+  <data name="Exit" xml:space="preserve"><value>Sair do ensaio</value></data>
+  <data name="Rehearsal" xml:space="preserve"><value>Ensaio</value></data>
+  <data name="Rehearse" xml:space="preserve"><value>Ensaiar uma situação</value></data>
+  <data name="Separate" xml:space="preserve"><value>Os ensaios usam jogadores fictícios e não alteram a sessão guardada.</value></data>
+  <data name="DraftWarning" xml:space="preserve"><value>Há alterações à preparação por guardar. Se abrir um ensaio ou atualizar a aplicação, pode perder essas alterações.</value></data>
+  <data name="Roster" xml:space="preserve"><value>Preparação</value></data>
+  <data name="Night" xml:space="preserve"><value>Primeira noite</value></data>
+  <data name="Victim" xml:space="preserve"><value>Escolha da vítima</value></data>
+  <data name="Victory" xml:space="preserve"><value>Vitória</value></data>
+  <data name="Version" xml:space="preserve"><value>Versão</value></data>
+  <data name="FeatureLabel" xml:space="preserve"><value>Testes</value></data>
+  <data name="Check" xml:space="preserve"><value>Procurar atualizações</value></data>
+  <data name="UpToDate" xml:space="preserve"><value>Tem a versão mais recente.</value></data>
+  <data name="Waiting" xml:space="preserve"><value>Nova versão disponível</value></data>
+  <data name="OfflineReady" xml:space="preserve"><value>Pronto para jogar sem ligação</value></data>
+  <data name="Installing" xml:space="preserve"><value>A preparar a versão sem ligação…</value></data>
+  <data name="Uncached" xml:space="preserve"><value>Sem cópia local. Verifique a ligação e o espaço disponível.</value></data>
+  <data name="OtherWindows" xml:space="preserve"><value>Feche as outras janelas do jogo e dos ensaios antes de atualizar.</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Não foi possível procurar atualizações. Verifique a ligação ao ZeroTier.</value></data>
+  <data name="Applying" xml:space="preserve"><value>A atualizar…</value></data>
+  <data name="Apply" xml:space="preserve"><value>Atualizar agora</value></data>
+  <data name="Install" xml:space="preserve"><value>Instalar aplicação</value></data>
+  <data name="InstallHelp" xml:space="preserve"><value>No menu do Chrome, escolha “Adicionar ao ecrã principal” e depois “Instalar”.</value></data>
+</root>

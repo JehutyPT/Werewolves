@@ -4,6 +4,10 @@
 @inject IServiceProvider Services
 @inject IHapticFeedbackService Haptic
 
+@{
+	var roster = Game.CurrentRoster;
+}
+
 <main @key="DisplayedInstruction?.InstructionId"
 	  class="ww-dashboard-shell" inert="@(_showAbandonConfirmation || Game.SavePaused)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
@@ -57,6 +61,19 @@
 				</svg>
 			}
 		</button>
+		@if (Game.HasAudioControls)
+		{
+			<details class="ww-audio-mixer">
+				<summary class="ww-icon-button ww-audio-toggle" aria-label="@ClientStrings.Dashboard_AudioLevels" title="@ClientStrings.Dashboard_AudioLevels">
+					<svg class="ww-audio-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+						<circle cx="8.5" cy="7" r="2.5" />
+						<circle cx="15.5" cy="17" r="2.5" />
+					</svg>
+				</summary>
+				<AudioLevels />
+			</details>
+		}
 	</header>
 
 	<section class="ww-dashboard-panel" style="@PanelStyle(DashboardTab.Roster)" aria-hidden="@(_activeTab != DashboardTab.Roster)">
@@ -65,7 +82,7 @@
 			<span>@PlayerCountLabel</span>
 		</div>
 
-		<DashboardRosterView Roster="RosterEntries" />
+		<DashboardRosterView Roster="roster" />
 	</section>
 
 	<section class="ww-dashboard-panel ww-action-panel" inert="@_responseAccepted" style="@PanelStyle(DashboardTab.Action)" aria-hidden="@(_activeTab != DashboardTab.Action)">
@@ -78,7 +95,46 @@
 		}
 		<CascadingValue Name="@nameof(HoldButton.ResponseAccepted)" Value="@((bool?)_responseAccepted)">
 			<CascadingValue Name="@nameof(HoldButton.ActionHidden)" Value="@ActionHidden">
-				<InstructionRenderer Instruction="DisplayedInstruction" Roster="RosterEntries" OnResponse="ProcessResponse" />
+				<InstructionRenderer Instruction="DisplayedInstruction" Roster="roster" OnResponse="ProcessResponse"
+									 AudioGuidance="@(AudioGuidance)">
+					<ActionReminder>
+						@if (JudgeReminderMessage is { } message &&
+							Game.PendingStutteringJudgePlayerId is { } judgeId &&
+							roster.FirstOrDefault(entry => entry.PlayerId == judgeId) is { } judge)
+						{
+							<aside class="ww-judge-alert">
+								<div class="ww-judge-alert-copy">
+									<span class="ww-judge-alert-label">@ClientStrings.Dashboard_JudgeAttention</span>
+									<strong class="ww-judge-alert-title">@GameStrings.StutteringJudgeRoleName</strong>
+									<span class="ww-judge-alert-message">@message</span>
+								</div>
+								<div class="ww-judge-alert-marker">
+									<span>@ClientStrings.Dashboard_JudgeNecklace</span>
+									<strong>@NecklaceCode.FromSeat(judge.SeatNumber)</strong>
+								</div>
+							</aside>
+						}
+					</ActionReminder>
+					<AudioControls>
+						@if (!ActionHidden && _submittedInstruction is null && DisplayedInstruction is { } instruction)
+						{
+							@foreach (var effect in Game.AvailableEffects)
+							{
+								@if (EffectLabel(effect) is { } label)
+								{
+									<button type="button" class="ww-secondary-button ww-audio-effect"
+											disabled="@Game.IsAudioMuted"
+											@onclick="() => PlayEffect(instruction.InstructionId, effect)">
+										<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+											<path d="M3 1 15 8 3 15Z" fill="currentColor" />
+										</svg>
+										@label
+									</button>
+								}
+							}
+						}
+					</AudioControls>
+				</InstructionRenderer>
 			</CascadingValue>
 		</CascadingValue>
 	</section>
@@ -197,6 +253,7 @@ else if (_showAbandonConfirmation)
 @using Werewolves.Core.StateModels.Enums
 @using Werewolves.Core.StateModels.Extensions
 @using Werewolves.Core.StateModels.Models
+@using Werewolves.Core.StateModels.Resources
 
 @code {
 	[Parameter]
@@ -211,14 +268,15 @@ else if (_showAbandonConfirmation)
 	// Keep the scroll container through the acceptance flash, then start the next instruction at the top.
 	private ModeratorInstruction? DisplayedInstruction => _submittedInstruction ?? Game.CurrentInstruction;
 
-	protected override void OnInitialized()
+	protected override Task OnInitializedAsync()
 	{
 		Game.StateChanged += HandleStateChanged;
 		SyncDebateTickTimer();
+		// A saved instruction becomes live when the moderator chooses Continue on the landing page.
+		return Game.HasAudioControls ? Game.ReconcileAudioAfterResumeAsync() : Task.CompletedTask;
 	}
 
 	private IReadOnlyList<IPlayer> Players => Game.CurrentSession?.GetPlayers().ToList() ?? [];
-	private IReadOnlyList<DashboardRosterEntry> RosterEntries => Game.CurrentRoster;
 
 	private int AliveCount => Players.Count(player => player.State.Health == PlayerHealth.Alive);
 	private int EliminatedCount => Players.Count(player => player.State.Health == PlayerHealth.Dead);
@@ -280,6 +338,34 @@ else if (_showAbandonConfirmation)
 	}
 
 	private Task ToggleAudioMute() => Game.ToggleAudioMuteAsync();
+
+	private string? JudgeReminderMessage => DisplayedInstruction?.Semantic switch
+	{
+		ModeratorInstructionSemantic.StartDayDebate => ClientStrings.Dashboard_JudgeDebate,
+		ModeratorInstructionSemantic.ConductDayVote => ClientStrings.Dashboard_JudgeVoting,
+		ModeratorInstructionSemantic.ObserveStutteringJudgeSignal => ClientStrings.Dashboard_JudgeObservation,
+		_ => null
+	};
+
+	private string? AudioGuidance =>
+		!ActionHidden && _submittedInstruction is null && !Game.IsAudioMuted &&
+		DisplayedInstruction is { Semantic: ModeratorInstructionSemantic.AnnounceBearTamerGrowl } growl &&
+		growl.PrivateInstruction == GameStrings.BearTamerGrowlInstruction &&
+		Game.AvailableEffects.Contains(SoundEffectsEnum.BearGrowl)
+			? ClientStrings.Dashboard_BearGrowlGuidance
+			: null;
+
+	private Task PlayEffect(Guid instructionId, SoundEffectsEnum effect) =>
+		ActionHidden || _submittedInstruction is not null
+			? Task.CompletedTask
+			: Game.PlayEffectAsync(instructionId, effect);
+
+	private static string? EffectLabel(SoundEffectsEnum effect) => effect switch
+	{
+		SoundEffectsEnum.WolfHowl => ClientStrings.Dashboard_WolfHowl,
+		SoundEffectsEnum.BearGrowl => ClientStrings.Dashboard_BearGrowl,
+		_ => null
+	};
 
 	private string TabButtonClass(DashboardTab tab) =>
 		_activeTab == tab ? "ww-dashboard-tab ww-dashboard-tab--active" : "ww-dashboard-tab";

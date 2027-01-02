@@ -1,0 +1,32 @@
+[Unit]
+Description=Werewolves private @CHANNEL@ preview
+After=network-online.target zerotier-one.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+TimeoutStartSec=25
+DynamicUser=yes
+WorkingDirectory=/var/lib/werewolves-@CHANNEL@
+LoadCredential=cert.pem:/opt/werewolves-preview/live/cert.pem
+LoadCredential=key.pem:/opt/werewolves-preview/live/key.pem
+ExecStart=/usr/bin/python3 -IB /opt/werewolves-preview/live/serve.py @ADDRESS@ @PORT@ @INTERFACE@
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+TasksMax=48
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target

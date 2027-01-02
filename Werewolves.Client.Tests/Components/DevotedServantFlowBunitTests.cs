@@ -177,12 +177,13 @@ public sealed class DevotedServantFlowBunitTests
 		var roster = new[]
 		{
 			CreateRosterEntry(targetId, 1, PlayerNames.Ana),
-			CreateRosterEntry(actorId, 2, PlayerNames.Bruno)
+			CreateRosterEntry(actorId, 11, PlayerNames.Bruno)
 		};
 		var cut = RenderInstruction(context, instruction, roster, responses);
 		var actorOption = cut.Find(
 			$"{Html.Elements.ListItem}[role='{Html.Roles.Option}']");
 
+		actorOption.QuerySelector(".ww-seat-number")!.TextContent.Trim().Should().Be("31");
 		actorOption.Click();
 
 		actorOption.GetAttribute(Html.Attributes.AriaSelected)

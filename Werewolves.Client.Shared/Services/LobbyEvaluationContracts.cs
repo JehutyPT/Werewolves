@@ -51,6 +51,24 @@ public interface ILobbyTerminalEvaluator
 		CancellationToken cancellationToken = default);
 }
 
+// An isolated evaluator can send the Core aggregate without transferring
+// individual Simulation Runs or reconstructing a synthetic batch.
+public sealed record CapturedSafetyEvaluation : LobbyEvaluationResult
+{
+	internal TerminalLobbyCacheRecord Record { get; }
+
+	private CapturedSafetyEvaluation(TerminalLobbyCacheRecord record) =>
+		Record = record;
+
+	public static LobbyEvaluationResult Read(ReadOnlySpan<byte> payload, SimulationScenario scenario)
+	{
+		var record = TerminalLobbyCache.Read(payload, scenario, SimulatorCapability.SafetyScreening).Record;
+		return record is AlreadyDecidedTerminalCacheRecord or DegenerateTerminalCacheRecord
+			? new CapturedSafetyEvaluation(record)
+			: new CouldNotEvaluateLobbyEvaluation();
+	}
+}
+
 public sealed class InMemoryTerminalLobbyCacheStore : ILocalTerminalLobbyCacheStore
 {
 	private readonly object _sync = new();

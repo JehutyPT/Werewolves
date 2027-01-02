@@ -59,7 +59,18 @@ public sealed class GameClientManager
 	public GamePhase? CurrentPhase => CurrentSession?.GetCurrentPhase();
 	public int? TurnNumber => CurrentSession?.TurnNumber;
 	public IReadOnlyList<DashboardRosterEntry> CurrentRoster => DashboardRoster.FromSession(CurrentSession);
+	internal Guid? PendingStutteringJudgePlayerId => ActiveGameId is { } gameId
+		? _gameService.GetPendingStutteringJudgePlayerId(gameId)
+		: null;
 	public bool IsAudioMuted => _audioPlayback.IsMuted;
+	internal bool HasAudioControls => _audioPlayback.IsSupported;
+	internal double MusicVolume => _audioPlayback.MusicVolume;
+	internal double EffectsVolume => _audioPlayback.EffectsVolume;
+	internal IReadOnlyList<SoundEffectsEnum> AvailableEffects =>
+		CurrentInstruction is { SoundEffects.Count: > 0 } instruction &&
+		_audioPlayback.CurrentInstructionId == instruction.InstructionId
+			? _audioPlayback.AvailableEffects
+			: [];
 	public Task PendingAudioReconciliation { get; private set; } = Task.CompletedTask;
 
 	public TimeSpan? DebateElapsed =>
@@ -240,20 +251,18 @@ public sealed class GameClientManager
 			new LobbyChange.ReplacePublicGroupPartition(replacement));
 	}
 
-	public bool TryMoveStagedPlayerDown(LobbySetupState lobby, int index)
-	{
-		ArgumentNullException.ThrowIfNull(lobby);
-		return TryAcceptLobbyChange(
-			lobby,
-			new LobbyChange.MovePlayer(index, index + 1));
-	}
+	public bool TryMoveStagedPlayerDown(LobbySetupState lobby, int index) =>
+		TryMoveStagedPlayer(lobby, index, index + 1);
 
-	public bool TryMoveStagedPlayerUp(LobbySetupState lobby, int index)
+	public bool TryMoveStagedPlayerUp(LobbySetupState lobby, int index) =>
+		TryMoveStagedPlayer(lobby, index, index - 1);
+
+	public bool TryMoveStagedPlayer(LobbySetupState lobby, int fromIndex, int toIndex)
 	{
 		ArgumentNullException.ThrowIfNull(lobby);
 		return TryAcceptLobbyChange(
 			lobby,
-			new LobbyChange.MovePlayer(index, index - 1));
+			new LobbyChange.MovePlayer(fromIndex, toIndex));
 	}
 
 	public bool TryAddStagedPlayer(
@@ -551,6 +560,7 @@ public sealed class GameClientManager
 		CurrentSession = null;
 		CurrentInstruction = null;
 		_activeSessionLobbyPayload = null;
+		QueueAudioReconciliation();
 	}
 
 	public ProcessResult ProcessInput(ModeratorResponse response)
@@ -593,6 +603,15 @@ public sealed class GameClientManager
 
 		return result;
 	}
+
+	internal Task SetVolumesAsync(double musicVolume, double effectsVolume) =>
+		_audioPlayback.SetVolumesAsync(musicVolume, effectsVolume);
+
+	internal Task PlayEffectAsync(Guid instructionId, SoundEffectsEnum effect) =>
+		!SavePaused && !IsAudioMuted && CurrentInstruction?.InstructionId == instructionId &&
+		AvailableEffects.Contains(effect)
+			? _audioPlayback.PlayEffectAsync(instructionId, effect)
+			: Task.CompletedTask;
 
 	public Task ToggleAudioMuteAsync()
 	{
@@ -782,7 +801,20 @@ public sealed class GameClientManager
 
 	private void QueueAudioReconciliation()
 	{
-		PendingAudioReconciliation = _audioPlayback.ReconcileAsync(CurrentInstruction);
+		var instruction = CurrentInstruction;
+		var playback = _audioPlayback.ReconcileAsync(instruction);
+		PendingAudioReconciliation = !playback.IsCompleted && instruction is { SoundEffects.Count: > 0 }
+			? NotifyWhenEffectsReadyAsync(instruction, playback)
+			: playback;
+	}
+
+	private async Task NotifyWhenEffectsReadyAsync(ModeratorInstruction instruction, Task playback)
+	{
+		await playback;
+		if (CurrentInstruction?.InstructionId == instruction.InstructionId)
+		{
+			OnStateChanged();
+		}
 	}
 
 	private void OnStateChanged() => StateChanged?.Invoke(this, EventArgs.Empty);

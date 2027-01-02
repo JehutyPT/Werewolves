@@ -10,7 +10,7 @@ else
 		@foreach (var player in Roster)
 		{
 			<li class="ww-dashboard-player @(player.IsDead ? "ww-dashboard-player--dead" : "")" @key="player.PlayerId">
-				<span class="ww-seat-number">@player.SeatNumber</span>
+				<span class="ww-seat-number">@NecklaceCode.FromSeat(player.SeatNumber)</span>
 				<div class="ww-dashboard-player__main">
 					<span class="ww-player-name">@player.Name</span>
 					<span class="ww-dashboard-player__meta">@player.RoleLabel · @player.RoleVisibilityLabel · @player.HealthLabel</span>

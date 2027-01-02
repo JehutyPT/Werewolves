@@ -97,6 +97,9 @@
   <data name="LobbyRoster_EmptyState" xml:space="preserve">
     <value>You have not added players yet.</value>
   </data>
+  <data name="LobbyRoster_DragTitle" xml:space="preserve">
+    <value>Drag to change seats</value>
+  </data>
   <data name="LobbyRoster_MoveUpTitle" xml:space="preserve">
     <value>Move up</value>
   </data>
@@ -477,6 +480,39 @@
   </data>
   <data name="Dashboard_AudioMute" xml:space="preserve">
     <value>Mute audio</value>
+  </data>
+  <data name="Dashboard_WolfHowl" xml:space="preserve">
+    <value>Wolf howl</value>
+  </data>
+  <data name="Dashboard_BearGrowl" xml:space="preserve">
+    <value>Bear growl</value>
+  </data>
+  <data name="Dashboard_AudioLevels" xml:space="preserve">
+    <value>Adjust volume</value>
+  </data>
+  <data name="Dashboard_AudioMusic" xml:space="preserve">
+    <value>Ambience</value>
+  </data>
+  <data name="Dashboard_AudioEffects" xml:space="preserve">
+    <value>Effects</value>
+  </data>
+  <data name="Dashboard_BearGrowlGuidance" xml:space="preserve">
+    <value>Play the recording or imitate a bear growling. Then continue.</value>
+  </data>
+  <data name="Dashboard_JudgeAttention" xml:space="preserve">
+    <value>ATTENTION</value>
+  </data>
+  <data name="Dashboard_JudgeNecklace" xml:space="preserve">
+    <value>Necklace</value>
+  </data>
+  <data name="Dashboard_JudgeDebate" xml:space="preserve">
+    <value>Watch for the signal during the first vote.</value>
+  </data>
+  <data name="Dashboard_JudgeVoting" xml:space="preserve">
+    <value>Watch for the signal while everyone votes.</value>
+  </data>
+  <data name="Dashboard_JudgeObservation" xml:space="preserve">
+    <value>Confirm whether you saw the signal.</value>
   </data>
   <data name="Dashboard_DebateTimerLabel" xml:space="preserve">
     <value>Debate</value>
