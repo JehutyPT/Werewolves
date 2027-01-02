@@ -44,7 +44,13 @@ public sealed class RoleSelectionEvaluationBrowserQaTests : PlaywrightTest, ICla
 			nameof(LobbyEvaluationStateKind.ScreeningPassed));
 
 		var back = page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.Common_Back });
+		var prepare = page.GetByTestId(ModeratorUiTestIds.RoleSelectionPrepareBriefing);
 		var start = page.GetByTestId(ModeratorUiTestIds.RoleSelectionStartGame);
+		await Expect(prepare).ToBeVisibleAsync();
+		await Expect(prepare).ToBeEnabledAsync();
+		await Expect(prepare).ToContainTextAsync(ClientStrings.Briefing_Prepare);
+		await Expect(start).ToHaveTextAsync(ClientStrings.Briefing_Skip);
+		await Expect(start).ToHaveAccessibleDescriptionAsync(ClientStrings.Briefing_SkipHint);
 		await Expect(start).ToBeVisibleAsync();
 		await Expect(start).ToBeEnabledAsync();
 		await Expect(page.GetByTestId(ModeratorUiTestIds.LobbyEvaluationPanel)).ToHaveCountAsync(0);
@@ -55,8 +61,13 @@ public sealed class RoleSelectionEvaluationBrowserQaTests : PlaywrightTest, ICla
 
 		await back.FocusAsync();
 		await page.Keyboard.PressAsync("Tab");
+		(await IsFocusedAsync(prepare)).Should().BeTrue();
+		await AssertVisibleKeyboardFocusAsync(prepare);
+		await page.Keyboard.PressAsync("Tab");
 		(await IsFocusedAsync(start)).Should().BeTrue();
 		await AssertVisibleKeyboardFocusAsync(start);
+		await page.Keyboard.PressAsync("Shift+Tab");
+		(await IsFocusedAsync(prepare)).Should().BeTrue();
 		await page.Keyboard.PressAsync("Shift+Tab");
 		(await IsFocusedAsync(back)).Should().BeTrue();
 		await AssertVisibleKeyboardFocusAsync(back);

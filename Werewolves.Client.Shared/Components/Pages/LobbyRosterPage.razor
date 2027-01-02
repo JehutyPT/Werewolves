@@ -1,5 +1,6 @@
 @inject LobbySetupState Lobby
 @inject GameClientManager Game
+@implements IDisposable
 
 <main class="ww-app-shell ww-setup" aria-labelledby="roster-title">
 	<section class="ww-lobby-header">
@@ -99,6 +100,21 @@
 					OnHoldComplete="ResetRoster" />
 	</section>
 
+	@if (Game.CoveredTopicIds.Count > 0)
+	{
+		<section class="ww-scoped-reset ww-fresh-table"
+				 data-testid="@ModeratorUiTestIds.LobbyRosterFreshTable"
+				 aria-label="@ClientStrings.LobbyRoster_FreshTableButton">
+			<p class="ww-page-copy">@ClientStrings.LobbyRoster_FreshTableHint</p>
+			<HoldButton @key="_freshTableHoldVersion" Label="@ClientStrings.LobbyRoster_FreshTableButton"
+						OnHoldComplete="StartFreshTable" />
+			@if (_freshTableFailed)
+			{
+				<p class="ww-validation" role="alert">@ClientStrings.LobbyRoster_FreshTableFailed</p>
+			}
+		</section>
+	}
+
 	<footer class="ww-action-bar">
 		@if (_rosterErrors.Count > 0)
 		{
@@ -141,6 +157,9 @@
 	private string? _validationMessage;
 	private List<string> _rosterErrors = new();
 	private int _resetHoldVersion;
+	private int _freshTableHoldVersion;
+	private bool _freshTableFailed;
+	private bool _disposed;
 
 #if DEBUG
 	private const bool IsDebugBuild = true;
@@ -209,6 +228,7 @@
 
 	private void ResetRoster()
 	{
+		if (_disposed) return;
 		if (Game.TryResetStagedPlayerRoster(Lobby))
 		{
 			_validationMessage = null;
@@ -216,6 +236,16 @@
 		}
 		_resetHoldVersion++;
 	}
+
+	private void StartFreshTable()
+	{
+		if (_disposed) return;
+		_freshTableFailed = !Game.TryStartFreshTable(Lobby);
+		_freshTableHoldVersion++;
+	}
+
+	// A completed hold can still be in its short success flash when the Moderator leaves.
+	public void Dispose() => _disposed = true;
 
 	private Task Continue()
 	{

@@ -1,0 +1,67 @@
+.ww-briefing-skip-hint {
+  margin: 0 0 18px;
+  padding-left: 10px;
+  border-left: 2px solid var(--ww-border-strong);
+  color: var(--ww-text-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ww-briefing-actions {
+  display: grid;
+  grid-template-columns: max-content repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Preserve the positions and tap areas when the recommended action changes. */
+.ww-role-selection .ww-briefing-actions > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  height: auto;
+  min-height: 68px;
+  padding: 8px 6px;
+  border-radius: var(--ww-radius-md);
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 22rem) {
+  .ww-role-selection .ww-briefing-actions > button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+
+.ww-briefing-actions > button:disabled {
+  cursor: default;
+  box-shadow: none;
+  opacity: 0.66;
+}
+
+.ww-briefing-count {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ww-fresh-table .ww-page-copy {
+  margin: 0 0 14px;
+}
+
+.ww-fresh-table .ww-validation {
+  margin-top: 10px;
+}
+
+@media (max-height: 30rem) {
+  main.ww-setup > :is(.ww-lobby-header, .ww-action-bar) {
+    position: static;
+  }
+}

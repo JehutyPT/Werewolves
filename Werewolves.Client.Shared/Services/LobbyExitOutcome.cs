@@ -10,6 +10,7 @@ public abstract record LobbyExitOutcome
 	public sealed record EvaluationBlocked(LobbyEvaluationState Evaluation) : LobbyExitOutcome;
 	public sealed record SetupAcceptanceFailed : LobbyExitOutcome;
 	public sealed record ActiveRecoveryWriteFailed : LobbyExitOutcome;
+	public sealed record BriefingReady : LobbyExitOutcome;
 	public sealed record Started(Guid GameId) : LobbyExitOutcome;
 	public sealed record ConfigurationRequired(LobbyConfigurationStep Step) : LobbyExitOutcome;
 	public sealed record AlreadyActive(Guid GameId) : LobbyExitOutcome;

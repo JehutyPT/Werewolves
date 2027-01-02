@@ -10,7 +10,8 @@ public static class RecentSetupCollectionPolicy
 		IReadOnlyList<RecentSetup> setups,
 		IReadOnlyList<string> playerNames,
 		IReadOnlyDictionary<MainRoleType, int> roleCounts,
-		DateTimeOffset capturedAtUtc)
+		DateTimeOffset capturedAtUtc,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 		ArgumentNullException.ThrowIfNull(setups);
 		ArgumentNullException.ThrowIfNull(playerNames);
@@ -30,7 +31,7 @@ public static class RecentSetupCollectionPolicy
 
 		updatedSetups.Insert(
 			0,
-			new RecentSetup(playerNames, normalizedRoleCounts, capturedAtUtc));
+			new RecentSetup(playerNames, normalizedRoleCounts, capturedAtUtc, coveredTopicIds));
 		if (updatedSetups.Count > MaximumSetupCount)
 		{
 			updatedSetups.RemoveAt(MaximumSetupCount);
@@ -49,7 +50,8 @@ public static class RecentSetupCollectionPolicy
 		var updatedSetups = setups.ToList();
 		var index = updatedSetups.FindIndex(candidate =>
 			candidate.CapturedAtUtc == setup.CapturedAtUtc &&
-			HasSameContent(candidate, setup.PlayerNames, setup.RoleCounts));
+			HasSameContent(candidate, setup.PlayerNames, setup.RoleCounts) &&
+			candidate.CoveredTopicIds.ToHashSet(StringComparer.Ordinal).SetEquals(setup.CoveredTopicIds));
 		if (index >= 0)
 		{
 			updatedSetups.RemoveAt(index);

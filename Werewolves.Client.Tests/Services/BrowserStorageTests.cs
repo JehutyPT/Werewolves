@@ -99,6 +99,30 @@ public sealed class BrowserStorageTests
 	}
 
 	[Fact]
+	public void RecentSetups_ReopenWithOnlyTheTopicsCapturedForEachSetup()
+	{
+		var origin = new LocalStorage();
+		var clock = new ManualTimeProvider();
+		var counts = Roles.GroupBy(role => role).ToDictionary(group => group.Key, group => group.Count());
+		var recent = new BrowserRecentSetupStore(origin, clock);
+		var witch = GameGuide.ForRole(MainRoleType.Witch).Id;
+		var seer = GameGuide.ForRole(MainRoleType.Seer).Id;
+		var status = GameGuide.Entries.First(entry => entry.Section == GuideSection.Statuses).Id;
+		recent.Capture(Names, counts, [witch, status]);
+		recent.Capture(Names.Reverse().ToArray(), counts, [status]);
+		recent.Capture(Names, counts, [seer, seer, Guid.NewGuid().ToString()]);
+
+		var reopened = new BrowserRecentSetupStore(origin, clock);
+		reopened.Load().Should().SatisfyRespectively(
+			newest => newest.CoveredTopicIds.Should().Equal(seer),
+			earlier => earlier.CoveredTopicIds.Should().Equal(status));
+
+		origin.DenyWrites = _ => true;
+		FluentActions.Invoking(() => reopened.Capture(Names, counts, [witch])).Should().Throw<IOException>();
+		new BrowserRecentSetupStore(origin, clock).Load().First().CoveredTopicIds.Should().Equal(seer);
+	}
+
+	[Fact]
 	public void RecentSetups_ReopenWithNormalizedCountsAndSupportIndependentFailureAndDeletion()
 	{
 		var origin = new LocalStorage();

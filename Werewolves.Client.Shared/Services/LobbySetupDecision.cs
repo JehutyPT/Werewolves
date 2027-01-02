@@ -60,7 +60,8 @@ internal abstract record LobbyChange
 		IReadOnlyList<GameSessionPlayerConfig> PlayerRoster,
 		RoleLockIn RoleLockIn,
 		ActorSetupCards ActorSetupCards,
-		PublicGroupPartition? PublicGroupPartition) : LobbyChange;
+		PublicGroupPartition? PublicGroupPartition,
+		IReadOnlyList<string>? CoveredTopicIds = null) : LobbyChange;
 
 	internal sealed record WipePostGameLobby : LobbyChange;
 
@@ -93,6 +94,8 @@ internal abstract record LobbyChange
 
 	internal sealed record ResetRoleCounts : LobbyChange;
 
+	internal sealed record StartFreshTable(LobbySetupAggregate? StagedLobby) : LobbyChange;
+
 	internal sealed record ApplyRecentSetup(
 		RecentSetup Setup,
 		bool ClearsRecovery = false) : LobbyChange;
@@ -112,7 +115,8 @@ internal sealed class LobbySetupAggregate
 		ActorSetupCards acceptedActorSetupCards,
 		PublicGroupPartition? acceptedPublicGroupPartition,
 		bool roleLockInFinalized,
-		bool acceptedRoleLockInRequiresReplacement)
+		bool acceptedRoleLockInRequiresReplacement,
+		IReadOnlyList<string> coveredTopicIds)
 	{
 		ArgumentNullException.ThrowIfNull(playerRoster);
 		ArgumentNullException.ThrowIfNull(issuedPlayerIds);
@@ -129,6 +133,7 @@ internal sealed class LobbySetupAggregate
 		RoleLockInFinalized = roleLockInFinalized;
 		AcceptedRoleLockInRequiresReplacement =
 			acceptedRoleLockInRequiresReplacement;
+		CoveredTopicIds = coveredTopicIds;
 	}
 
 	public IReadOnlyList<GameSessionPlayerConfig> PlayerRoster => _playerRoster;
@@ -139,6 +144,12 @@ internal sealed class LobbySetupAggregate
 	public PublicGroupPartition? AcceptedPublicGroupPartition { get; }
 	public bool RoleLockInFinalized { get; }
 	public bool AcceptedRoleLockInRequiresReplacement { get; }
+	public IReadOnlyList<string> CoveredTopicIds { get; }
+
+	public LobbySetupAggregate WithoutCoverage() => new(
+		PlayerRoster, IssuedPlayerIds, RoleCounts, AcceptedRoleLockIn,
+		AcceptedActorSetupCards, AcceptedPublicGroupPartition,
+		RoleLockInFinalized, AcceptedRoleLockInRequiresReplacement, []);
 }
 
 internal abstract record LobbyPersistenceInstruction

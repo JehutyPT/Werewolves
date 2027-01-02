@@ -60,7 +60,8 @@ public sealed class FileRecentSetupStore : IRecentSetupStore
 
 	public void Capture(
 		IReadOnlyList<string> playerNames,
-		IReadOnlyDictionary<MainRoleType, int> roleCounts)
+		IReadOnlyDictionary<MainRoleType, int> roleCounts,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 		ArgumentNullException.ThrowIfNull(playerNames);
 		ArgumentNullException.ThrowIfNull(roleCounts);
@@ -79,7 +80,8 @@ public sealed class FileRecentSetupStore : IRecentSetupStore
 			setups,
 			playerNames,
 			roleCounts,
-			_timeProvider.GetUtcNow()));
+			_timeProvider.GetUtcNow(),
+			coveredTopicIds));
 	}
 
 	public void Delete(RecentSetup setup)
@@ -149,7 +151,8 @@ public sealed class FileRecentSetupStore : IRecentSetupStore
 			setups.Add(new RecentSetup(
 				setup.PlayerNames,
 				setup.RoleCounts,
-				setup.CapturedAtUtc.Value));
+				setup.CapturedAtUtc.Value,
+				setup.CoveredTopicIds));
 		}
 
 		return setups;
@@ -170,7 +173,8 @@ public sealed class FileRecentSetupStore : IRecentSetupStore
 				setups.Select(setup => new RecentSetupDto(
 					setup.PlayerNames,
 					setup.RoleCounts,
-					setup.CapturedAtUtc)).ToArray());
+					setup.CapturedAtUtc,
+					setup.CoveredTopicIds)).ToArray());
 			File.WriteAllText(
 				temporaryFilePath,
 				JsonSerializer.Serialize(envelope, JsonOptions));
@@ -253,5 +257,6 @@ public sealed class FileRecentSetupStore : IRecentSetupStore
 	private sealed record RecentSetupDto(
 		IReadOnlyList<string> PlayerNames,
 		IReadOnlyDictionary<MainRoleType, int> RoleCounts,
-		DateTimeOffset? CapturedAtUtc);
+		DateTimeOffset? CapturedAtUtc,
+		IReadOnlyList<string>? CoveredTopicIds);
 }

@@ -102,9 +102,28 @@ public sealed class PublishedWebPreviewTests : PlaywrightTest
 		await newGame.TapAsync();
 		await page.GetByTestId(ModeratorUiTestIds.LandingNewGameConfirm).TapAsync();
 		await Expect(page.GetByRole(AriaRole.Listitem)).ToContainTextAsync(players);
+		var roles = page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.LobbyRoster_ContinueToRolesButton });
+		var prepare = page.GetByTestId(ModeratorUiTestIds.RoleSelectionPrepareBriefing);
+		var back = page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.Common_Back, Exact = true });
+		var noSuggestions = string.Format(ClientStrings.Briefing_SuggestionCountFormat, 0);
+		await roles.TapAsync();
+		await Expect(prepare).ToContainTextAsync(noSuggestions);
+		await back.TapAsync();
+
+		// Reset this table, then load the snapshot saved before the reset.
+		var fresh = page.GetByTestId(ModeratorUiTestIds.LobbyRosterFreshTable);
+		await ConfirmAsync(fresh.GetByTestId(ModeratorUiTestIds.HoldButton));
+		await Expect(fresh).ToHaveCountAsync(0);
+		await roles.TapAsync();
+		await Expect(prepare).ToContainTextAsync(string.Format(ClientStrings.Briefing_SuggestionCountFormat, 9));
+		await back.TapAsync();
 		await page.GetByTestId(ModeratorUiTestIds.LobbyRosterBack).TapAsync();
 		await Expect(draftWarning).ToBeVisibleAsync();
 		await Expect(page.GetByTestId(ModeratorUiTestIds.LandingContinueButton)).ToHaveCountAsync(0);
+		await page.ReloadAsync();
+		await page.GetByTestId(ModeratorUiTestIds.LandingRecentSetupSelect).TapAsync();
+		await roles.TapAsync();
+		await Expect(prepare).ToContainTextAsync(noSuggestions);
 	}
 
 	private async Task ScreenBothCompositionsAsync(IPage page)
@@ -137,7 +156,10 @@ public sealed class PublishedWebPreviewTests : PlaywrightTest
 	}
 
 	private static Task ConfirmAsync(IPage page) =>
-		page.GetByTestId(ModeratorUiTestIds.HoldButton).ClickAsync(new()
+		ConfirmAsync(page.GetByTestId(ModeratorUiTestIds.HoldButton));
+
+	private static Task ConfirmAsync(ILocator button) =>
+		button.ClickAsync(new()
 		{
 			Delay = HoldButtonTimingContract.HoldDurationMs + HoldButtonTimingContract.SuccessFlashMs
 		});

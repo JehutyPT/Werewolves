@@ -3,6 +3,17 @@
 @inject LobbyEvaluationCoordinator Evaluation
 @inject GameClientManager Game
 
+@if (_showBriefing)
+{
+	<BriefingPage Draft="@Draft" OnEditDeck="EditDeck" OnStart="StartAfterBriefing" Feedback="@StartFeedback" />
+	return;
+}
+
+@{
+	var requiresOffers = Lobby.RequiresRoleLockIn && Lobby.GetRoleCount(MainRoleType.Thief) > 0;
+	var suggested = requiresOffers ? 0 : BriefingDraft.SuggestionCount(Lobby, Game.CoveredTopicIds);
+}
+
 <main class="ww-app-shell ww-role-selection" aria-labelledby="role-selection-title" inert="@_guide.HasValue">
 	<section class="ww-lobby-header">
 		<div>
@@ -15,6 +26,11 @@
 			@Lobby.TotalSelectedRoleCount<span class="ww-roster-count__min">&thinsp;/&thinsp;@Lobby.ExpectedRoleCount</span>
 		</div>
 	</section>
+
+	@if (suggested > 0)
+	{
+		<p class="ww-briefing-skip-hint" id="skip-briefing-hint">@ClientStrings.Briefing_SkipHint</p>
+	}
 
 	@foreach (var group in Lobby.AvailableRoleGroups)
 	{
@@ -145,29 +161,10 @@
 	</section>
 
 	<footer class="ww-action-bar" data-testid="@ModeratorUiTestIds.RoleSelectionActionBar">
-		@if (_validationErrors.Count > 0)
-		{
-			<ul class="ww-validation ww-validation--role" role="alert">
-				@foreach (var error in _validationErrors)
-				{
-					<li>@error</li>
-				}
-			</ul>
-		}
-		@if (_activeRecoveryWriteFailed)
-		{
-			<p class="ww-validation ww-validation--role" role="alert">@ClientStrings.RoleSelection_ActiveRecoveryWriteFailed</p>
-		}
-		@if (!string.IsNullOrEmpty(_blockAnnouncement))
-		{
-			<p class="ww-lobby-evaluation__status"
-			   data-testid="@ModeratorUiTestIds.LobbyEvaluationStatus"
-			   role="status"
-			   aria-live="polite">@_blockAnnouncement</p>
-		}
-		<div class="ww-action-pair">
+		@StartFeedback
+		<div class="@(requiresOffers ? "ww-action-pair" : "ww-briefing-actions")">
 			<button type="button" class="ww-secondary-button" @onclick="Back">@ClientStrings.Common_Back</button>
-			@if (Lobby.RequiresRoleLockIn && Lobby.GetRoleCount(MainRoleType.Thief) > 0)
+			@if (requiresOffers)
 			{
 				<button type="button"
 						class="ww-btn-primary"
@@ -177,11 +174,23 @@
 			}
 			else
 			{
+				var valid = IsRoleSelectionValid;
 				<button type="button"
-						class="ww-btn-primary"
+						class="@(suggested > 0 ? "ww-btn-primary" : "ww-secondary-button")"
+						data-testid="@ModeratorUiTestIds.RoleSelectionPrepareBriefing"
+						disabled="@(!valid)"
+						@onclick="PrepareBriefing">
+					<span class="ww-briefing-count">@(suggested == 1
+						? ClientStrings.Briefing_OneSuggestion
+						: Format(ClientStrings.Briefing_SuggestionCountFormat, suggested))</span>
+					<span>@ClientStrings.Briefing_Prepare</span>
+				</button>
+				<button type="button"
+						class="@(suggested == 0 ? "ww-btn-primary" : "ww-secondary-button")"
 						data-testid="@ModeratorUiTestIds.RoleSelectionStartGame"
-						disabled="@(!IsRoleSelectionValid)"
-						@onclick="StartGame">@ClientStrings.RoleSelection_StartGameButton</button>
+						aria-describedby="@(suggested > 0 ? "skip-briefing-hint" : null)"
+						disabled="@(!valid)"
+						@onclick="StartGame">@ClientStrings.Briefing_Skip</button>
 			}
 		</div>
 	</footer>
@@ -201,6 +210,9 @@
 @using Werewolves.Client.Testing
 
 @code {
+	[Parameter]
+	public BriefingDraft Draft { get; set; } = new();
+
 	[Parameter]
 	public EventCallback OnBack { get; set; }
 
@@ -222,7 +234,36 @@
 	private string _blockAnnouncement = string.Empty;
 	private int _resetHoldVersion;
 	private bool _activeRecoveryWriteFailed;
+	private bool _setupFailed;
+	private bool _showBriefing;
 	private (string Id, ElementReference Trigger)? _guide;
+
+	private RenderFragment StartFeedback => @<text>
+		@if (_setupFailed || (_showBriefing && _validationErrors.Count > 0))
+		{
+			<p class="ww-validation ww-validation--role" role="status">@ClientStrings.RoleSelection_SetupFailed</p>
+		}
+		else if (_validationErrors.Count > 0)
+		{
+			<ul class="ww-validation ww-validation--role" role="alert">
+				@foreach (var error in _validationErrors)
+				{
+					<li>@error</li>
+				}
+			</ul>
+		}
+		@if (_activeRecoveryWriteFailed)
+		{
+			<p class="ww-validation ww-validation--role" role="alert">@ClientStrings.RoleSelection_ActiveRecoveryWriteFailed</p>
+		}
+		@if (!string.IsNullOrEmpty(_blockAnnouncement))
+		{
+			<p class="ww-lobby-evaluation__status"
+			   data-testid="@ModeratorUiTestIds.LobbyEvaluationStatus"
+			   role="status"
+			   aria-live="polite">@_blockAnnouncement</p>
+		}
+	</text>;
 
 	protected override void OnInitialized()
 	{
@@ -332,16 +373,50 @@
 	private Task ConfigurePublicGroupPartition() =>
 		OnConfigurePublicGroupPartition.InvokeAsync();
 
-	private Task StartGame()
+	private Task PrepareBriefing() => AttemptStart(prepare: true, fromBriefing: false);
+
+	private Task StartGame() => AttemptStart(prepare: false, fromBriefing: false);
+
+	private Task StartAfterBriefing() => AttemptStart(prepare: false, fromBriefing: true);
+
+	private void EditDeck()
+	{
+		_showBriefing = false;
+		ClearStartFeedback();
+		RefreshValidation();
+	}
+
+	private void ClearStartFeedback()
 	{
 		_activeRecoveryWriteFailed = false;
+		_setupFailed = false;
 		_pendingBlockIdentity = null;
 		_blockAnnouncement = string.Empty;
 		_validationErrors.Clear();
+	}
 
-		var outcome = Game.AttemptLobbyExit();
+	private Task AttemptStart(bool prepare, bool fromBriefing)
+	{
+		if (_guide.HasValue || fromBriefing != _showBriefing)
+		{
+			return Task.CompletedTask;
+		}
+
+		ClearStartFeedback();
+		var outcome = prepare
+			? Game.PrepareBriefing()
+			: Game.AttemptLobbyExit(fromBriefing ? Draft : null);
+
 		switch (outcome)
 		{
+			case LobbyExitOutcome.BriefingReady:
+				_resetHoldVersion++;
+				Draft.Sync(Lobby, Game.CoveredTopicIds);
+				_showBriefing = true;
+				return Task.CompletedTask;
+			case LobbyExitOutcome.SetupAcceptanceFailed:
+				_setupFailed = true;
+				break;
 			case LobbyExitOutcome.InvalidSetup invalid:
 				_validationErrors = invalid.Issues
 					.Select(issue => new GameConfigValidationError(issue, string.Empty).GetDisplayMessage())
@@ -371,6 +446,7 @@
 		_ = InvokeAsync(() =>
 		{
 			_activeRecoveryWriteFailed = false;
+			_setupFailed = false;
 			RefreshValidation();
 			StateHasChanged();
 		});
@@ -402,7 +478,7 @@
 		_evaluationState = nextState;
 	}
 
-	private static string AnnouncementAfterPendingAttempt(LobbyEvaluationState state) => state.Kind switch
+	private string AnnouncementAfterPendingAttempt(LobbyEvaluationState state) => state.Kind switch
 	{
 		_ when state.BlocksLobbyExit => BlockAnnouncement(state),
 		LobbyEvaluationStateKind.ScreeningPassed or
@@ -411,10 +487,12 @@
 		_ => string.Empty
 	};
 
-	private static string BlockAnnouncement(LobbyEvaluationState state) => state.Kind switch
+	private string BlockAnnouncement(LobbyEvaluationState state) => state.Kind switch
 	{
 		LobbyEvaluationStateKind.Pending => ClientStrings.LobbyEvaluation_PendingBlock,
 		LobbyEvaluationStateKind.AlreadyDecided => ClientStrings.LobbyEvaluation_AlreadyDecidedBlock,
+		// The deck can name a blocked Thief branch. The presentation must not disclose it.
+		LobbyEvaluationStateKind.Degenerate when _showBriefing => ClientStrings.LobbyEvaluation_DegenerateBlock,
 		LobbyEvaluationStateKind.Degenerate => LobbyEvaluationPresentation.DegenerateText(
 			state, ClientStrings.LobbyEvaluation_DegenerateBlock),
 		_ => ClientStrings.LobbyEvaluation_Blocked
@@ -422,6 +500,7 @@
 
 	public void Dispose()
 	{
+		_resetHoldVersion++;
 		Evaluation.StateChanged -= HandleEvaluationStateChanged;
 		Lobby.SimulationScenarioChanged -= HandleSimulationScenarioChanged;
 		_activeRecoveryWriteFailed = false;

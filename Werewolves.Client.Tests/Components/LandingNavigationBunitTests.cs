@@ -1126,7 +1126,8 @@ public sealed class LandingNavigationBunitTests
 
 		public void Capture(
 			IReadOnlyList<string> playerNames,
-			IReadOnlyDictionary<MainRoleType, int> roleCounts)
+			IReadOnlyDictionary<MainRoleType, int> roleCounts,
+			IReadOnlyList<string>? coveredTopicIds = null)
 		{
 		}
 
@@ -1141,7 +1142,8 @@ public sealed class LandingNavigationBunitTests
 
 		public void Capture(
 			IReadOnlyList<string> playerNames,
-			IReadOnlyDictionary<MainRoleType, int> roleCounts)
+			IReadOnlyDictionary<MainRoleType, int> roleCounts,
+			IReadOnlyList<string>? coveredTopicIds = null)
 		{
 		}
 

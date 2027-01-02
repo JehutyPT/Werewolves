@@ -170,7 +170,7 @@
     <value>{0} de {1} papéis selecionados</value>
   </data>
   <data name="RoleSelection_ActiveRecoveryWriteFailed" xml:space="preserve">
-    <value>Não foi possível guardar o jogo. Volte a selecionar Iniciar para tentar novamente.</value>
+    <value>Não foi possível guardar o jogo. Tenta iniciá-lo novamente.</value>
   </data>
   <data name="RoleSelection_StartGameButton" xml:space="preserve">
     <value>Iniciar jogo</value>
@@ -981,5 +981,101 @@
   </data>
   <data name="Guide_Results" xml:space="preserve">
     <value>Resultados · {0}</value>
+  </data>
+  <data name="Briefing_Prepare" xml:space="preserve">
+    <value>Preparar apresentação</value>
+  </data>
+  <data name="Briefing_Skip" xml:space="preserve">
+    <value>Iniciar sem apresentação</value>
+  </data>
+  <data name="Briefing_OneSuggestion" xml:space="preserve">
+    <value>1 sugestão</value>
+  </data>
+  <data name="Briefing_SuggestionCountFormat" xml:space="preserve">
+    <value>{0} sugestões</value>
+  </data>
+  <data name="LobbyRoster_FreshTableButton" xml:space="preserve">
+    <value>Começar nova mesa</value>
+  </data>
+  <data name="LobbyRoster_FreshTableHint" xml:space="preserve">
+    <value>Volta a sugerir todos os temas da apresentação para esta mesa. Mantém os jogadores, o baralho e as configurações guardadas.</value>
+  </data>
+  <data name="LobbyRoster_FreshTableFailed" xml:space="preserve">
+    <value>Não foi possível começar uma nova mesa. Tenta novamente.</value>
+  </data>
+  <data name="RoleSelection_SetupFailed" xml:space="preserve">
+    <value>Não foi possível confirmar a configuração. Revê o baralho e tenta novamente.</value>
+  </data>
+  <data name="Briefing_Private" xml:space="preserve">
+    <value>Só para o moderador</value>
+  </data>
+  <data name="Briefing_EditDeck" xml:space="preserve">
+    <value>Editar baralho</value>
+  </data>
+  <data name="Briefing_Intro" xml:space="preserve">
+    <value>Escolhe os temas a explicar. Ao iniciar o jogo, as sugestões que saltares também ficam marcadas como tratadas.</value>
+  </data>
+  <data name="Briefing_Filter" xml:space="preserve">
+    <value>Pesquisar tema ou categoria</value>
+  </data>
+  <data name="Briefing_AllBasics" xml:space="preserve">
+    <value>Todas as regras básicas</value>
+  </data>
+  <data name="Briefing_RoleHint" xml:space="preserve">
+    <value>Podes apresentar outras personagens sem alterar o baralho.</value>
+  </data>
+  <data name="Briefing_RoleWarning" xml:space="preserve">
+    <value>Uma só personagem pode dar pistas. Podes juntar outra possibilidade.</value>
+  </data>
+  <data name="Briefing_Deck" xml:space="preserve">
+    <value>No baralho</value>
+  </data>
+  <data name="Briefing_Thief" xml:space="preserve">
+    <value>Opção do Ladrão</value>
+  </data>
+  <data name="Briefing_Actor" xml:space="preserve">
+    <value>Poder do Ator</value>
+  </data>
+  <data name="Briefing_Extra" xml:space="preserve">
+    <value>Só na apresentação</value>
+  </data>
+  <data name="Briefing_Covered" xml:space="preserve">
+    <value>Já tratado</value>
+  </data>
+  <data name="Briefing_FactionAdded" xml:space="preserve">
+    <value>Incluído em Fações</value>
+  </data>
+  <data name="Briefing_Undo" xml:space="preserve">
+    <value>Desfazer</value>
+  </data>
+  <data name="Briefing_UndoFormat" xml:space="preserve">
+    <value>Desfazer a inclusão de {0}</value>
+  </data>
+  <data name="Briefing_BeginOneFormat" xml:space="preserve">
+    <value>Apresentar · {0} tema</value>
+  </data>
+  <data name="Briefing_BeginFormat" xml:space="preserve">
+    <value>Apresentar · {0} temas</value>
+  </data>
+  <data name="Briefing_Title" xml:space="preserve">
+    <value>Apresentação</value>
+  </data>
+  <data name="Briefing_ProgressFormat" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Briefing_BackToTopics" xml:space="preserve">
+    <value>Voltar aos temas</value>
+  </data>
+  <data name="Briefing_Previous" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="Briefing_NextFormat" xml:space="preserve">
+    <value>Seguinte · {0}</value>
+  </data>
+  <data name="Briefing_Resume" xml:space="preserve">
+    <value>Retomar apresentação</value>
+  </data>
+  <data name="Briefing_SkipHint" xml:space="preserve">
+    <value>Se iniciares sem apresentação, os temas sugeridos ficam tratados para esta mesa.</value>
   </data>
 </root>

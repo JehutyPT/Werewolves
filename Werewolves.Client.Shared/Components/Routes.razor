@@ -31,7 +31,7 @@ else if (_currentStep == LobbyStep.Roster)
 }
 else if (_currentStep == LobbyStep.RoleSelection)
 {
-	<RoleSelectionPage OnBack="ShowRoster"
+	<RoleSelectionPage Draft="@_briefing" OnBack="ShowRoster"
 						   OnConfigureRoleLockIn="ShowRoleLockIn"
 						   OnConfigureActorSetupCards="ShowActorSetupCards"
 						   OnConfigurePublicGroupPartition="ShowPublicGroupPartition"
@@ -69,6 +69,7 @@ else
 	[Parameter] public bool OpenPreparedSession { get; set; }
 
 	private LobbyStep _currentStep = LobbyStep.Landing;
+	private BriefingDraft _briefing = new();
 	private GameResult? _gameResult;
 	private VictoryCheckWindow? _victoryCheckWindow;
 	private IReadOnlyList<RecentSetupRowPresentation> _recentSetups = [];
@@ -233,6 +234,11 @@ else
 
 	private void MoveTo(LobbyStep step)
 	{
+		// Conditional editors can replace cards while the same briefing is in progress.
+		if (step is LobbyStep.Roster or LobbyStep.Dashboard)
+		{
+			_briefing = new();
+		}
 		_currentStep = step;
 		WakeLock.MoveTo(step switch
 		{

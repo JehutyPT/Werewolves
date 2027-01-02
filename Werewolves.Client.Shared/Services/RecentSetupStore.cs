@@ -8,7 +8,8 @@ public interface IRecentSetupStore
 	IReadOnlyList<RecentSetup> Load();
 	void Capture(
 		IReadOnlyList<string> playerNames,
-		IReadOnlyDictionary<MainRoleType, int> roleCounts);
+		IReadOnlyDictionary<MainRoleType, int> roleCounts,
+		IReadOnlyList<string>? coveredTopicIds = null);
 	void Delete(RecentSetup setup);
 }
 
@@ -24,7 +25,8 @@ public sealed class DisabledRecentSetupStore : IRecentSetupStore
 
 	public void Capture(
 		IReadOnlyList<string> playerNames,
-		IReadOnlyDictionary<MainRoleType, int> roleCounts)
+		IReadOnlyDictionary<MainRoleType, int> roleCounts,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 	}
 
@@ -33,22 +35,33 @@ public sealed class DisabledRecentSetupStore : IRecentSetupStore
 	}
 }
 
+internal static class BriefingTopics
+{
+	public static IReadOnlyList<string> Normalize(IReadOnlyList<string>? ids) =>
+		ids is not { Count: > 0 }
+			? []
+			: Array.AsReadOnly(ids.Intersect(GameGuide.Entries.Select(entry => entry.Id), StringComparer.Ordinal).ToArray());
+}
+
 public sealed class RecentSetup
 {
 	public RecentSetup(
 		IReadOnlyList<string> playerNames,
 		IReadOnlyDictionary<MainRoleType, int> roleCounts,
-		DateTimeOffset capturedAtUtc)
+		DateTimeOffset capturedAtUtc,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 		PlayerNames = Array.AsReadOnly(playerNames.ToArray());
 		RoleCounts = new ReadOnlyDictionary<MainRoleType, int>(
 			roleCounts.ToDictionary(entry => entry.Key, entry => entry.Value));
 		CapturedAtUtc = capturedAtUtc;
+		CoveredTopicIds = BriefingTopics.Normalize(coveredTopicIds);
 	}
 
 	public IReadOnlyList<string> PlayerNames { get; }
 	public IReadOnlyDictionary<MainRoleType, int> RoleCounts { get; }
 	public DateTimeOffset CapturedAtUtc { get; }
+	public IReadOnlyList<string> CoveredTopicIds { get; }
 }
 
 public sealed class InMemoryRecentSetupStore(
@@ -61,7 +74,8 @@ public sealed class InMemoryRecentSetupStore(
 
 	public void Capture(
 		IReadOnlyList<string> playerNames,
-		IReadOnlyDictionary<MainRoleType, int> roleCounts)
+		IReadOnlyDictionary<MainRoleType, int> roleCounts,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 		ArgumentNullException.ThrowIfNull(playerNames);
 		ArgumentNullException.ThrowIfNull(roleCounts);
@@ -70,7 +84,8 @@ public sealed class InMemoryRecentSetupStore(
 			_setups,
 			playerNames,
 			roleCounts,
-			_timeProvider.GetUtcNow());
+			_timeProvider.GetUtcNow(),
+			coveredTopicIds);
 	}
 
 	public void Delete(RecentSetup setup)
