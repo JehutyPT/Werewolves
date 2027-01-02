@@ -2,6 +2,7 @@
 @inject GameClientManager Game
 
 <main class="ww-app-shell ww-setup"
+	  inert="@_guide.HasValue"
 	  data-testid="@ModeratorUiTestIds.ActorSetupPage"
 	  aria-labelledby="actor-setup-title">
 	<section class="ww-lobby-header">
@@ -18,13 +19,21 @@
 		<div class="ww-role-list">
 			@foreach (var role in _eligibleSourceRoles)
 			{
-				<button type="button"
-						@key="role"
-						class="ww-option-btn @(_selectedRoles.Contains(role) ? "ww-option-btn--selected" : "")"
-						data-testid="@ModeratorUiTestIds.ActorSetupCard"
-						aria-label="@Format(ClientStrings.ActorSetup_CardChoiceAriaFormat, role.GetPublicName())"
-						aria-pressed="@(_selectedRoles.Contains(role) ? "true" : "false")"
-						@onclick="() => ToggleRole(role)">@role.GetPublicName()</button>
+				var selected = _selectedRoles.Contains(role);
+				<div class="ww-role-row @(selected ? "ww-role-row--active" : "")" @key="role">
+					<RoleGuideLink Role="@role" OnOpen="value => _guide = value" />
+					<button type="button"
+							class="ww-toggle @(selected ? "ww-toggle--on" : "")"
+							data-testid="@ModeratorUiTestIds.ActorSetupCard"
+							aria-label="@Format(ClientStrings.ActorSetup_CardChoiceAriaFormat, role.GetPublicName())"
+							aria-pressed="@(selected ? "true" : "false")"
+							@onclick="() => ToggleRole(role)">
+						@if (selected)
+						{
+							<span aria-hidden="true">&#x2713;</span>
+						}
+					</button>
+				</div>
 			}
 		</div>
 	</section>
@@ -49,6 +58,12 @@
 	</footer>
 </main>
 
+@if (_guide is { } guide)
+{
+	<EncyclopediaSheet InitialId="@guide.Id" Opener="@guide.Trigger"
+					   ReturnLabel="@ClientStrings.Guide_ReturnDeck" OnClose="() => _guide = null" />
+}
+
 @using Werewolves.Core.StateModels.Enums
 @using Werewolves.Core.StateModels.Extensions
 @using Werewolves.Core.StateModels.Models
@@ -64,6 +79,7 @@
 	private IReadOnlyList<MainRoleType> _eligibleSourceRoles = [];
 	private long _expectedCurrentVersion;
 	private string? _validationError;
+	private (string Id, ElementReference Trigger)? _guide;
 
 	protected override void OnInitialized()
 	{
@@ -77,7 +93,7 @@
 		_eligibleSourceRoles = Enum.GetValues<MainRoleType>()
 			.Where(role => role.IsEligibleActorSetupCard())
 			.Where(role => !roleComposition.Contains(role))
-			.OrderBy(role => role.GetPublicName(), StringComparer.CurrentCulture)
+			.OrderBy(role => role.GetPublicName(), StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true))
 			.ToArray();
 	}
 

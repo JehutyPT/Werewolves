@@ -889,4 +889,97 @@
   <data name="Landing_RecentRoleBarAriaFormat" xml:space="preserve">
     <value>{0} Role cards across the configured groups</value>
   </data>
+  <data name="Guide_Basics" xml:space="preserve">
+    <value>Basic rules</value>
+  </data>
+  <data name="Guide_Factions" xml:space="preserve">
+    <value>Factions</value>
+  </data>
+  <data name="Guide_Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Guide_Statuses" xml:space="preserve">
+    <value>Status effects</value>
+  </data>
+  <data name="Guide_Terms" xml:space="preserve">
+    <value>Game terms</value>
+  </data>
+  <data name="Guide_Events" xml:space="preserve">
+    <value>New Moon events</value>
+  </data>
+  <data name="Guide_Basic" xml:space="preserve">
+    <value>Basic rule</value>
+  </data>
+  <data name="Guide_Faction" xml:space="preserve">
+    <value>Faction</value>
+  </data>
+  <data name="Guide_Status" xml:space="preserve">
+    <value>Status effect</value>
+  </data>
+  <data name="Guide_Term" xml:space="preserve">
+    <value>Game term</value>
+  </data>
+  <data name="Guide_Event" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="Guide_Villagers" xml:space="preserve">
+    <value>Village</value>
+  </data>
+  <data name="Guide_Werewolves" xml:space="preserve">
+    <value>Pack</value>
+  </data>
+  <data name="Guide_Ambiguous" xml:space="preserve">
+    <value>Ambiguous</value>
+  </data>
+  <data name="Guide_Loners" xml:space="preserve">
+    <value>Loner</value>
+  </data>
+  <data name="Guide_NewMoon" xml:space="preserve">
+    <value>New Moon</value>
+  </data>
+  <data name="Guide_Open" xml:space="preserve">
+    <value>Encyclopedia</value>
+  </data>
+  <data name="Guide_OpenRole" xml:space="preserve">
+    <value>View rules for {0}</value>
+  </data>
+  <data name="Guide_ReturnDeck" xml:space="preserve">
+    <value>Back to deck</value>
+  </data>
+  <data name="Guide_ReturnGame" xml:space="preserve">
+    <value>Resume game</value>
+  </data>
+  <data name="Guide_Search" xml:space="preserve">
+    <value>Search the encyclopedia</value>
+  </data>
+  <data name="Guide_Clear" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="Guide_Empty" xml:space="preserve">
+    <value>No matches. Try another word.</value>
+  </data>
+  <data name="Guide_Back" xml:space="preserve">
+    <value>Back to {0}</value>
+  </data>
+  <data name="Guide_Contents" xml:space="preserve">
+    <value>Contents</value>
+  </data>
+  <data name="Guide_SpecialCases" xml:space="preserve">
+    <value>Special cases</value>
+  </data>
+  <data name="Guide_Related" xml:space="preserve">
+    <value>Related topics</value>
+  </data>
+  <data name="Guide_Expansion" xml:space="preserve">
+    <value>New Moon · Physical expansion only</value>
+  </data>
+  <data name="Guide_SetupHint" xml:space="preserve">
+    <value>Tap a role name to read its rules.</value>
+  </data>
+  <data name="Guide_Topics" xml:space="preserve">
+    <value>Topics · {0}</value>
+  </data>
+  <data name="Guide_Results" xml:space="preserve">
+    <value>Results · {0}</value>
+  </data>
 </root>

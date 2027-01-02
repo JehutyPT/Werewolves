@@ -1,3 +1,7 @@
+@import url("encyclopedia.css");
+@import url("role-guide.css");
+@import url("dashboard-guide.css");
+
 * {
   box-sizing: border-box;
 }

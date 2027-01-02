@@ -140,6 +140,35 @@ public sealed class DashboardAudioBunitTests
 		void PlayHowl() => dashboard.FindAll("button").Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_WolfHowl).Click();
 	}
 
+	[Fact]
+	public void EncyclopediaDuringWolfCall_DoesNotReplayOrRemountThePendingCall()
+	{
+		using var context = new ModeratorComponentTestContext();
+		context.JSInterop.SetupModule("./_content/Werewolves.Client.Shared/js/encyclopedia.js").Mode = JSRuntimeMode.Loose;
+		var audio = new RecordingAudio();
+		audio.Ready.SetResult();
+		context.Services.AddSingleton<IInstructionAudioPlayback>(audio);
+		var game = context.Services.GetRequiredService<GameClientManager>();
+		var night = StartNight(game);
+		game.ProcessInput(night.CreateResponse()).IsSuccess.Should().BeTrue();
+		var call = game.CurrentInstruction!;
+		var dashboard = context.RenderModeratorComponent<DashboardPage>();
+		var reconciliations = audio.Reconciliations;
+
+		dashboard.FindButtonByAccessibleName(ClientStrings.Guide_Open).Click();
+		// Delayed input from the obscured dashboard cannot play an effect or change the mute setting.
+		dashboard.FindAll("main button").Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_WolfHowl).Click();
+		dashboard.FindButtonByAccessibleName(ClientStrings.Dashboard_AudioMute).Click();
+		dashboard.FindAll("dialog button").Single(button => button.TextContent.Trim() == ClientStrings.Guide_ReturnGame).Click();
+
+		game.CurrentInstruction.Should().BeSameAs(call);
+		audio.IsMuted.Should().BeFalse();
+		audio.Reconciliations.Should().Be(reconciliations);
+		audio.Played.Should().BeEmpty();
+		dashboard.FindAll("button").Single(button => button.TextContent.Trim() == ClientStrings.Dashboard_WolfHowl).Click();
+		audio.Played.Should().Equal((call.InstructionId, SoundEffectsEnum.WolfHowl));
+	}
+
 	private sealed class RecordingAudio : IInstructionAudioPlayback
 	{
 		public TaskCompletionSource Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -150,6 +179,7 @@ public sealed class DashboardAudioBunitTests
 		public Guid? CurrentInstructionId { get; private set; }
 		public IReadOnlyList<SoundEffectsEnum> AvailableEffects { get; private set; } = [];
 		public List<(Guid, SoundEffectsEnum)> Played { get; } = [];
+		public int Reconciliations { get; private set; }
 
 		public Task SetVolumesAsync(double musicVolume, double effectsVolume, CancellationToken cancellationToken = default)
 		{
@@ -160,6 +190,7 @@ public sealed class DashboardAudioBunitTests
 
 		public async Task ReconcileAsync(ModeratorInstruction? instruction, CancellationToken cancellationToken = default)
 		{
+			Reconciliations++;
 			if (instruction is { SoundEffects.Count: > 0 })
 			{
 				await Ready.Task;

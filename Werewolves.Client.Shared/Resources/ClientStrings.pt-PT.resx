@@ -889,4 +889,97 @@
   <data name="Landing_RecentRoleBarAriaFormat" xml:space="preserve">
     <value>{0} cartas de papel nos grupos configurados</value>
   </data>
+  <data name="Guide_Basics" xml:space="preserve">
+    <value>Regras básicas</value>
+  </data>
+  <data name="Guide_Factions" xml:space="preserve">
+    <value>Fações</value>
+  </data>
+  <data name="Guide_Roles" xml:space="preserve">
+    <value>Personagens</value>
+  </data>
+  <data name="Guide_Statuses" xml:space="preserve">
+    <value>Efeitos de estado</value>
+  </data>
+  <data name="Guide_Terms" xml:space="preserve">
+    <value>Termos do jogo</value>
+  </data>
+  <data name="Guide_Events" xml:space="preserve">
+    <value>Eventos de Lua Nova</value>
+  </data>
+  <data name="Guide_Basic" xml:space="preserve">
+    <value>Regra básica</value>
+  </data>
+  <data name="Guide_Faction" xml:space="preserve">
+    <value>Fação</value>
+  </data>
+  <data name="Guide_Status" xml:space="preserve">
+    <value>Efeito de estado</value>
+  </data>
+  <data name="Guide_Term" xml:space="preserve">
+    <value>Termo do jogo</value>
+  </data>
+  <data name="Guide_Event" xml:space="preserve">
+    <value>Evento</value>
+  </data>
+  <data name="Guide_Villagers" xml:space="preserve">
+    <value>Aldeia</value>
+  </data>
+  <data name="Guide_Werewolves" xml:space="preserve">
+    <value>Alcateia</value>
+  </data>
+  <data name="Guide_Ambiguous" xml:space="preserve">
+    <value>Ambígua</value>
+  </data>
+  <data name="Guide_Loners" xml:space="preserve">
+    <value>Solitário</value>
+  </data>
+  <data name="Guide_NewMoon" xml:space="preserve">
+    <value>Lua Nova</value>
+  </data>
+  <data name="Guide_Open" xml:space="preserve">
+    <value>Enciclopédia</value>
+  </data>
+  <data name="Guide_OpenRole" xml:space="preserve">
+    <value>Ver regras de {0}</value>
+  </data>
+  <data name="Guide_ReturnDeck" xml:space="preserve">
+    <value>Voltar ao baralho</value>
+  </data>
+  <data name="Guide_ReturnGame" xml:space="preserve">
+    <value>Retomar jogo</value>
+  </data>
+  <data name="Guide_Search" xml:space="preserve">
+    <value>Pesquisar na enciclopédia</value>
+  </data>
+  <data name="Guide_Clear" xml:space="preserve">
+    <value>Limpar pesquisa</value>
+  </data>
+  <data name="Guide_Empty" xml:space="preserve">
+    <value>Sem resultados. Experimenta outra palavra.</value>
+  </data>
+  <data name="Guide_Back" xml:space="preserve">
+    <value>Voltar · {0}</value>
+  </data>
+  <data name="Guide_Contents" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="Guide_SpecialCases" xml:space="preserve">
+    <value>Casos especiais</value>
+  </data>
+  <data name="Guide_Related" xml:space="preserve">
+    <value>Temas relacionados</value>
+  </data>
+  <data name="Guide_Expansion" xml:space="preserve">
+    <value>Lua Nova · Apenas na expansão física</value>
+  </data>
+  <data name="Guide_SetupHint" xml:space="preserve">
+    <value>Toca no nome de um papel para consultar as regras.</value>
+  </data>
+  <data name="Guide_Topics" xml:space="preserve">
+    <value>Temas · {0}</value>
+  </data>
+  <data name="Guide_Results" xml:space="preserve">
+    <value>Resultados · {0}</value>
+  </data>
 </root>

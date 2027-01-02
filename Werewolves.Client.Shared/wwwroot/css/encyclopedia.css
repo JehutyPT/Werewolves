@@ -1,0 +1,465 @@
+.ww-role-guide {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+  border: 0;
+  border-radius: var(--ww-radius-sm);
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ww-accent-bright);
+}
+
+.ww-role-guide span {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--ww-accent-dim);
+  text-underline-offset: 4px;
+  line-height: 1.45;
+}
+
+.ww-role-guide svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+
+.ww-role-guide:hover,
+.ww-guide-topic:hover,
+.ww-guide-section h2 button:hover,
+.ww-guide-card summary:hover {
+  background: var(--ww-accent-soft);
+}
+
+.ww-role-guide:focus-visible,
+.ww-guide-card summary:focus-visible,
+.ww-guide-card button:focus-visible,
+.ww-encyclopedia button:focus-visible,
+.ww-encyclopedia input:focus-visible {
+  outline: 2px solid var(--ww-accent-bright);
+  outline-offset: -2px;
+}
+
+html.ww-guide-modal {
+  overflow: hidden;
+}
+
+.ww-guide-scrim,
+.ww-encyclopedia:not([open]) {
+  display: none;
+}
+
+.ww-encyclopedia.ww-guide-fallback {
+  z-index: 51;
+}
+
+.ww-guide-fallback + .ww-guide-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--ww-bg);
+  opacity: .76;
+  touch-action: none;
+}
+
+.ww-encyclopedia {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  padding: 0;
+  width: min(100%, 38rem);
+  max-width: 100%;
+  height: 88vh;
+  height: 88dvh;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 24px);
+  border: 1px solid var(--ww-border-strong);
+  border-top: 2px solid var(--ww-accent);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--ww-bg);
+  color: var(--ww-text);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.ww-encyclopedia[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ww-encyclopedia::backdrop {
+  background: var(--ww-bg);
+  background: color-mix(in srgb, var(--ww-bg) 76%, transparent);
+  backdrop-filter: blur(3px);
+  touch-action: none;
+}
+
+.ww-guide-header,
+.ww-encyclopedia footer,
+.ww-guide-scroll {
+  padding-inline: max(var(--ww-page-px), env(safe-area-inset-left)) max(var(--ww-page-px), env(safe-area-inset-right));
+}
+
+.ww-guide-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: 12px;
+  padding-block: 16px 3px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--ww-border);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.ww-guide-header::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46px;
+  height: 5px;
+  border-radius: var(--ww-radius-sm);
+  background: var(--ww-text-muted);
+}
+
+.ww-guide-header .ww-label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ww-guide-header .ww-label svg {
+  font-size: 18px;
+}
+
+.ww-guide-header:focus,
+.ww-guide-scroll:focus {
+  outline: none;
+}
+
+.ww-encyclopedia.is-pulling,
+.ww-encyclopedia.is-pulling .ww-guide-header {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ww-guide-header button,
+.ww-guide-filter button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  color: var(--ww-accent);
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  border-radius: var(--ww-radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.ww-guide-back::before,
+.ww-guide-topic::after,
+.ww-guide-section h2 button::before,
+.ww-guide-card summary::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.ww-guide-back::before {
+  transform: rotate(-135deg);
+  margin-right: 10px;
+}
+
+.ww-guide-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 0 12px;
+}
+
+/* Leave the search field in place when it receives focus. Only results need clearance. */
+.ww-guide-section button {
+  scroll-margin-block-start: 96px;
+}
+
+.ww-encyclopedia footer {
+  flex: none;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ww-border);
+}
+
+.ww-encyclopedia footer button {
+  min-height: 48px;
+  height: auto;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+
+.ww-encyclopedia footer button:focus-visible {
+  outline-color: var(--ww-bg);
+  outline-offset: -5px;
+}
+
+.ww-guide-filter {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--ww-bg);
+  padding-block: 12px;
+}
+
+.ww-guide-filter > div {
+  position: relative;
+}
+
+.ww-guide-filter input {
+  font-size: 16px;
+  color: var(--ww-text);
+  padding: 10px 42px 10px 12px;
+  min-height: 46px;
+  width: 100%;
+  border-radius: var(--ww-radius-md);
+  border: 1px solid var(--ww-border-strong);
+  background: var(--ww-surface);
+}
+
+.ww-guide-filter input::placeholder {
+  color: var(--ww-text-dim);
+}
+
+.ww-guide-filter input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.ww-guide-filter button {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  font-size: 22px;
+}
+
+.ww-guide-filter p {
+  margin: 12px 0 0;
+  color: var(--ww-text-dim);
+  line-height: 1.5;
+}
+
+.ww-guide-section,
+.ww-guide-card details,
+.ww-guide-card .ww-guide-links {
+  background: var(--ww-surface);
+  border: 1px solid var(--ww-border-neutral);
+  border-radius: var(--ww-radius-md);
+  overflow: hidden;
+  margin: 0 0 10px;
+}
+
+.ww-guide-section h2 {
+  margin: 0;
+}
+
+.ww-guide-section h2 button,
+.ww-guide-card summary,
+.ww-guide-topic {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  text-align: left;
+  border: 0;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ww-text);
+  background: var(--ww-surface-hi);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ww-guide-section h2 button::before,
+.ww-guide-card summary::before {
+  color: var(--ww-accent);
+}
+
+.ww-guide-section h2 button[aria-expanded=true]::before,
+.ww-guide-card details[open] summary::before {
+  transform: rotate(135deg);
+}
+
+.ww-guide-section h2 span:last-child {
+  min-width: 26px;
+  margin-left: auto;
+  color: var(--ww-text-dim);
+  font-size: 13px;
+  text-align: center;
+  padding: 3px;
+  background: var(--ww-bg-raised);
+  border-radius: var(--ww-radius-sm);
+}
+
+.ww-guide-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ww-guide-links + .ww-guide-links {
+  border-top: 6px solid var(--ww-bg);
+}
+
+.ww-guide-links li + li,
+.ww-guide-section li:first-child {
+  border-top: 1px solid var(--ww-border-neutral);
+}
+
+.ww-guide-topic {
+  gap: 7px;
+  font-weight: 500;
+  background: transparent;
+}
+
+.ww-guide-topic::after {
+  color: var(--ww-text-muted);
+}
+
+.ww-guide-section .ww-guide-topic {
+  padding-left: 30px;
+}
+
+.ww-guide-topic > span:first-child,
+.ww-guide-title h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ww-guide-label {
+  max-width: 44%;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--ww-accent-bright);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ww-guide-label[data-category=Werewolves] {
+  color: color-mix(in srgb, var(--ww-faction-werewolf) 78%, var(--ww-text));
+}
+
+.ww-guide-label[data-category=Ambiguous],
+.ww-guide-label[data-category=Factions],
+.ww-guide-label[data-category=Events] {
+  color: var(--ww-faction-ambiguous);
+}
+
+.ww-guide-label[data-category=Loners],
+.ww-guide-label[data-category=Statuses],
+.ww-guide-label[data-category=NewMoon] {
+  color: color-mix(in srgb, var(--ww-faction-loner) 75%, var(--ww-text));
+}
+
+.ww-guide-label[data-category=Basics],
+.ww-guide-label[data-category=Terms] {
+  color: var(--ww-text-dim);
+}
+
+.ww-guide-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 18px;
+}
+
+.ww-guide-title h2 {
+  flex-basis: min-content;
+  margin: 0;
+  line-height: 1.16;
+  font-size: clamp(24px, 6vw, 30px);
+  letter-spacing: -0.5px;
+  text-wrap: pretty;
+}
+
+.ww-guide-card p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.ww-guide-essentials {
+  margin: 16px 0 20px;
+  font-size: 18px;
+}
+
+.ww-guide-expansion {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--ww-faction-ambiguous);
+}
+
+.ww-guide-card summary {
+  color: var(--ww-accent-bright);
+  list-style: none;
+}
+
+.ww-guide-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.ww-guide-card details p {
+  margin: 0;
+  padding: 14px;
+  color: var(--ww-text-dim);
+  font-size: 16px;
+}
+
+.ww-guide-card h3 {
+  margin: 22px 0 10px;
+  color: var(--ww-text-dim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ww-encyclopedia[open] {
+    animation: ww-guide-rise 190ms ease-out;
+  }
+
+  .ww-encyclopedia:not(.is-pulling) {
+    transition: transform 160ms ease-out;
+  }
+}
+
+@keyframes ww-guide-rise {
+  from { translate: 0 100%; }
+  to { translate: 0 0; }
+}

@@ -1,0 +1,21 @@
+@using Werewolves.Core.StateModels.Enums
+@using Werewolves.Core.StateModels.Extensions
+
+<button type="button" class="ww-role-guide" @ref="_trigger"
+		aria-haspopup="dialog" aria-label="@string.Format(ClientStrings.Guide_OpenRole, Role.GetPublicName())"
+		@onclick="Open">
+	<span>@Role.GetPublicName()</span>
+	<GuideBookIcon />
+</button>
+
+@code {
+	[Parameter, EditorRequired]
+	public MainRoleType Role { get; set; }
+
+	[Parameter, EditorRequired]
+	public EventCallback<(string Id, ElementReference Trigger)> OnOpen { get; set; }
+
+	private ElementReference _trigger;
+
+	private Task Open() => OnOpen.InvokeAsync((GameGuide.ForRole(Role).Id, _trigger));
+}

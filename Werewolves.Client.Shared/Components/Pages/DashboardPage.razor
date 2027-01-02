@@ -9,7 +9,7 @@
 }
 
 <main @key="DisplayedInstruction?.InstructionId"
-	  class="ww-dashboard-shell" inert="@(_showAbandonConfirmation || Game.SavePaused)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
+	  class="ww-dashboard-shell" inert="@(SessionDialogOpen || _showGuide)" data-production-dashboard data-testid="@ModeratorUiTestIds.DashboardShell" aria-label="@DashboardStatusLabel">
 	<nav class="ww-dashboard-tabs ww-dashboard-tabs--compact" data-testid="@ModeratorUiTestIds.DashboardCompactTabs" aria-label="@ClientStrings.Dashboard_TabsAria">
 		<button type="button"
 				class="@TabButtonClass(DashboardTab.Roster)"
@@ -23,6 +23,12 @@
 				class="@TabButtonClass(DashboardTab.Stats)"
 				aria-selected="@AriaSelected(DashboardTab.Stats)"
 				@onclick="() => SelectTab(DashboardTab.Stats)">@ClientStrings.Dashboard_TabStats</button>
+		<button type="button" class="ww-dashboard-guide" @ref="_guideOpener"
+				aria-label="@ClientStrings.Guide_Open" title="@ClientStrings.Guide_Open" aria-haspopup="dialog"
+				disabled="@(_submittedInstruction is not null)" @onclick="OpenGuide">
+			<GuideBookIcon />
+			<span>@ClientStrings.Guide_Open</span>
+		</button>
 	</nav>
 
 	<header class="ww-labs-status-bar ww-dashboard-status-bar" data-testid="@ModeratorUiTestIds.DashboardStatusBar" aria-label="@DashboardStatusLabel">
@@ -94,7 +100,7 @@
 			</div>
 		}
 		<CascadingValue Name="@nameof(HoldButton.ResponseAccepted)" Value="@((bool?)_responseAccepted)">
-			<CascadingValue Name="@nameof(HoldButton.ActionHidden)" Value="@ActionHidden">
+			<CascadingValue Name="@nameof(HoldButton.ActionHidden)" Value="@ActionBlocked">
 				<InstructionRenderer Instruction="DisplayedInstruction" Roster="roster" OnResponse="ProcessResponse"
 									 AudioGuidance="@(AudioGuidance)">
 					<ActionReminder>
@@ -247,6 +253,11 @@ else if (_showAbandonConfirmation)
 	<SessionAbandonConfirmation OnCancel="() => _showAbandonConfirmation = false"
 								OnConfirmed="OnAbandonGame" />
 }
+else if (_showGuide)
+{
+	<EncyclopediaSheet Opener="@_guideOpener" ReturnLabel="@ClientStrings.Guide_ReturnGame"
+					   OnClose="() => _showGuide = false" />
+}
 
 @using Werewolves.Client.Services
 @using Werewolves.Core.StateModels.Core
@@ -264,6 +275,8 @@ else if (_showAbandonConfirmation)
 	private ModeratorInstruction? _submittedInstruction;
 	private bool _responseAccepted;
 	private bool _showAbandonConfirmation;
+	private bool _showGuide;
+	private ElementReference _guideOpener;
 
 	// Keep the scroll container through the acceptance flash, then start the next instruction at the top.
 	private ModeratorInstruction? DisplayedInstruction => _submittedInstruction ?? Game.CurrentInstruction;
@@ -307,11 +320,22 @@ else if (_showAbandonConfirmation)
 		_activeTab = tab;
 	}
 
-	private bool ActionHidden => _activeTab != DashboardTab.Action || _showAbandonConfirmation || Game.SavePaused;
+	private void OpenGuide()
+	{
+		if (!SessionDialogOpen && _submittedInstruction is null)
+		{
+			_showGuide = true;
+		}
+	}
+
+	private bool SessionDialogOpen => _showAbandonConfirmation || Game.SavePaused;
+	private bool ActionHidden => _activeTab != DashboardTab.Action || SessionDialogOpen;
+	// Keep the audio controls and guidance in place behind the sheet, but cancel any pending hold.
+	private bool ActionBlocked => ActionHidden || _showGuide;
 
 	private async Task ProcessResponse(ModeratorResponse response)
 	{
-		if (ActionHidden || _submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
+		if (ActionBlocked || _submittedInstruction is not null || Game.CurrentInstruction?.InstructionId != response.InstructionId)
 		{
 			return;
 		}
@@ -337,7 +361,7 @@ else if (_showAbandonConfirmation)
 		}
 	}
 
-	private Task ToggleAudioMute() => Game.ToggleAudioMuteAsync();
+	private Task ToggleAudioMute() => _showGuide ? Task.CompletedTask : Game.ToggleAudioMuteAsync();
 
 	private string? JudgeReminderMessage => DisplayedInstruction?.Semantic switch
 	{
@@ -356,7 +380,7 @@ else if (_showAbandonConfirmation)
 			: null;
 
 	private Task PlayEffect(Guid instructionId, SoundEffectsEnum effect) =>
-		ActionHidden || _submittedInstruction is not null
+		ActionBlocked || _submittedInstruction is not null
 			? Task.CompletedTask
 			: Game.PlayEffectAsync(instructionId, effect);
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Werewolves.Core.GameLogic.Models;
 using Werewolves.Core.StateModels.Enums;
@@ -416,9 +417,10 @@ public class LobbySetupState
 
 	private IReadOnlyList<RoleSelectionGroupInfo> GetAvailableRoleGroups()
 	{
+		var displayOrder = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
 		var roleInfosByGroup = AvailableRoleInfos
 			.GroupBy(info => info.Group)
-			.ToDictionary(group => group.Key, group => (IReadOnlyList<RoleInfo>)group.ToArray());
+			.ToDictionary(group => group.Key, group => group.OrderBy(info => info.DisplayName, displayOrder).ToArray());
 
 		return RoleSelectionGroupOrder
 			.Where(roleInfosByGroup.ContainsKey)

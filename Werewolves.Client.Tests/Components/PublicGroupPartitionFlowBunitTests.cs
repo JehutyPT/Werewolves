@@ -360,7 +360,7 @@ public sealed class PublicGroupPartitionFlowBunitTests
 		})
 		{
 			cut.Find(TestId(groupTestId)).QuerySelectorAll("button")
-				.Count(button => button.TextContent.Trim() ==
+				.Count(button => button.GetAttribute("aria-label") ==
 					MainRoleType.PrejudicedManipulator.GetPublicName())
 				.Should().Be(1);
 		}
@@ -651,7 +651,7 @@ public sealed class PublicGroupPartitionFlowBunitTests
 		MainRoleType role) =>
 		cut.Find(TestId(groupTestId))
 			.QuerySelectorAll("button")
-			.Single(button => button.TextContent.Trim() == role.GetPublicName())
+			.Single(button => button.GetAttribute("aria-label") == role.GetPublicName())
 			.Click();
 
 	private static string TestId(string value) => $"[data-testid='{value}']";
