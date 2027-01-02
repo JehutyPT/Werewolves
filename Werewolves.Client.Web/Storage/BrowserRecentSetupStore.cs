@@ -28,12 +28,15 @@ internal sealed class BrowserRecentSetupStore(IJSInProcessRuntime js, TimeProvid
 		}
 	}
 
-	public void Capture(IReadOnlyList<string> playerNames, IReadOnlyDictionary<MainRoleType, int> roleCounts)
+	public void Capture(
+		IReadOnlyList<string> playerNames,
+		IReadOnlyDictionary<MainRoleType, int> roleCounts,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 		// Malformed history can be rebuilt. A failed storage read must never become an empty overwrite.
 		var before = _slot.Read();
 		var updated = RecentSetupCollectionPolicy.Capture(
-			ReadOrEmpty(before), playerNames, roleCounts, clock.GetUtcNow());
+			ReadOrEmpty(before), playerNames, roleCounts, clock.GetUtcNow(), coveredTopicIds);
 		_slot.Replace(before, JsonSerializer.Serialize(updated, JsonOptions));
 	}
 

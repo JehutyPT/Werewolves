@@ -2199,6 +2199,188 @@ public class GameClientManagerTests
 	}
 
 	[Fact]
+	public void Briefing_StartCommitsDefaultsAndRetainedExtrasOnlyAfterTheActiveSave()
+	{
+		var lobby = CreateSupportedLobby();
+		var store = new ToggleThrowSaveStore();
+		var recent = new RecordingRecentSetupStore();
+		using var evaluation = CreatePersistenceEvaluation(lobby);
+		var manager = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: lobby, recentSetupStore: recent, lobbyEvaluation: evaluation);
+		var inherited = GameGuide.ForRole(MainRoleType.Hunter).Id;
+		var earlier = CreateRecentSetup(lobby, inherited);
+		manager.TryApplyRecentSetup(lobby, earlier).Should().BeTrue();
+		manager.PrepareBriefing().Should().BeOfType<LobbyExitOutcome.BriefingReady>();
+		manager.HasActiveSession.Should().BeFalse();
+		var draft = new BriefingDraft();
+		draft.Sync(lobby, manager.CoveredTopicIds);
+		var expected = draft.Slides.Select(entry => entry.Id).ToList();
+		var kept = GameGuide.ForRole(MainRoleType.Witch).Id;
+		var removed = GameGuide.ForRole(MainRoleType.Fox).Id;
+		draft.SetBasics(false);
+		draft.SetSelected(GameGuide.ForRole(MainRoleType.Seer).Id, false);
+		draft.SetSelected(kept, true);
+		draft.SetSelected(removed, true);
+		draft.SetSelected(removed, false);
+		expected.AddRange([inherited, kept]);
+
+		store.ThrowOnSave = true;
+		manager.AttemptLobbyExit(draft).Should().BeOfType<LobbyExitOutcome.ActiveRecoveryWriteFailed>();
+		manager.CoveredTopicIds.Should().Equal(inherited);
+		recent.CaptureAttemptCount.Should().Be(0);
+		var staged = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: CreateSupportedLobby(withPlayers: false));
+		staged.CoveredTopicIds.Should().Equal(inherited);
+		staged.HasActiveSession.Should().BeFalse();
+
+		store.ThrowOnSave = false;
+		manager.AttemptLobbyExit(draft).Should().BeOfType<LobbyExitOutcome.Started>();
+		manager.CoveredTopicIds.Should().BeEquivalentTo(expected);
+		manager.AttemptLobbyExit(draft).Should().BeOfType<LobbyExitOutcome.AlreadyActive>();
+		manager.TryStartFreshTable(lobby).Should().BeFalse();
+		recent.Captures.Should().ContainSingle().Which.CoveredTopicIds.Should().BeEquivalentTo(expected);
+		earlier.CoveredTopicIds.Should().Equal(inherited);
+		var resumed = new GameClientManager(new GameService(), saveStore: store);
+		resumed.CoveredTopicIds.Should().BeEquivalentTo(expected);
+		resumed.CurrentInstruction!.InstructionId.Should().Be(manager.CurrentInstruction!.InstructionId);
+		resumed.CurrentSession!.RoleLockIn.RoleComposition.Select(card => card.PrintedRole)
+			.Should().NotContain([MainRoleType.Witch, MainRoleType.Fox]);
+	}
+
+	[Fact]
+	public void Briefing_WholeSkipCarriesDefaultsThroughRetryRecoveryRematchAndRosterChanges()
+	{
+		var store = new ToggleThrowSaveStore();
+		var first = CreateSupportedLobby();
+		using var evaluation = CreatePersistenceEvaluation(first);
+		var manager = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: first, lobbyEvaluation: evaluation);
+		manager.PrepareBriefing().Should().BeOfType<LobbyExitOutcome.BriefingReady>();
+		var abandoned = new BriefingDraft();
+		abandoned.Sync(first, manager.CoveredTopicIds);
+		var defaults = abandoned.Slides.Select(entry => entry.Id).ToArray();
+		abandoned.SetSelected(GameGuide.ForRole(MainRoleType.Witch).Id, true);
+		manager.AttemptLobbyExit().Should().BeOfType<LobbyExitOutcome.Started>();
+		manager.CoveredTopicIds.Should().BeEquivalentTo(defaults);
+		var start = manager.CurrentInstruction.Should().BeOfType<StartGameConfirmationInstruction>().Which;
+		store.ThrowOnSave = true;
+		manager.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		manager.SavePaused.Should().BeTrue();
+		store.ThrowOnSave = false;
+		manager.RetrySave(manager.SaveFailure!);
+		manager.SavePaused.Should().BeFalse();
+
+		var lobby = CreateSupportedLobby(withPlayers: false);
+		using var resumedEvaluation = CreatePersistenceEvaluation(lobby);
+		var resumed = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: lobby, lobbyEvaluation: resumedEvaluation);
+		resumed.CurrentInstruction!.InstructionId.Should().Be(manager.CurrentInstruction!.InstructionId);
+		resumed.CoveredTopicIds.Should().BeEquivalentTo(defaults);
+		resumed.TryClearSession().Should().BeTrue();
+		resumed.TryMoveStagedPlayerDown(lobby, 0).Should().BeTrue();
+		resumed.TryRemoveStagedPlayer(lobby, 0).Should().BeTrue();
+		resumed.TryAddStagedPlayer(lobby, "Sam", out _).Should().BeTrue();
+		resumed.PrepareBriefing().Should().BeOfType<LobbyExitOutcome.BriefingReady>();
+		BriefingDraft.SuggestionCount(lobby, resumed.CoveredTopicIds).Should().Be(0);
+		var restoredLobby = CreateSupportedLobby(withPlayers: false);
+		var staged = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: restoredLobby);
+		staged.HasActiveSession.Should().BeFalse();
+		staged.CoveredTopicIds.Should().BeEquivalentTo(defaults);
+		restoredLobby.PlayerNames.Should().Equal(lobby.PlayerNames);
+	}
+
+	[Fact]
+	public void Briefing_FreshTableResetsOnlyCoverageAndKeepsTheLastDurableSetupSeparateFromEdits()
+	{
+		var store = new ToggleThrowSaveStore();
+		var lobby = CreateSupportedLobby();
+		var manager = new GameClientManager(new GameService(), saveStore: store, lobbySetupState: lobby);
+		var inherited = GameGuide.ForRole(MainRoleType.Witch).Id;
+		var earlier = CreateRecentSetup(lobby, inherited);
+		manager.TryApplyRecentSetup(lobby, earlier).Should().BeTrue();
+		manager.PrepareBriefing().Should().BeOfType<LobbyExitOutcome.BriefingReady>();
+		var original = lobby.GetSelectedRoles();
+		lobby.DecrementRole(MainRoleType.Seer);
+		lobby.IncrementRole(MainRoleType.SimpleVillager);
+		var edited = lobby.GetSelectedRoles();
+		var roster = lobby.PlayerRoster.ToArray();
+		var saved = store.Load();
+
+		store.ThrowOnSave = true;
+		manager.TryStartFreshTable(lobby).Should().BeFalse();
+		manager.CoveredTopicIds.Should().Equal(inherited);
+		store.Load().Should().Be(saved);
+		store.ThrowOnSave = false;
+		manager.TryStartFreshTable(lobby).Should().BeTrue();
+		manager.CoveredTopicIds.Should().BeEmpty();
+		lobby.GetSelectedRoles().Should().Equal(edited);
+		lobby.PlayerRoster.Should().Equal(roster);
+		lobby.RequiresRoleLockIn.Should().BeTrue();
+		var restoredLobby = CreateSupportedLobby(withPlayers: false);
+		var restored = new GameClientManager(new GameService(), saveStore: store, lobbySetupState: restoredLobby);
+		restored.CoveredTopicIds.Should().BeEmpty();
+		restoredLobby.GetSelectedRoles().Should().BeEquivalentTo(original);
+		earlier.CoveredTopicIds.Should().Equal(inherited);
+	}
+
+	[Fact]
+	public void Briefing_StaleDraftCannotRestageAnEditedDeckOrOverrideASelectedHistoryEntry()
+	{
+		var lobby = CreateSupportedLobby();
+		var store = new ToggleThrowSaveStore();
+		using var evaluation = CreatePersistenceEvaluation(lobby);
+		var manager = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: lobby, lobbyEvaluation: evaluation);
+		manager.PrepareBriefing().Should().BeOfType<LobbyExitOutcome.BriefingReady>();
+		var stale = new BriefingDraft();
+		stale.Sync(lobby, manager.CoveredTopicIds);
+		var saved = store.Load();
+		lobby.DecrementRole(MainRoleType.Seer);
+		lobby.IncrementRole(MainRoleType.SimpleVillager);
+		manager.AttemptLobbyExit(stale).Should().BeOfType<LobbyExitOutcome.SetupAcceptanceFailed>();
+		store.Load().Should().Be(saved);
+		manager.CoveredTopicIds.Should().BeEmpty();
+
+		manager.AttemptLobbyExit().Should().BeOfType<LobbyExitOutcome.Started>();
+		var covered = manager.CoveredTopicIds.ToArray();
+		var earlier = CreateRecentSetup(lobby, "Basic.Night");
+		store.ThrowOnClear = true;
+		manager.TryAbandonSessionAndApplyRecentSetup(lobby, earlier).Should().BeFalse();
+		manager.CoveredTopicIds.Should().Equal(covered);
+		store.ThrowOnClear = false;
+		manager.TryAbandonSessionAndApplyRecentSetup(lobby, earlier).Should().BeTrue();
+		manager.CoveredTopicIds.Should().Equal("Basic.Night");
+		manager.HasActiveSession.Should().BeFalse();
+		manager.AttemptLobbyExit(stale).Should().BeOfType<LobbyExitOutcome.SetupAcceptanceFailed>();
+		manager.CoveredTopicIds.Should().Equal("Basic.Night");
+	}
+
+	[Fact]
+	public void Briefing_BadTopicMetadataCannotDiscardAnOtherwiseValidPendingInstruction()
+	{
+		var store = new RecordingSaveStore();
+		var lobby = CreateSupportedLobby();
+		using var evaluation = CreatePersistenceEvaluation(lobby);
+		var manager = new GameClientManager(new GameService(), saveStore: store,
+			lobbySetupState: lobby, lobbyEvaluation: evaluation);
+		manager.AttemptLobbyExit().Should().BeOfType<LobbyExitOutcome.Started>();
+		var payload = JsonNode.Parse(store.Load()!)!;
+		payload["coveredTopicIds"] = new JsonArray("Basic.Night", 42, "Basic.Night", "unknown",
+			"damagedTopicId", "Basic.Voting");
+		// Insert an unpaired surrogate after serialization so the writer cannot repair it.
+		store.Save(payload.ToJsonString().Replace("damagedTopicId", @"\uD800", StringComparison.Ordinal));
+
+		var resumed = new GameClientManager(new GameService(), saveStore: store);
+		resumed.ActiveGameId.Should().Be(manager.ActiveGameId);
+		resumed.CoveredTopicIds.Should().Equal("Basic.Night", "Basic.Voting");
+		var start = resumed.CurrentInstruction.Should().BeOfType<StartGameConfirmationInstruction>().Which;
+		start.InstructionId.Should().Be(manager.CurrentInstruction!.InstructionId);
+		resumed.ProcessInput(start.CreateResponse()).IsSuccess.Should().BeTrue();
+		resumed.CurrentInstruction!.InstructionId.Should().NotBe(start.InstructionId);
+	}
+
+	[Fact]
 	public void AttemptLobbyExit_FromUnstagedLobby_PersistsFinalRoleLockInBeforeActiveGame()
 	{
 		var store = new RecordingSaveStore();
@@ -4218,6 +4400,12 @@ public class GameClientManagerTests
 		return lobby;
 	}
 
+	private static RecentSetup CreateRecentSetup(LobbySetupState lobby, string coveredTopicId) =>
+		new(lobby.PlayerNames,
+			lobby.GetSelectedRoles().CountBy(role => role).ToDictionary(),
+			DateTimeOffset.UnixEpoch,
+			[coveredTopicId]);
+
 	private static LobbySetupState CreateSupportedLobby(bool withPlayers = true)
 	{
 		var lobby = LobbySetupMetadataFixture.StateWithRoles(
@@ -4567,7 +4755,8 @@ public class GameClientManagerTests
 	{
 		public List<(
 			IReadOnlyList<string> PlayerNames,
-			IReadOnlyDictionary<MainRoleType, int> RoleCounts)> Captures { get; } = [];
+			IReadOnlyDictionary<MainRoleType, int> RoleCounts,
+			IReadOnlyList<string> CoveredTopicIds)> Captures { get; } = [];
 		public Action? OnCapture { get; set; }
 		public bool ThrowOnCapture { get; set; }
 		public int CaptureAttemptCount { get; private set; }
@@ -4576,7 +4765,8 @@ public class GameClientManagerTests
 
 		public void Capture(
 			IReadOnlyList<string> playerNames,
-			IReadOnlyDictionary<MainRoleType, int> roleCounts)
+			IReadOnlyDictionary<MainRoleType, int> roleCounts,
+			IReadOnlyList<string>? coveredTopicIds = null)
 		{
 			CaptureAttemptCount++;
 			if (ThrowOnCapture)
@@ -4586,7 +4776,8 @@ public class GameClientManagerTests
 			OnCapture?.Invoke();
 			Captures.Add((
 				playerNames.ToArray(),
-				roleCounts.ToDictionary(entry => entry.Key, entry => entry.Value)));
+				roleCounts.ToDictionary(entry => entry.Key, entry => entry.Value),
+				coveredTopicIds?.ToArray() ?? []));
 		}
 
 		public void Delete(RecentSetup setup)

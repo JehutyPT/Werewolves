@@ -15,6 +15,7 @@ public static class ModeratorUiTestIds
 	public const string LandingRecentSetupBar = "landing-recent-setup-bar";
 	public const string LobbyRosterBack = "lobby-roster-back";
 	public const string LobbyRosterReset = "lobby-roster-reset";
+	public const string LobbyRosterFreshTable = "lobby-roster-fresh-table";
 	public const string DashboardShell = "dashboard-shell";
 	public const string DashboardCompactTabs = "dashboard-compact-tabs";
 	public const string DashboardStatusBar = "dashboard-status-bar";
@@ -33,6 +34,7 @@ public static class ModeratorUiTestIds
 	public const string LobbyEvaluationStatus = "lobby-evaluation-status";
 	public const string LobbyEvaluationTurnEntry = "lobby-evaluation-turn-entry";
 	public const string RoleSelectionStartGame = "role-selection-start-game";
+	public const string RoleSelectionPrepareBriefing = "role-selection-prepare-briefing";
 	public const string RoleSelectionConfigureRoleLockIn = "role-selection-configure-role-lock-in";
 	public const string RoleSelectionActionBar = "role-selection-action-bar";
 	public const string RoleSelectionReset = "role-selection-reset";

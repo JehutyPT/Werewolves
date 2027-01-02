@@ -12,6 +12,35 @@ public sealed class RecentSetupStoreTests
 	[Theory]
 	[InlineData(StoreKind.InMemory)]
 	[InlineData(StoreKind.File)]
+	public void Capture_KeepsEachSetupsOwnBriefingAndReplacesOnlyTheMatchingSnapshot(StoreKind storeKind)
+	{
+		using var fixture = new StoreAdapterFixture(storeKind, new ManualTimeProvider());
+		var counts = new Dictionary<MainRoleType, int> { [MainRoleType.SimpleVillager] = 2 };
+		var witch = GameGuide.ForRole(MainRoleType.Witch).Id;
+		var seer = GameGuide.ForRole(MainRoleType.Seer).Id;
+		var basic = GameGuide.Entries.First(entry => entry.Section == GuideSection.Basics).Id;
+		var mutableTopics = new List<string> { basic, witch, basic, Guid.NewGuid().ToString() };
+		fixture.Store.Capture(["Ana", "Bruno"], counts, mutableTopics);
+		mutableTopics.Clear();
+		var original = fixture.Reopen().Load().Single();
+		original.CoveredTopicIds.Should().BeEquivalentTo([basic, witch]);
+
+		fixture.Store.Capture(["Bruno", "Ana"], counts, [witch]);
+		fixture.Store.Capture(["Ana", "Bruno"], counts, [basic, seer]);
+		// A stale row may have the same roster, deck and capture timestamp.
+		fixture.Store.Delete(original);
+
+		var saved = fixture.Reopen().Load();
+		saved.Should().SatisfyRespectively(
+			newest => newest.CoveredTopicIds.Should().BeEquivalentTo([basic, seer]),
+			earlier => earlier.CoveredTopicIds.Should().Equal(witch));
+		fixture.Store.Delete(saved[0]);
+		fixture.Reopen().Load().Should().ContainSingle().Which.CoveredTopicIds.Should().Equal(witch);
+	}
+
+	[Theory]
+	[InlineData(StoreKind.InMemory)]
+	[InlineData(StoreKind.File)]
 	public void Capture_EquivalentContentBumpsTheExistingSetupWithANewTimestamp(
 		StoreKind storeKind)
 	{

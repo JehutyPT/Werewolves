@@ -19,7 +19,7 @@ public sealed class GameClientManager
 	private readonly TimeProvider _timeProvider;
 	private readonly LobbySetupState? _lobbySetupState;
 	private readonly LobbyEvaluationCoordinator? _lobbyEvaluation;
-	private StagedLobbyRecoveryPayload? _stagedLobby;
+	private LobbySetupAggregate? _stagedLobby;
 	private StagedLobbyRecoveryPayload? _activeSessionLobbyPayload;
 	private DateTimeOffset? _debateStartedAt;
 
@@ -75,7 +75,10 @@ public sealed class GameClientManager
 
 	public TimeSpan? DebateElapsed =>
 		_debateStartedAt is { } start ? _timeProvider.GetUtcNow() - start : null;
-	public RoleLockIn? StagedRoleLockIn => _stagedLobby?.RoleLockIn;
+	public RoleLockIn? StagedRoleLockIn => _stagedLobby?.AcceptedRoleLockIn;
+	public IReadOnlyList<string> CoveredTopicIds =>
+		_activeSessionLobbyPayload?.CoveredTopicIds ?? _lobbySetupState?.CoveredTopicIds ??
+		_stagedLobby?.CoveredTopicIds ?? [];
 
 	public bool TryReplaceStagedRoleLockIn(
 		LobbySetupState lobby,
@@ -170,12 +173,7 @@ public sealed class GameClientManager
 				_stagedLobby = null;
 				break;
 			case LobbyPersistenceInstruction.Replace replace:
-				var aggregate = replace.Aggregate;
-				_stagedLobby = new StagedLobbyRecoveryPayload(
-					aggregate.PlayerRoster,
-					aggregate.AcceptedRoleLockIn!,
-					aggregate.AcceptedActorSetupCards,
-					aggregate.AcceptedPublicGroupPartition);
+				_stagedLobby = replace.Aggregate;
 				break;
 		}
 
@@ -313,6 +311,12 @@ public sealed class GameClientManager
 		return TryAcceptLobbyChange(lobby, new LobbyChange.ResetRoleCounts());
 	}
 
+	public bool TryStartFreshTable(LobbySetupState lobby)
+	{
+		ArgumentNullException.ThrowIfNull(lobby);
+		return TryAcceptLobbyChange(lobby, new LobbyChange.StartFreshTable(_stagedLobby));
+	}
+
 	public bool TryApplyRecentSetup(
 		LobbySetupState lobby,
 		RecentSetup setup)
@@ -341,7 +345,9 @@ public sealed class GameClientManager
 			afterPersistenceAccepted: DiscardCurrentSession);
 	}
 
-	public LobbyExitOutcome AttemptLobbyExit()
+	public LobbyExitOutcome PrepareBriefing() => PrepareLobby(null);
+
+	private LobbyExitOutcome PrepareLobby(BriefingDraft? briefing)
 	{
 		if (HasActiveSession)
 		{
@@ -349,6 +355,10 @@ public sealed class GameClientManager
 		}
 		var lobby = _lobbySetupState ?? throw new InvalidOperationException(
 			"Production Lobby Exit requires the composed Lobby setup.");
+		if (briefing is not null && !briefing.Matches(lobby, CoveredTopicIds))
+		{
+			return new LobbyExitOutcome.SetupAcceptanceFailed();
+		}
 		lobby.HasPlayerConfigIssues(out var playerIssues);
 		lobby.HasRoleConfigIssues(out var roleIssues);
 		if (playerIssues.Count > 0 || roleIssues.Count > 0)
@@ -372,6 +382,17 @@ public sealed class GameClientManager
 		{
 			return new LobbyExitOutcome.ConfigurationRequired(LobbyConfigurationStep.PublicGroupPartition);
 		}
+		return new LobbyExitOutcome.BriefingReady();
+	}
+
+	public LobbyExitOutcome AttemptLobbyExit(BriefingDraft? briefing = null)
+	{
+		var preparation = PrepareLobby(briefing);
+		if (preparation is not LobbyExitOutcome.BriefingReady)
+		{
+			return preparation;
+		}
+		var lobby = _lobbySetupState!;
 		var evaluation = _lobbyEvaluation ?? throw new InvalidOperationException(
 			"Production Lobby Exit requires the composed Lobby evaluation.");
 		if (!evaluation.TryRequestLobbyExit(out var state))
@@ -381,7 +402,8 @@ public sealed class GameClientManager
 		var config = new GameSessionConfig(
 			lobby.PlayerRoster, lobby.AcceptedRoleLockIn!,
 			lobby.AcceptedActorSetupCards, lobby.AcceptedPublicGroupPartition);
-		var instruction = StartGame(config, lobby);
+		var coverage = BriefingDraft.CoverageForStart(lobby, CoveredTopicIds, briefing);
+		var instruction = StartGame(config, lobby, coverage);
 		return instruction is null
 			? new LobbyExitOutcome.ActiveRecoveryWriteFailed()
 			: new LobbyExitOutcome.Started(instruction.GameGuid);
@@ -438,12 +460,13 @@ public sealed class GameClientManager
 			throw new InvalidOperationException("Cannot start a fixture game while recovery data is unread.");
 		}
 
-		return StartGame(config, lobby: null)!;
+		return StartGame(config, lobby: null, coveredTopicIds: [])!;
 	}
 
 	private StartGameConfirmationInstruction? StartGame(
 		GameSessionConfig config,
-		LobbySetupState? lobby)
+		LobbySetupState? lobby,
+		IReadOnlyList<string> coveredTopicIds)
 	{
 		var instruction = _gameService.StartNewGame(config);
 		var startedSession = _gameService.GetGameStateView(instruction.GameGuid)
@@ -454,7 +477,7 @@ public sealed class GameClientManager
 			try
 			{
 				payload = LocalRecoveryPayloadCodec.SerializeActiveGame(
-					_gameService.SerializeSession(instruction.GameGuid));
+					_gameService.SerializeSession(instruction.GameGuid), coveredTopicIds);
 			}
 			catch
 			{
@@ -475,7 +498,7 @@ public sealed class GameClientManager
 				_gameService.DiscardSession(instruction.GameGuid);
 				throw;
 			}
-			lobby.FinalizeRoleLockIn(config.RoleLockIn);
+			lobby.FinalizeRoleLockIn(config.RoleLockIn, coveredTopicIds);
 		}
 
 		ActiveGameId = instruction.GameGuid;
@@ -483,16 +506,17 @@ public sealed class GameClientManager
 		CurrentSession = startedSession;
 		CurrentInstruction = _gameService.GetCurrentInstruction(instruction.GameGuid)
 			?? instruction;
-		if (lobby is null)
-		{
-			TrySaveCurrentSession(instruction.GameGuid);
-		}
 		_activeSessionLobbyPayload = new StagedLobbyRecoveryPayload(
 			config.PlayerRoster,
 			config.RoleLockIn,
 			config.ActorSetupCards,
-			config.PublicGroupPartition);
+			config.PublicGroupPartition,
+			coveredTopicIds);
 		_stagedLobby = null;
+		if (lobby is null)
+		{
+			TrySaveCurrentSession(instruction.GameGuid);
+		}
 		UpdateDebateTimer();
 		QueueAudioReconciliation();
 		OnStateChanged();
@@ -504,7 +528,8 @@ public sealed class GameClientManager
 					config.PlayerRoster.Select(player => player.Name).ToArray(),
 					config.RoleLockIn.RoleComposition
 						.GroupBy(card => card.PrintedRole)
-						.ToDictionary(group => group.Key, group => group.Count()));
+						.ToDictionary(group => group.Key, group => group.Count()),
+					coveredTopicIds);
 			}
 			catch
 			{
@@ -530,7 +555,8 @@ public sealed class GameClientManager
 					payload.PlayerRoster,
 					payload.RoleLockIn,
 					payload.ActorSetupCards,
-					payload.PublicGroupPartition),
+					payload.PublicGroupPartition,
+					payload.CoveredTopicIds),
 				afterPersistenceAccepted: DiscardCurrentSession);
 		}
 
@@ -687,7 +713,7 @@ public sealed class GameClientManager
 		try
 		{
 			_saveStore.Save(LocalRecoveryPayloadCodec.SerializeActiveGame(
-				_gameService.SerializeSession(gameId)));
+				_gameService.SerializeSession(gameId), CoveredTopicIds));
 			return true;
 		}
 		catch (Exception)
@@ -738,9 +764,10 @@ public sealed class GameClientManager
 						stagedLobby.PlayerRoster,
 						stagedLobby.RoleLockIn,
 						stagedLobby.ActorSetupCards,
-						stagedLobby.PublicGroupPartition);
+						stagedLobby.PublicGroupPartition,
+						stagedLobby.CoveredTopicIds);
 					lobbySetupState.Publish(commit);
-					_stagedLobby = stagedLobby;
+					_stagedLobby = commit.NextAggregate;
 					try
 					{
 						lobbySetupState.NotifySimulationScenarioChanged();
@@ -761,7 +788,8 @@ public sealed class GameClientManager
 							.ToArray(),
 						resumedSession.RoleLockIn,
 						resumedSession.GetModeratorActorSetupCards(),
-						resumedSession.PublicGroupPartition);
+						resumedSession.PublicGroupPartition,
+						activeGame.CoveredTopicIds);
 					UpdateDebateTimer();
 					break;
 			}

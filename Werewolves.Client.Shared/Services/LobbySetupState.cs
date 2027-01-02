@@ -52,7 +52,8 @@ public class LobbySetupState
 			ActorSetupCards.None,
 			acceptedPublicGroupPartition: null,
 			roleLockInFinalized: false,
-			acceptedRoleLockInRequiresReplacement: false);
+			acceptedRoleLockInRequiresReplacement: false,
+			[]);
 	}
 
 	public event EventHandler? SimulationScenarioChanged;
@@ -63,6 +64,7 @@ public class LobbySetupState
 	public IReadOnlyList<RoleSelectionGroupInfo> AvailableRoleGroups => GetAvailableRoleGroups();
 
 	public IReadOnlyList<GameSessionPlayerConfig> PlayerRoster => _current.PlayerRoster;
+	internal IReadOnlyList<string> CoveredTopicIds => _current.CoveredTopicIds;
 	public IReadOnlyList<string> PlayerNames => Array.AsReadOnly(
 		_current.PlayerRoster.Select(player => player.Name).ToArray());
 	public RoleLockIn? AcceptedRoleLockIn => _current.AcceptedRoleLockIn;
@@ -191,7 +193,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			acceptedPublicGroupPartition: null,
 			_current.RoleLockInFinalized,
-			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null);
+			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null,
+			CoveredTopicIds);
 		OnSimulationScenarioChanged();
 		return AddPlayerResult.Success;
 	}
@@ -213,7 +216,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			acceptedPublicGroupPartition: null,
 			_current.RoleLockInFinalized,
-			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null);
+			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null,
+			CoveredTopicIds);
 		OnSimulationScenarioChanged();
 		return true;
 	}
@@ -236,7 +240,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			AcceptedPublicGroupPartition,
 			_current.RoleLockInFinalized,
-			_current.AcceptedRoleLockInRequiresReplacement);
+			_current.AcceptedRoleLockInRequiresReplacement,
+			CoveredTopicIds);
 		if (AcceptedRoleLockIn is not null)
 		{
 			OnSimulationScenarioChanged();
@@ -262,7 +267,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			AcceptedPublicGroupPartition,
 			_current.RoleLockInFinalized,
-			_current.AcceptedRoleLockInRequiresReplacement);
+			_current.AcceptedRoleLockInRequiresReplacement,
+			CoveredTopicIds);
 		if (AcceptedRoleLockIn is not null)
 		{
 			OnSimulationScenarioChanged();
@@ -353,6 +359,7 @@ public class LobbySetupState
 	public void Reset()
 	{
 		if (_current.PlayerRoster.Count == 0 &&
+			CoveredTopicIds.Count == 0 &&
 			_current.RoleCounts.Values.All(count => count == 0) &&
 			AcceptedRoleLockIn is null &&
 			!_current.RoleLockInFinalized)
@@ -373,7 +380,8 @@ public class LobbySetupState
 			ActorSetupCards.None,
 			acceptedPublicGroupPartition: null,
 			roleLockInFinalized: false,
-			acceptedRoleLockInRequiresReplacement: false);
+			acceptedRoleLockInRequiresReplacement: false,
+			[]);
 
 	public int TotalSelectedRoleCount => _current.RoleCounts.Values.Sum();
 
@@ -526,9 +534,27 @@ public class LobbySetupState
 			LobbyChange.RemovePlayer remove => DecidePlayerRemoval(remove),
 			LobbyChange.ResetPlayerRoster => DecidePlayerRosterReset(),
 			LobbyChange.ResetRoleCounts => DecideRoleCountReset(),
+			LobbyChange.StartFreshTable fresh => DecideFreshTable(fresh),
 			LobbyChange.ApplyRecentSetup apply => DecideRecentSetupApplication(apply),
 			_ => null
 		};
+	}
+
+	private LobbyDecision? DecideFreshTable(LobbyChange.StartFreshTable change)
+	{
+		if (_current.RoleLockInFinalized)
+		{
+			return null;
+		}
+
+		// An edited draft may differ from the last accepted setup. Reset familiarity
+		// in both without turning unfinished deck or seating edits into saved facts.
+		var next = _current.WithoutCoverage();
+		var persistence = change.StagedLobby is { } staged
+			? (LobbyPersistenceInstruction)new LobbyPersistenceInstruction.Replace(
+				ReferenceEquals(staged, _current) ? next : staged.WithoutCoverage())
+			: new LobbyPersistenceInstruction.Keep();
+		return CreateDecision(next, persistence);
 	}
 
 	private LobbyDecision? DecideRecentSetupApplication(
@@ -570,7 +596,8 @@ public class LobbySetupState
 			ActorSetupCards.None,
 			acceptedPublicGroupPartition: null,
 			roleLockInFinalized: false,
-			acceptedRoleLockInRequiresReplacement: false);
+			acceptedRoleLockInRequiresReplacement: false,
+			setup.CoveredTopicIds);
 		var persistence = AcceptedRoleLockIn is null && !change.ClearsRecovery
 			? (LobbyPersistenceInstruction)new LobbyPersistenceInstruction.Keep()
 			: new LobbyPersistenceInstruction.Clear();
@@ -587,7 +614,8 @@ public class LobbySetupState
 				change.PlayerRoster,
 				change.RoleLockIn,
 				change.ActorSetupCards,
-				change.PublicGroupPartition).NextAggregate;
+				change.PublicGroupPartition,
+				change.CoveredTopicIds ?? []).NextAggregate;
 		}
 		catch (Exception exception) when (
 			exception is ArgumentException or InvalidOperationException)
@@ -650,7 +678,8 @@ public class LobbySetupState
 			retainedActorSetupCards,
 			retainedPartition,
 			roleLockInFinalized: false,
-			acceptedRoleLockInRequiresReplacement: false);
+			acceptedRoleLockInRequiresReplacement: false,
+			CoveredTopicIds);
 		return CreateDecision(
 			nextAggregate,
 			new LobbyPersistenceInstruction.Replace(nextAggregate));
@@ -674,7 +703,8 @@ public class LobbySetupState
 			change.Replacement,
 			AcceptedPublicGroupPartition,
 			_current.RoleLockInFinalized,
-			_current.AcceptedRoleLockInRequiresReplacement);
+			_current.AcceptedRoleLockInRequiresReplacement,
+			CoveredTopicIds);
 		return CreateDecision(
 			nextAggregate,
 			new LobbyPersistenceInstruction.Replace(nextAggregate));
@@ -699,7 +729,8 @@ public class LobbySetupState
 				AcceptedActorSetupCards,
 				change.Replacement,
 				_current.RoleLockInFinalized,
-				_current.AcceptedRoleLockInRequiresReplacement);
+				_current.AcceptedRoleLockInRequiresReplacement,
+				CoveredTopicIds);
 		var persistence = ReferenceEquals(_current, nextAggregate)
 			? (LobbyPersistenceInstruction)new LobbyPersistenceInstruction.Keep()
 			: new LobbyPersistenceInstruction.Replace(nextAggregate);
@@ -729,7 +760,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			AcceptedPublicGroupPartition,
 			_current.RoleLockInFinalized,
-			_current.AcceptedRoleLockInRequiresReplacement);
+			_current.AcceptedRoleLockInRequiresReplacement,
+			CoveredTopicIds);
 		var persistence = AcceptedRoleLockIn is not null &&
 			!_current.AcceptedRoleLockInRequiresReplacement
 			? (LobbyPersistenceInstruction)new LobbyPersistenceInstruction.Replace(
@@ -798,7 +830,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			AcceptedPublicGroupPartition,
 			_current.RoleLockInFinalized,
-			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null);
+			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null,
+			CoveredTopicIds);
 		return CreateDecision(
 			nextAggregate,
 			new LobbyPersistenceInstruction.Keep());
@@ -816,7 +849,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			acceptedPublicGroupPartition: null,
 			_current.RoleLockInFinalized,
-			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null);
+			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null,
+			CoveredTopicIds);
 		var persistence = AcceptedRoleLockIn is null
 			? (LobbyPersistenceInstruction)new LobbyPersistenceInstruction.Keep()
 			: new LobbyPersistenceInstruction.Clear();
@@ -979,7 +1013,8 @@ public class LobbySetupState
 		IReadOnlyList<GameSessionPlayerConfig> playerRoster,
 		RoleLockIn roleLockIn,
 		ActorSetupCards actorSetupCards,
-		PublicGroupPartition? publicGroupPartition)
+		PublicGroupPartition? publicGroupPartition,
+		IReadOnlyList<string> coveredTopicIds)
 	{
 		ArgumentNullException.ThrowIfNull(playerRoster);
 		ArgumentNullException.ThrowIfNull(roleLockIn);
@@ -1051,11 +1086,12 @@ public class LobbySetupState
 			actorSetupCards,
 			publicGroupPartition,
 			roleLockInFinalized: false,
-			acceptedRoleLockInRequiresReplacement: false);
+			acceptedRoleLockInRequiresReplacement: false,
+			coveredTopicIds);
 		return new Commit(CommitAuthority, recoveredAggregate);
 	}
 
-	internal void FinalizeRoleLockIn(RoleLockIn roleLockIn)
+	internal void FinalizeRoleLockIn(RoleLockIn roleLockIn, IReadOnlyList<string> coveredTopicIds)
 	{
 		ArgumentNullException.ThrowIfNull(roleLockIn);
 		if (_current.AcceptedRoleLockInRequiresReplacement)
@@ -1075,7 +1111,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			AcceptedPublicGroupPartition,
 			roleLockInFinalized: true,
-			acceptedRoleLockInRequiresReplacement: false);
+			acceptedRoleLockInRequiresReplacement: false,
+			coveredTopicIds);
 	}
 
 	private static IReadOnlyDictionary<MainRoleType, int> GetRoleCounts(
@@ -1098,7 +1135,8 @@ public class LobbySetupState
 			AcceptedActorSetupCards,
 			AcceptedPublicGroupPartition,
 			_current.RoleLockInFinalized,
-			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null);
+			acceptedRoleLockInRequiresReplacement: AcceptedRoleLockIn is not null,
+			CoveredTopicIds);
 		OnSimulationScenarioChanged();
 	}
 

@@ -1,0 +1,66 @@
+@{
+	var selected = Draft.IsSelected(Entry.Id);
+	var source = Draft.Source(Entry.Id);
+	var covered = Draft.IsCovered(Entry.Id);
+	var extra = Entry.Role.HasValue && source == BriefingRoleSource.None && selected;
+	var hint = covered || extra || source != BriefingRoleSource.None;
+	var description = $"topic-origin-{Entry.Id}";
+}
+
+<label class="ww-briefing-row @(Entry.Section == GuideSection.Basics || Entry.Id == "Status.Lovers" ? "ww-briefing-child" : "")">
+	<input type="checkbox" checked="@selected" aria-label="@($"{Entry.Title} · {Entry.Label}")"
+		   aria-describedby="@(hint ? description : null)"
+		   @onchange="args => OnSelect.InvokeAsync((Entry.Id, args.Value is true))" />
+	<span>
+		@Entry.Title
+		@if (hint)
+		{
+			<span class="ww-briefing-origin" id="@description">
+				@if (source.HasFlag(BriefingRoleSource.Deck))
+				{
+					<span>@ClientStrings.Briefing_Deck</span>
+				}
+				@if (source.HasFlag(BriefingRoleSource.Thief))
+				{
+					<span>@ClientStrings.Briefing_Thief</span>
+				}
+				@if (source.HasFlag(BriefingRoleSource.Actor))
+				{
+					<span>@ClientStrings.Briefing_Actor</span>
+				}
+				@if (extra)
+				{
+					<span>@ClientStrings.Briefing_Extra</span>
+				}
+				@if (covered)
+				{
+					<span class="ww-briefing-covered">@ClientStrings.Briefing_Covered</span>
+				}
+			</span>
+		}
+	</span>
+	<GuideLabel Entry="@Entry" />
+</label>
+@if (Entry.Id == "Role.Cupid")
+{
+	<BriefingTopic Entry="@GameGuide.Get("Status.Lovers")" Draft="@Draft" OnSelect="@OnSelect" />
+}
+@if (Entry.Role.HasValue && selected && Draft.AutomaticFactions(Entry.Id) is { Count: > 0 } factions)
+{
+	<div class="ww-briefing-auto" data-source="@Entry.Id" role="status">
+		@foreach (var faction in factions)
+		{
+			<div @key="faction.Id">
+				<span><strong>@ClientStrings.Briefing_FactionAdded</strong>@faction.Title</span>
+				<button type="button" aria-label="@string.Format(ClientStrings.Briefing_UndoFormat, faction.Title)"
+						@onclick="() => OnSelect.InvokeAsync((faction.Id, false))">@ClientStrings.Briefing_Undo</button>
+			</div>
+		}
+	</div>
+}
+
+@code {
+	[Parameter, EditorRequired] public GuideEntry Entry { get; set; } = default!;
+	[Parameter, EditorRequired] public BriefingDraft Draft { get; set; } = default!;
+	[Parameter, EditorRequired] public EventCallback<(string Id, bool Selected)> OnSelect { get; set; }
+}

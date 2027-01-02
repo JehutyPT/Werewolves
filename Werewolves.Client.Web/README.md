@@ -9,8 +9,14 @@ On a dual installation, **Lobisomem** on port 8443 follows main. **Testes Lobiso
 1. Connect the phone to ZeroTier. In a regular Chrome tab open the private HTTPS address. Check the certificate before proceeding. A ZeroTier connection by itself does not make an HTTP address a secure origin.
 2. On **Início**, wait for **Pronto para jogar sem ligação**. Choose **Instalar aplicação** when offered, or use Chrome's **Add to Home screen → Install**. The browser and Android control the exact action and whether it is available. You can also use the ordinary tab.
 3. Close the original tab before opening the installed app. One ordinary window owns the save at a time. If another window has it, close that window and choose **Tentar novamente**.
-4. Choose **Nova sessão de jogo**. Enter players in seating order, drag the grips or tap the arrows, and choose the roles. A complete supported setup starts Safety Screening on the phone. Start can request an earlier check. Wait for completion, then tap Start again. Screening alone never starts a game.
+4. Choose **Nova sessão de jogo**. Enter players in seating order, drag the grips or tap the arrows, and choose the roles. Tap an underlined role name to read its rules. Finish any required setup, then choose **Preparar apresentação** or **Iniciar sem apresentação**. A complete supported setup starts Safety Screening on the phone. If the check is pending when you try to start, wait for the result and tap again.
 5. For updates, reconnect to ZeroTier and choose **Procurar atualizações** on **Início**. Check **Versão** to identify the running revision. Close other game windows and rehearsals before choosing **Atualizar agora**. This reloads the Landing screen. A complete pending release can also activate naturally after all windows close. An incomplete download leaves the previous offline build available. Keep the current window open during play.
+
+## Brief the table
+
+**Preparar apresentação** shows how many new topics the current deck suggests. Expand **Regras básicas** to choose individual topics. Search for any other card to add it, including a role you want to mention as a possibility. Only the checklist identifies the cards in the deck. Check the next topic on each slide, open special cases as needed, and use **Enciclopédia** during play. Follow related links one at a time or dismiss the sheet to return directly to the current slide or game.
+
+When a game starts, its suggested topics count as covered even if you skipped them. A briefing also remembers extra topics you kept. You can select any topic again. Seat changes keep this history, and a recent setup brings back its own snapshot. Hold **Começar nova mesa** on the roster to reset suggestions while keeping the names, deck and saved setups.
 
 ## Rehearse without touching a game
 

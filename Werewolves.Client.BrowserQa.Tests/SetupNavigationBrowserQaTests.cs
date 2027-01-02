@@ -4,6 +4,7 @@ using Microsoft.Playwright.Xunit;
 using Werewolves.Client.BrowserQaHost;
 using Werewolves.Client.Components.Game.Views;
 using Werewolves.Client.Resources;
+using Werewolves.Client.Services;
 using Werewolves.Client.Testing;
 using Werewolves.Core.StateModels.Enums;
 using Werewolves.Core.StateModels.Extensions;
@@ -55,9 +56,10 @@ public sealed class SetupNavigationBrowserQaTests : PlaywrightTest, IClassFixtur
 
 		var returnToRoster = goBack
 			? page.GetByTestId(ModeratorUiTestIds.LandingNewGameButton)
-			: page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.Common_Back });
+			: page.GetByRole(AriaRole.Button, new() { Name = ClientStrings.Common_Back, Exact = true });
 		await returnToRoster.ClickAsync();
 		await Expect(page.Locator(".ww-player-name")).ToHaveTextAsync(BrowserQaFixtures.DefaultPlayerNames);
+		await Expect(reset).ToBeVisibleAsync();
 		await page.EvaluateAsync("window.scrollTo(0, document.documentElement.scrollHeight)");
 		(await BrowserQaPage.ReadLayoutAsync(reset)).Bottom.Should().BeLessThanOrEqualTo(
 			(await BrowserQaPage.ReadLayoutAsync(page.Locator("footer"))).Y);
@@ -131,6 +133,48 @@ public sealed class SetupNavigationBrowserQaTests : PlaywrightTest, IClassFixtur
 		bounds.Bottom.Should().BeLessThanOrEqualTo((await BrowserQaPage.ReadLayoutAsync(page.Locator("footer"))).Y);
 		await page.Touchscreen.TapAsync((float)(bounds.X + bounds.Width / 2), (float)(bounds.Y + bounds.Height / 2));
 		await Expect(card).ToHaveAttributeAsync("aria-pressed", BrowserQaAttributes.AriaTrue);
+	}
+
+	[Fact]
+	public async Task FirstSlide_AfterNestedLookup_ReturnsToTheSameChecklistPositionAndChoices()
+	{
+		await using var browser = await Playwright.Chromium.LaunchAsync();
+		var page = await OpenRosterAsync(browser);
+		ILocator Button(string name) => page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
+		static string Label(GuideEntry entry) => $"{entry.Title} · {entry.Label}";
+		await Button(ClientStrings.LobbyRoster_ContinueToRolesButton).TapAsync();
+		await page.GetByTestId(ModeratorUiTestIds.RoleSelectionPrepareBriefing).TapAsync();
+		var checklist = page.GetByRole(AriaRole.Region, new() { Name = ClientStrings.Briefing_Prepare, Exact = true });
+		var basics = Button(ClientStrings.Guide_Basics);
+		await basics.TapAsync();
+		var voting = checklist.GetByRole(AriaRole.Checkbox, new() { Name = Label(GameGuide.Get("Basic.Voting")) });
+		await voting.UncheckAsync();
+		var witch = checklist.GetByRole(AriaRole.Checkbox, new() { Name = Label(GameGuide.ForRole(MainRoleType.Witch)) });
+		await witch.CheckAsync();
+		var begin = Button(string.Format(ClientStrings.Briefing_BeginFormat, 9));
+		await Expect(begin).ToBeVisibleAsync();
+		await BrowserQaPage.SetScrollTopAsync(checklist, 233);
+		var top = await BrowserQaPage.ReadScrollTopAsync(checklist);
+		top.Should().BePositive();
+
+		await begin.TapAsync();
+		var first = GameGuide.Get("Basic.Winning");
+		await Expect(page.GetByRole(AriaRole.Heading, new() { Name = first.Title })).ToBeVisibleAsync();
+		await page.GetByText(ClientStrings.Guide_SpecialCases, new() { Exact = true }).TapAsync();
+		await Button(Label(GameGuide.Get("Faction.Villager"))).TapAsync();
+		var dialog = page.GetByRole(AriaRole.Dialog);
+		await dialog.GetByRole(AriaRole.Button, new() { Name = Label(GameGuide.Get("Status.Charmed")) }).TapAsync();
+		await Expect(dialog.GetByRole(AriaRole.Heading, new() { Name = GameGuide.Get("Status.Charmed").Title })).ToBeVisibleAsync();
+		await Button(ClientStrings.Briefing_Resume).TapAsync();
+		await Expect(dialog).ToHaveCountAsync(0);
+		await Expect(page.GetByText(first.Details, new() { Exact = true })).ToBeVisibleAsync();
+		await Button(ClientStrings.Briefing_BackToTopics).TapAsync();
+
+		await Expect(begin).ToBeFocusedAsync();
+		(await BrowserQaPage.ReadScrollTopAsync(checklist)).Should().BeApproximately(top, 1);
+		await Expect(basics).ToHaveAttributeAsync(BrowserQaAttributes.AriaExpanded, BrowserQaAttributes.AriaTrue);
+		await Expect(voting).Not.ToBeCheckedAsync();
+		await Expect(witch).ToBeCheckedAsync();
 	}
 
 	private async Task<IPage> OpenRosterAsync(IBrowser browser)

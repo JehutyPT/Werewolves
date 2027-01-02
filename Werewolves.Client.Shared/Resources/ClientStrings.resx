@@ -170,7 +170,7 @@
     <value>{0} of {1} roles selected</value>
   </data>
   <data name="RoleSelection_ActiveRecoveryWriteFailed" xml:space="preserve">
-    <value>The game could not be saved. Select Start again to try once more.</value>
+    <value>Could not save the game. Try starting it again.</value>
   </data>
   <data name="RoleSelection_StartGameButton" xml:space="preserve">
     <value>Start game</value>
@@ -981,5 +981,101 @@
   </data>
   <data name="Guide_Results" xml:space="preserve">
     <value>Results · {0}</value>
+  </data>
+  <data name="Briefing_Prepare" xml:space="preserve">
+    <value>Prepare briefing</value>
+  </data>
+  <data name="Briefing_Skip" xml:space="preserve">
+    <value>Start without briefing</value>
+  </data>
+  <data name="Briefing_OneSuggestion" xml:space="preserve">
+    <value>1 suggestion</value>
+  </data>
+  <data name="Briefing_SuggestionCountFormat" xml:space="preserve">
+    <value>{0} suggestions</value>
+  </data>
+  <data name="LobbyRoster_FreshTableButton" xml:space="preserve">
+    <value>Start a fresh table</value>
+  </data>
+  <data name="LobbyRoster_FreshTableHint" xml:space="preserve">
+    <value>Suggest all briefing topics again for this table. Keep the players, deck and saved setups.</value>
+  </data>
+  <data name="LobbyRoster_FreshTableFailed" xml:space="preserve">
+    <value>Could not start a fresh table. Try again.</value>
+  </data>
+  <data name="RoleSelection_SetupFailed" xml:space="preserve">
+    <value>Could not confirm setup. Check the deck and try again.</value>
+  </data>
+  <data name="Briefing_Private" xml:space="preserve">
+    <value>Moderator only</value>
+  </data>
+  <data name="Briefing_EditDeck" xml:space="preserve">
+    <value>Edit deck</value>
+  </data>
+  <data name="Briefing_Intro" xml:space="preserve">
+    <value>Choose what to explain. When the game starts, even the suggestions you skip will count as covered.</value>
+  </data>
+  <data name="Briefing_Filter" xml:space="preserve">
+    <value>Find a topic or category</value>
+  </data>
+  <data name="Briefing_AllBasics" xml:space="preserve">
+    <value>All basic rules</value>
+  </data>
+  <data name="Briefing_RoleHint" xml:space="preserve">
+    <value>Add other roles to the briefing without changing the deck.</value>
+  </data>
+  <data name="Briefing_RoleWarning" xml:space="preserve">
+    <value>A single role can give away a clue. Consider adding another possibility.</value>
+  </data>
+  <data name="Briefing_Deck" xml:space="preserve">
+    <value>In the deck</value>
+  </data>
+  <data name="Briefing_Thief" xml:space="preserve">
+    <value>Thief option</value>
+  </data>
+  <data name="Briefing_Actor" xml:space="preserve">
+    <value>Actor power</value>
+  </data>
+  <data name="Briefing_Extra" xml:space="preserve">
+    <value>Briefing only</value>
+  </data>
+  <data name="Briefing_Covered" xml:space="preserve">
+    <value>Already covered</value>
+  </data>
+  <data name="Briefing_FactionAdded" xml:space="preserve">
+    <value>Added to Factions</value>
+  </data>
+  <data name="Briefing_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Briefing_UndoFormat" xml:space="preserve">
+    <value>Undo adding {0}</value>
+  </data>
+  <data name="Briefing_BeginOneFormat" xml:space="preserve">
+    <value>Present · {0} topic</value>
+  </data>
+  <data name="Briefing_BeginFormat" xml:space="preserve">
+    <value>Present · {0} topics</value>
+  </data>
+  <data name="Briefing_Title" xml:space="preserve">
+    <value>Briefing</value>
+  </data>
+  <data name="Briefing_ProgressFormat" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Briefing_BackToTopics" xml:space="preserve">
+    <value>Back to topics</value>
+  </data>
+  <data name="Briefing_Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Briefing_NextFormat" xml:space="preserve">
+    <value>Next · {0}</value>
+  </data>
+  <data name="Briefing_Resume" xml:space="preserve">
+    <value>Resume briefing</value>
+  </data>
+  <data name="Briefing_SkipHint" xml:space="preserve">
+    <value>Starting without a briefing marks the suggested topics as covered for this table.</value>
   </data>
 </root>

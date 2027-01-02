@@ -36,10 +36,12 @@ internal sealed record StagedLobbyRecoveryPayload(
 	IReadOnlyList<GameSessionPlayerConfig> PlayerRoster,
 	RoleLockIn RoleLockIn,
 	ActorSetupCards ActorSetupCards,
-	PublicGroupPartition? PublicGroupPartition) : LocalRecoveryPayload;
+	PublicGroupPartition? PublicGroupPartition,
+	IReadOnlyList<string> CoveredTopicIds) : LocalRecoveryPayload;
 
 internal sealed record ActiveGameRecoveryPayload(
-	string SerializedSession) : LocalRecoveryPayload;
+	string SerializedSession,
+	IReadOnlyList<string> CoveredTopicIds) : LocalRecoveryPayload;
 
 internal static class LocalRecoveryPayloadCodec
 {
@@ -62,14 +64,16 @@ internal static class LocalRecoveryPayloadCodec
 			aggregate.PlayerRoster,
 			roleLockIn,
 			aggregate.AcceptedActorSetupCards,
-			aggregate.AcceptedPublicGroupPartition);
+			aggregate.AcceptedPublicGroupPartition,
+			aggregate.CoveredTopicIds);
 	}
 
 	public static string SerializeStagedLobby(
 		IReadOnlyList<GameSessionPlayerConfig> playerRoster,
 		RoleLockIn roleLockIn,
 		ActorSetupCards actorSetupCards,
-		PublicGroupPartition? publicGroupPartition)
+		PublicGroupPartition? publicGroupPartition,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 		ArgumentNullException.ThrowIfNull(playerRoster);
 		ArgumentNullException.ThrowIfNull(roleLockIn);
@@ -87,11 +91,14 @@ internal static class LocalRecoveryPayloadCodec
 					publicGroupPartition is null
 						? null
 						: PublicGroupPartitionDto.FromValue(publicGroupPartition)),
-				ActiveGame: null),
+				ActiveGame: null,
+				JsonSerializer.SerializeToElement(coveredTopicIds ?? [], JsonOptions)),
 			JsonOptions);
 	}
 
-	public static string SerializeActiveGame(string serializedSession)
+	public static string SerializeActiveGame(
+		string serializedSession,
+		IReadOnlyList<string>? coveredTopicIds = null)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(serializedSession);
 		return JsonSerializer.Serialize(
@@ -99,7 +106,8 @@ internal static class LocalRecoveryPayloadCodec
 				CurrentSchemaVersion,
 				ActiveGameKind,
 				StagedLobby: null,
-				new ActiveGameDto(serializedSession)),
+				new ActiveGameDto(serializedSession),
+				JsonSerializer.SerializeToElement(coveredTopicIds ?? [], JsonOptions)),
 			JsonOptions);
 	}
 
@@ -125,7 +133,8 @@ internal static class LocalRecoveryPayloadCodec
 				envelope.StagedLobby.RoleLockIn.ToRoleLockIn(),
 				envelope.StagedLobby.ActorSetupCards.ToValue(),
 				envelope.StagedLobby.PublicGroupPartition?.ToValue(
-					playerRoster.Select(player => player.Id)));
+					playerRoster.Select(player => player.Id)),
+				ReadCoverage(envelope.CoveredTopicIds));
 		}
 
 		if (envelope is
@@ -136,18 +145,42 @@ internal static class LocalRecoveryPayloadCodec
 				ActiveGame: not null
 			})
 		{
-			return new ActiveGameRecoveryPayload(envelope.ActiveGame.SerializedSession);
+			return new ActiveGameRecoveryPayload(envelope.ActiveGame.SerializedSession,
+				ReadCoverage(envelope.CoveredTopicIds));
 		}
 
 		throw new InvalidOperationException(
 			"The local recovery payload is invalid or unsupported.");
 	}
 
+	// Malformed optional briefing metadata must never discard an otherwise recoverable game.
+	private static IReadOnlyList<string> ReadCoverage(JsonElement value)
+	{
+		if (value.ValueKind != JsonValueKind.Array) return [];
+
+		var ids = new List<string>();
+		foreach (var item in value.EnumerateArray())
+		{
+			if (item.ValueKind != JsonValueKind.String) continue;
+			try
+			{
+				ids.Add(item.GetString()!);
+			}
+			catch (InvalidOperationException)
+			{
+				// JSON can contain an unpaired surrogate that fails only when decoded.
+				// Ignore that ID and retain the other topics with the recoverable game.
+			}
+		}
+		return BriefingTopics.Normalize(ids);
+	}
+
 	private sealed record RecoveryEnvelopeDto(
 		int SchemaVersion,
 		string Kind,
 		StagedLobbyDto? StagedLobby,
-		ActiveGameDto? ActiveGame);
+		ActiveGameDto? ActiveGame,
+		JsonElement CoveredTopicIds);
 
 	private sealed record StagedLobbyDto(
 		IReadOnlyList<GameSessionPlayerConfigDto> PlayerRoster,
