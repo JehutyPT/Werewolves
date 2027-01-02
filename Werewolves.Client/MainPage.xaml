@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Werewolves.Client"
              xmlns:components="clr-namespace:Werewolves.Client.Components;assembly=Werewolves.Client.Shared"
+             SafeAreaEdges="{OnPlatform Android=All, Default=Default}"
              x:Class="Werewolves.Client.MainPage"
              BackgroundColor="{StaticResource WerewolvesBackground}">
 
